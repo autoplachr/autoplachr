@@ -81,6 +81,22 @@ Buyers and dealership owners aged 30–50. The reference feel is Porsche Approve
 Premium Selection and Polestar: calm, factual, generous whitespace, few colours, no
 exclamation marks, no urgency badges, no stock-photo people.
 
+### Brand and statutory identity (binding)
+- **AUTOPLAC.HR is the only product brand.** Headers, hero copy, vehicle cards, B2B headings
+  and A4 showroom sheets never carry the legal entity name in a marketing headline.
+- The operator is disclosed once, factually, in the footer and legal documents:
+  `Upravitelj portala: INO-TEH d.o.o., Orahovica` · `info@autoplac.hr`. The bottom legal bar
+  may repeat this line; it must not replace the AUTOPLAC.HR wordmark.
+- `/opci-uvjeti` and `/politika-privatnosti` open with a structured *Podaci o pružatelju
+  usluge (Impressum)* block naming INO-TEH d.o.o., Orahovica, Hrvatska, the contact e-mail,
+  and stating that B2B invoices (R1) and services are issued by INO-TEH d.o.o.
+- Never invent OIB, MBS or registry numbers. Until real fields exist, show exactly
+  `OIB i MBS: dostupni u Sudskom registru (Trgovački sud u Osijeku)`.
+- B2B charter copy is factual and locked: first 40 partner dealerships get 30 days free,
+  free inventory migration and unlimited monochrome A4 glass sheets with QR code;
+  Founding Partner is `490 €/god.` (`~40 €/mj.`, no hidden fees) and optional XML/Web
+  inventory sync is `250 €` once. Private sellers remain `0 € zauvijek`.
+
 ### Geometry
 
 - Cards: `16px` radius (`rounded-2xl`).
@@ -180,7 +196,7 @@ memoise the histogram and brand counts on keys that exclude their own facet; deb
 - Split screen. Left (`lg:w-[46%]`, hidden on mobile): obsidian `#111318` panel, `p-12`,
   AUTOPLAC.HR emblem, headline „Transparentna kupnja i prodaja vozila u Hrvatskoj.“ and
   three factual pillars (free private listings · market valuation with shown factors ·
-  6 months free for the first 50 dealerships, INO-TEH d.o.o.). No testimonials, no
+  30 days free for the first 40 partner dealerships, INO-TEH d.o.o.). No testimonials, no
   user counts, no inflated claims.
 - Right: `#F5F6F8`, centred white card `max-w-[420px] rounded-2xl p-8
   shadow-[0_8px_30px_rgba(15,23,42,0.05)]`; segmented `Prijava | Registracija` switch with

@@ -9,6 +9,10 @@ export async function middleware(request: NextRequest) {
     target.searchParams.set("id", legacy);
     return NextResponse.rewrite(target);
   }
+  if (pathname === "/uvjeti-koristenja" || pathname === "/privatnost") {
+    const target = pathname === "/uvjeti-koristenja" ? "/opci-uvjeti" : "/politika-privatnosti";
+    return NextResponse.redirect(new URL(target + search, request.url), 301);
+  }
   if (pathname.startsWith("/oglasi/")) {
     return NextResponse.redirect(new URL(pathname.replace("/oglasi/", "/oglas/") + search, request.url), 301);
   }
@@ -46,5 +50,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/racun", "/predaj-oglas", "/oglasi/:slug", "/rabljena-vozila/grad/:city"],
+  matcher: ["/", "/racun", "/predaj-oglas", "/oglasi/:slug", "/rabljena-vozila/grad/:city", "/uvjeti-koristenja", "/privatnost"],
 };

@@ -1,13 +1,21 @@
 import { marketValuation, type Vehicle } from "./catalog";
 
-/** Real Croatian B2B pricing (founder offer: 0 € until 31.05.2027 for the first 50 dealerships). */
-export const B2B_PACKAGES = [
-  { id: "starter", name: "Start", priceEur: 29, desc: "Do 30 aktivnih vozila, XML uvoz i A4 cjenik za staklo." },
-  { id: "pro", name: "Pro Salon", priceEur: 49, desc: "Do 100 vozila, web-izlog salona, AI opisi i 10 × Top prilika mjesečno." },
-  { id: "ai_partner", name: "Partner Plus", priceEur: 89, desc: "Neograničen lager, županijski doseg i prioritetna podrška." },
-] as const;
+/** Active 2026 launch charter. Prices are locked and include no hidden fees. */
+export const B2B_TRIAL_OFFER = "Prvih 40 partnerskih autokuća: 30 dana besplatne B2B probe uz besplatnu migraciju postojećeg lagera i neograničene crno-bijele A4 cjenike za staklo s QR kodom.";
+export const B2B_FOUNDING_PRICE = "490 €/god. (ekvivalent ~40 €/mj., zaključana cijena bez skrivenih naknada)";
+export const B2B_SYNC_PRICE = "250 € jednokratno za opcionalnu XML/Web automatsku sinkronizaciju lagera";
+export const B2B_FOUNDER_OFFER = `${B2B_TRIAL_OFFER} Founding Partner godišnji paket: ${B2B_FOUNDING_PRICE}. ${B2B_SYNC_PRICE}. Privatni prodavači: 0 € zauvijek.`;
 
-export const B2B_FOUNDER_OFFER = "Partner osnivač: 0 € do 31. 5. 2027. (6 mjeseci besplatno za prvih 50 salona)";
+/** Displayed B2B charter. The id is an existing Supabase tier, so no migration is needed. */
+export const B2B_PACKAGES = [
+  {
+    id: "pro" as const,
+    name: "Founding Partner",
+    priceEur: 490,
+    priceLabel: "490 €/god.",
+    desc: "~40 €/mj. · zaključana cijena bez skrivenih naknada. Uključuje 30 dana probe za prvih 40 salona, migraciju lagera i neograničene A4 cjenike za staklo s QR kodom.",
+  },
+] as const;
 
 /** Private seller post-publish highlight upsells (promo: 0 €). */
 export const boostPlans = {

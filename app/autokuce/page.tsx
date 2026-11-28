@@ -7,7 +7,7 @@ import { SITE_NAME, SITE_URL } from "../../src/lib/seo";
 export const metadata: Metadata = {
   title: "Provjerene autokuće i saloni rabljenih vozila u Hrvatskoj",
   description:
-    "Imenik verificiranih autokuća i trgovaca rabljenim vozilima diljem Hrvatske. Pregledajte radno vrijeme, ocjene kupaca, R1 vozila i aktivne ponude salona.",
+    "Imenik autokuća i trgovaca rabljenim vozilima diljem Hrvatske. Pregledajte radno vrijeme, R1 vozila, aktivne ponude salona i B2B povelju za partnere.",
   alternates: { canonical: "/autokuce" },
   openGraph: {
     title: `Provjerene autokuće i saloni u RH | ${SITE_NAME}`,

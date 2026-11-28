@@ -15,6 +15,7 @@ import { dealershipHoursToday } from "../src/data/working-hours";
 import { contactMetadata } from "./lead-session";
 import { api, leadTrackingAvailable } from "./account-api";
 import { euro, number, type Vehicle } from "./catalog";
+import { B2B_FOUNDING_PRICE, B2B_SYNC_PRICE, B2B_TRIAL_OFFER } from "./listing-boost";
 
 function DealerPhone({ vehicle }: { vehicle: Vehicle }) {
   const [phone, setPhone] = useState("");
@@ -329,6 +330,17 @@ export function DealershipDirectoryView({
           })}
         </div>
       </header>
+
+      <section className="dealer-b2b-charter" aria-label="B2B povelja za autokuće">
+        <h2>ZA AUTOKUĆE · B2B POVELJA</h2>
+        <p>{B2B_TRIAL_OFFER}</p>
+        <ul>
+          <li><span>Founding Partner (godišnji paket)</span><strong className="tabular-nums">{B2B_FOUNDING_PRICE}</strong></li>
+          <li><span>XML/Web automatska sinkronizacija lagera</span><strong className="tabular-nums">{B2B_SYNC_PRICE}</strong></li>
+          <li><span>Privatni prodavači</span><strong className="tabular-nums">0 € zauvijek</strong></li>
+        </ul>
+        <a className="btn primary" href="/registracija?tip=dealer">Registriraj autokuću</a>
+      </section>
 
       {filteredDealers.length + filteredOtherDealers.length > 0 ? (
         <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" aria-label="Popis autokuća">

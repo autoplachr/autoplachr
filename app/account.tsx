@@ -313,7 +313,7 @@ export function AuthPage({
   const pillars = [
     ["Besplatna objava za privatne prodavače", "Oglas za privatnu osobu stoji 0 €, bez skrivenih naknada."],
     ["Tržišna procjena cijene temeljena na stvarnim podacima", "Raspon cijene s prikazanim čimbenicima: model, godište, kilometraža i oprema."],
-    ["6 mjeseci besplatno za prvih 50 autokuća", "Partner osnivač do 31. 5. 2027. Pružatelj usluge: INO-TEH d.o.o., Orahovica."],
+    ["30 dana besplatne B2B probe za prvih 40 autokuća", "Besplatna migracija lagera i neograničeni A4 cjenici za staklo s QR kodom. Uslugu pruža INO-TEH d.o.o., Orahovica."],
   ] as const;
 
   return (
@@ -547,11 +547,11 @@ export function AuthPage({
                   <Checkbox name="terms" required defaultChecked={Boolean(sample)} />
                   <span>
                     Prihvaćam{" "}
-                    <a href="/uvjeti-koristenja" target="_blank" rel="noreferrer">
+                    <a href="/opci-uvjeti" target="_blank" rel="noreferrer">
                       Opće uvjete poslovanja
                     </a>{" "}
                     i{" "}
-                    <a href="/privatnost" target="_blank" rel="noreferrer">
+                    <a href="/politika-privatnosti" target="_blank" rel="noreferrer">
                       Politiku privatnosti (GDPR)
                     </a>
                     .<FieldIssue message={errors.terms} />
@@ -1542,7 +1542,7 @@ export function AccountPage({
             <div>
               <h2 className="!m-0 text-[17px] font-bold">Povelja za autokuće · B2B paketi</h2>
               <p className="text-[12.5px] text-[var(--muted)] mt-0.5 !m-0">
-                Transparentni mjesečni paketi bez ugovorne obveze. {B2B_FOUNDER_OFFER}.
+                Transparentan godišnji paket bez ugovorne obveze. {B2B_FOUNDER_OFFER}
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1560,7 +1560,7 @@ export function AccountPage({
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <strong className="text-[15px] font-bold text-[var(--text)] !m-0">{plan.name}</strong>
-                        <span className="text-[13px] font-semibold tabular-nums">{plan.priceEur} €/mj.</span>
+                        <span className="text-[13px] font-semibold tabular-nums">{plan.priceLabel}</span>
                       </div>
                       <p className="tabular font-bold">{B2B_FOUNDER_OFFER}</p>
                       <p className="text-[12.5px] text-[var(--muted)] leading-relaxed !m-0">{plan.desc}</p>

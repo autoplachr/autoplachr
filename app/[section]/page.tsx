@@ -41,14 +41,14 @@ const sectionMeta = {
       "Informativni PPMV kalkulator 2026 za izračun posebnog poreza na motorna vozila pri unosu i uvozu automobila iz Njemačke i EU u Hrvatsku.",
     noindex: false,
   },
-  "uvjeti-koristenja": {
+  "opci-uvjeti": {
     title: "Opći uvjeti poslovanja",
-    description: "Opći uvjeti korištenja oglasnika rabljenih vozila AUTOPLAC.HR.",
+    description: "Opći uvjeti poslovanja i podaci o pružatelju usluge AUTOPLAC.HR — INO-TEH d.o.o., Orahovica.",
     noindex: false,
   },
-  privatnost: {
+  "politika-privatnosti": {
     title: "Politika privatnosti",
-    description: "Informacije o obradi osobnih podataka i GDPR pravima na AUTOPLAC.HR.",
+    description: "Informacije o obradi osobnih podataka i GDPR pravima na AUTOPLAC.HR. Voditelj obrade: INO-TEH d.o.o.",
     noindex: false,
   },
   kolacici: {

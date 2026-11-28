@@ -35,7 +35,7 @@ import { CookieConsent, LegalPage, ReportDialog, legalLinks, type LegalPath } fr
 import { dealershipHoursToday } from "../src/data/working-hours";
 import { croatianCounties } from "../src/data/croatia-locations";
 import { EquipmentSelector } from "./equipment-selector";
-import { B2B_FOUNDER_OFFER, B2B_PACKAGES, dedupeListings } from "./listing-boost";
+import { B2B_PACKAGES, dedupeListings } from "./listing-boost";
 
 type Panel = "filters" | "publish" | "tax" | null;
 const storageKeys = { saved: "autoplac.saved", inventory: "autoplac.inventory" };
@@ -968,10 +968,9 @@ export default function Marketplace({
         <div className="footer-cols">
           <section className="footer-col" aria-label="Kontakt">
             <h3 className="footer-heading">AUTOPLAC.HR</h3>
-            <p>Oglasnik rabljenih vozila i provjera tržišnih cijena u Hrvatskoj.</p>
-            <p><strong className="text-[var(--text)] !m-0">INO-TEH d.o.o.</strong></p>
+            <p>Hrvatski oglasnik rabljenih vozila i provjera tržišnih cijena.</p>
+            <p>Upravitelj portala: <strong className="text-[var(--text)] !m-0">INO-TEH d.o.o., Orahovica</strong></p>
             <p><a className="footer-link" href="mailto:info@autoplac.hr">info@autoplac.hr</a></p>
-            <p>Orahovica, Hrvatska</p>
           </section>
 
           <section className="footer-col" aria-label="Vodiči za kupce">
@@ -986,9 +985,11 @@ export default function Marketplace({
 
           <section className="footer-col" aria-label="B2B povelja za autokuće">
             <h3 className="footer-heading">Za autokuće · B2B povelja</h3>
-            <p className="text-[12px] text-[var(--muted)] !m-0">{B2B_FOUNDER_OFFER} · Povelja za autokuće bez skrivenih naknada.</p>
+            <p className="text-[12px] text-[var(--muted)] !m-0">Prvih 40 partnerskih autokuća: 30 dana besplatne B2B probe, besplatna migracija lagera i neograničeni crno-bijeli A4 cjenici za staklo s QR kodom.</p>
             <ul className="footer-pricing">
-              {B2B_PACKAGES.map(plan => <li key={plan.id}><span>{plan.name}</span><strong className="tabular-nums">{plan.priceEur} €/mj.</strong></li>)}
+              {B2B_PACKAGES.map(plan => <li key={plan.id}><span>Founding Partner · {plan.priceLabel}</span><strong className="tabular-nums">{plan.priceEur} €/god.</strong></li>)}
+              <li><span>XML/Web sinkronizacija lagera</span><strong className="tabular-nums">250 €</strong></li>
+              <li><span>Privatni prodavači</span><strong className="tabular-nums">0 €</strong></li>
             </ul>
             <a className="footer-link" href="/registracija?tip=dealer">Registriraj autokuću →</a>
           </section>
@@ -1004,7 +1005,7 @@ export default function Marketplace({
 
         <div className="footer-bottom">
           <span className="font-extrabold tracking-tight text-[var(--text)]">AUTOPLAC<span className="text-[#2563EB]">.HR</span></span>
-          <span>© 2026 INO-TEH d.o.o. · Sva prava pridržana · <a className="footer-link" href="mailto:info@autoplac.hr">info@autoplac.hr</a></span>
+          <span>Upravitelj portala: INO-TEH d.o.o., Orahovica · © 2026 AUTOPLAC.HR · <a className="footer-link" href="mailto:info@autoplac.hr">info@autoplac.hr</a></span>
         </div>
       </div>
     </footer>

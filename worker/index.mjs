@@ -94,6 +94,16 @@ export default {
         headers: { Location: `/grad/${url.pathname.slice("/rabljena-vozila/grad/".length)}` + url.search },
       }));
     }
+    const legalRedirects = {
+      "/uvjeti-koristenja": "/opci-uvjeti",
+      "/privatnost": "/politika-privatnosti",
+    };
+    if (legalRedirects[url.pathname]) {
+      return withSecurityHeaders(new Response(null, {
+        status: 301,
+        headers: { Location: legalRedirects[url.pathname] + url.search },
+      }));
+    }
     const importedImage = /^\/uploads\/imported\/[a-z0-9-]+\/[a-f0-9]{24}\.webp$/.test(url.pathname);
     if (url.pathname === "/api/import-url" || (env.CLASSIFIEDS_IMPORT_ORIGIN && importedImage && ["GET", "HEAD"].includes(request.method))) {
       return withSecurityHeaders(await proxyClassifieds(request, env, url.pathname));
@@ -106,7 +116,7 @@ export default {
     if (response.status !== 404 || !["GET","HEAD"].includes(request.method)) {
       return withSecurityHeaders(response);
     }
-    const shell = /^\/(?:racun|prijava|registracija|predaj-oglas|procjena-cijene|ppmv-kalkulator|autokuce(?:\/[a-z0-9-]+)?|oglas(?:\/[a-z0-9-]+)?|uvjeti-koristenja|privatnost|kolacici|dsa-prijava|auth\/callback)\/?$/;
+    const shell = /^\/(?:racun|prijava|registracija|predaj-oglas|procjena-cijene|ppmv-kalkulator|autokuce(?:\/[a-z0-9-]+)?|oglas(?:\/[a-z0-9-]+)?|opci-uvjeti|politika-privatnosti|kolacici|dsa-prijava|auth\/callback)\/?$/;
     if (!shell.test(url.pathname)) return withSecurityHeaders(response);
     const finalResponse = await env.ASSETS.fetch(new Request(new URL("/", url), request));
     // A detail slug with no prerendered HTML is served the SPA shell so a live

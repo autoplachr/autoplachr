@@ -695,6 +695,11 @@ html.dark .detail-contact-secondary:hover:not(:disabled) { background: rgb(255 2
 .verification { padding: 11px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--hover); }
 .verification button { justify-self: start; }
 .legal-document { padding: clamp(14px, 4vw, 34px); }
+.legal-impressum { display: grid; gap: 4px; }
+.legal-impressum > div { display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); gap: 10px; padding-block: 5px; border-top: 1px solid var(--ap-divider, var(--hairline)); }
+.legal-impressum dt { color: var(--ap-mute, var(--muted)); font-size: 12px; font-weight: 600; }
+.legal-impressum dd { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .legal-impressum > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .legal-document section { margin-top: 19px; border-top: 1px solid var(--border); padding-top: 15px; }
 .legal-document p { line-height: 1.65; max-width: 78ch; }
 .legal-document section > * + * { margin-top: 8px; }
@@ -1921,6 +1926,13 @@ body:has(.cookie-banner) .valuation-scroll-top { display: none; }
 }
 
 /* AutokuÄ‡e directory: flat header, underline city tabs, photo-on-top dealer cards */
+.dealer-b2b-charter { display: grid; gap: 8px; border-top: 1px solid var(--ap-line, var(--border)); padding-top: 16px; }
+.dealer-b2b-charter h2 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ap-mute, var(--muted)); }
+.dealer-b2b-charter p { max-width: 78ch; font-size: 13px; line-height: 1.55; color: var(--ap-text-2, var(--spec)); }
+.dealer-b2b-charter ul { display: grid; gap: 4px; }
+.dealer-b2b-charter li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; border-top: 1px solid var(--ap-divider, var(--hairline)); padding-block: 5px; font-size: 13px; }
+.dealer-b2b-charter li strong { font-weight: 650; color: var(--ap-ink, var(--text)); }
+.dealer-b2b-charter .btn { justify-self: start; }
 .dealer-directory-search input {
   width: 100%; min-height: 44px; padding-inline: 36px 12px;
   border: 1px solid var(--control-border); border-radius: 6px;

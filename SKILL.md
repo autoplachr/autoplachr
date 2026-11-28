@@ -86,8 +86,13 @@ Load this file and `DESIGN.md` before touching UI, styling, copy or marketplace 
   (`flags` contains `pdv`). Omit when neither exists.
 - Never: star ratings, review counts, `€/mj` estimates, inspection-point claims,
   insurance/finance banners, `555` numbers, invented dealers.
-- Company facts: `INO-TEH d.o.o.`, Orahovica, `info@autoplac.hr`. Dealer offer:
-  `prvih 50 salona`, `6 mj. 0 €` (see `B2B_FOUNDER_OFFER` in `app/listing-boost.ts`).
+- Company facts: `INO-TEH d.o.o.`, Orahovica, `info@autoplac.hr` is the statutory operator;
+  AUTOPLAC.HR remains the only consumer/B2B brand in headings, cards and A4 sheets.
+  Dealer launch offer: `prvih 40 partnerskih autokuća`, `30 dana besplatne B2B probe`,
+  `Founding Partner 490 €/god. (~40 €/mj.)`, `XML/Web sinkronizacija 250 €` jednokratno,
+  privatni prodavači `0 € zauvijek` (see `app/listing-boost.ts`).
+- Legal routes: `/opci-uvjeti` and `/politika-privatnosti` carry a structured Impressum;
+  never invent OIB/MBS — use `OIB i MBS: dostupni u Sudskom registru (Trgovački sud u Osijeku)`.
 - Prices: `euro()`; numbers: `number()`; power: `kW` + `Math.round(kw * 1.35962)` KS.
 
 ## 3. Interactive fidelity rule
