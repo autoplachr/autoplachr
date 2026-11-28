@@ -1756,7 +1756,7 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .seller-thread-history p, .lead-buyer-replies p { white-space: pre-wrap; overflow-wrap: break-word; }
 .seller-center :is(.seller-panel, .seller-inbox-switch, nav) button, .seller-center .seller-panel .btn { min-height: 44px; }
 .seller-center :is(.seller-panel, .seller-inbox-switch, nav) :is(a, button, textarea):focus-visible,
-.windshield-dialog :is(a, button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }
+.a4-dialog :is(a, button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }
 .lead-buyer-replies { display: grid; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; }
 @media (min-width: 768px) {
   .seller-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -1767,34 +1767,67 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .seller-center :is(.seller-panel, .seller-inbox-switch, nav) :is(a, button):active,
-  .windshield-dialog :is(a, button):active { transform: scale(.98); }
+  .a4-dialog :is(a, button):active { transform: scale(.98); }
 }
-.windshield-dialog { width: min(96vw, 760px); }
-.windshield-controls { padding: 10px 14px; }
-.windshield-dialog .btn, .windshield-dialog .icon-btn { min-height: 44px; min-width: 44px; }
-.windshield-sheet { display: grid; gap: 12px; padding: clamp(16px, 4vw, 34px); background: #fff; color: #000; color-scheme: light; }
-.windshield-sheet header, .windshield-sheet footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-block: 8px; border-block: 1px solid #000; }
-.windshield-sheet header > strong { font-size: 18px; font-weight: 850; }
-.windshield-sheet h1 { font-size: clamp(24px, 5vw, 40px); font-weight: 850; line-height: 1.15; overflow-wrap: break-word; }
-.windshield-price { font-size: clamp(36px, 8vw, 64px); font-weight: 850; line-height: 1; }
-.windshield-sheet h2 { font-size: 16px; font-weight: 750; }
-.windshield-sheet dl, .windshield-sheet ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; font-size: 14px; }
-.windshield-sheet dl > div { border-top: 1px solid #000; padding-top: 5px; }
-.windshield-sheet dt { font-weight: 700; }
-.windshield-sheet ul { padding-inline-start: 16px; list-style: disc; }
-.windshield-sheet footer a { display: block; flex-shrink: 0; }
-@page windshield { size: A4 portrait; margin: 14mm; }
+.a4-dialog { width: min(96vw, 800px); }
+.a4-controls { padding: 10px 14px; }
+.a4-dialog .btn, .a4-dialog .icon-btn { min-height: 44px; min-width: 44px; }
+.a4-stage { overflow: auto; padding: 0 14px 14px; display: flex; justify-content: center; background: var(--ap-canvas, #F5F6F8); }
+.a4-sheet { --k: #000; --k2: #333; --hair: #D4D4D4;
+  flex: none; display: flex; flex-direction: column; width: 186mm; height: 273mm; max-height: 273mm; overflow: hidden; box-sizing: border-box;
+  background: #fff; color: #000; color-scheme: light; font-family: inherit; break-inside: avoid; page-break-after: avoid; page-break-inside: avoid;
+  outline: 1px solid var(--hair); margin-block: 14px; }
+.a4-sheet * { box-sizing: border-box; }
+.a4-sheet :is(h1,h2,p,dl,dd,ul) { margin: 0; }
+.a4-head { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding-bottom: 3mm; border-bottom: 2pt solid var(--k); }
+.a4-brand { display: flex; align-items: center; gap: 2.5mm; }
+.a4-brand strong { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+.a4-brand span { display: block; font-size: 6.5pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--k2); margin-top: 1px; }
+.a4-seller { text-align: right; min-width: 0; }
+.a4-seller strong { display: block; font-size: 10.5pt; font-weight: 800; letter-spacing: .02em; overflow-wrap: anywhere; }
+.a4-seller span { display: block; font-size: 9pt; color: var(--k2); margin-top: 1px; }
+.a4-title { padding: 4mm 0 3mm; border-bottom: 1pt solid var(--k); }
+.a4-title h1 { font-size: 24pt; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.a4-title p { font-size: 11pt; font-weight: 600; color: var(--k2); margin-top: 1.5mm; }
+.a4-price { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; padding: 4mm 0; border-bottom: 2pt solid var(--k); }
+.a4-price strong { font-size: 42pt; font-weight: 900; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
+.a4-price div { text-align: right; }
+.a4-price b { display: block; font-size: 11pt; font-weight: 700; }
+.a4-price span { display: block; font-size: 10pt; color: var(--k2); margin-top: 1mm; }
+.a4-strip { display: grid; grid-template-columns: 1fr 1.1fr 1.35fr 1.45fr; padding: 3mm 0; border-bottom: 1.5pt solid var(--k); }
+.a4-strip > div { padding-inline: 3mm; border-left: 1pt solid var(--k); min-width: 0; }
+.a4-strip > div:first-child { padding-left: 0; border-left: 0; }
+.a4-strip dt { font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--k2); }
+.a4-strip dd { font-size: 12.5pt; font-weight: 800; margin-top: 1mm; line-height: 1.15; white-space: nowrap; }
+.a4-specs { padding: 3.5mm 0; border-bottom: 1pt solid var(--k); }
+.a4-sheet h2 { font-size: 8pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 2mm; }
+.a4-specs dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5mm 8mm; font-size: 9.5pt; }
+.a4-specs dl > div { display: flex; justify-content: space-between; gap: 4mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--hair); min-width: 0; }
+.a4-specs dt { color: var(--k2); }
+.a4-specs dd { font-weight: 700; text-align: right; }
+.a4-equip { padding: 3.5mm 0; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.a4-equip ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1mm 5mm; font-size: 9pt; }
+.a4-equip li { position: relative; padding-left: 3.5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a4-equip li::before { content: "▪"; position: absolute; left: 0; }
+.a4-equip p { font-size: 9pt; color: var(--k2); }
+.a4-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4mm; padding-top: 3mm; border-top: 2pt solid var(--k); }
+.a4-foot strong { display: block; font-size: 10.5pt; font-weight: 700; }
+.a4-foot p { font-size: 8.5pt; color: var(--k2); margin-top: 1mm; }
+.a4-foot code { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; font-weight: 600; margin-top: .5mm; }
+.a4-foot svg { flex: none; display: block; width: 96px; height: 96px; }
+@media (max-width: 860px) { .a4-sheet { zoom: .8; } }
+@media (max-width: 640px) { .a4-sheet { zoom: .52; } }
+@page a4sheet { size: A4 portrait; margin: 12mm; }
 @media print {
-  html:has(.windshield-dialog[open]), body:has(.windshield-dialog[open]) { overflow: visible !important; height: auto !important; }
-  body:has(.windshield-dialog[open]) { position: static !important; }
-  body:has(.windshield-dialog[open]) > :not(.windshield-dialog),
-  .windshield-dialog :is(.dialog-heading, .windshield-controls) { display: none !important; }
-  .windshield-dialog::backdrop { display: none; }
-  .windshield-dialog[open] { page: windshield; position: static !important; display: block; overflow: visible !important; max-height: none; width: 100%; margin: 0; border: 0; border-radius: 0; background: #fff; color: #000; }
-  .windshield-sheet { padding: 0; break-inside: avoid; }
-  .windshield-sheet svg { width: 31mm; height: 31mm; }
+  html:has(.a4-dialog[open]), body:has(.a4-dialog[open]) { overflow: visible !important; height: auto !important; background: #fff !important; }
+  body:has(.a4-dialog[open]) { position: static !important; }
+  body:has(.a4-dialog[open]) > :not(.a4-dialog),
+  .a4-dialog :is(.dialog-heading, .a4-controls) { display: none !important; }
+  .a4-dialog::backdrop { display: none; }
+  .a4-dialog[open] { page: a4sheet; position: static !important; display: block; overflow: visible !important; max-height: none; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #000; }
+  .a4-stage { display: block; padding: 0; overflow: visible; background: #fff; }
+  .a4-sheet { zoom: 1 !important; margin: 0; outline: 0; }
 }
-
 .publish-dialog { width: min(96vw, 760px); box-shadow: none; }
 .dark .publish-dialog { --surface: #181B22; --raised-border: #272B36; --border: #272B36; }
 .publish-dialog .dialog-progress { position: sticky; top: 0; z-index: 4; background: var(--surface); }

@@ -47,7 +47,7 @@ import { sellerAdvisoryText } from "../src/lib/price-engine";
 import { boostPlans, B2B_FOUNDER_OFFER, B2B_PACKAGES, hasActiveBoost, type PaidBoostTier } from "./listing-boost";
 import { LocationFields, HoursFields } from "./dealership-fields";
 import { AnalyticsOverview, emptyAnalytics, LeadInbox, TrialReport } from "./seller-analytics";
-import { WindshieldSheet } from "./windshield-sheet";
+import { A4WindowSheet } from "../src/components/A4WindowSheet";
 import { ValuationAuditPanel } from "./valuation-audit";
 import { Dialog, Rating, VehiclePhoto } from "./ui";
 import { ComparisonModal } from "./comparison-modal";
@@ -1014,7 +1014,7 @@ export function AccountPage({
       {tab === "pregled" && <AnalyticsOverview data={analytics} account={account} open={openAnalyticsListing}
         onEdit={onPublish} onSheet={setSheet} onBoost={openBoost} onPause={listing => void changeStatus(listing, "paused")}
         onDelete={listing => setConfirm({ kind: "delete-listing", listing })} onManage={() => setTab("oglasi")} />}
-      {sheet && <WindshieldSheet vehicle={sheet} phone={account.profile.phone} onClose={() => setSheet(undefined)} />}
+      {sheet && <A4WindowSheet vehicle={sheet} phone={account.profile.phone} onClose={() => setSheet(undefined)} />}
 
       {/* TAB 2: MOJI OGLASI */}
       {tab === "oglasi" && (

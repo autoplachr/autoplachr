@@ -14,7 +14,7 @@ import { SITE_URL, vehicleListingPath } from "../src/lib/seo";
 import { equipmentFor } from "../src/data/equipment-catalog";
 import { api, leadTrackingAvailable, type LeadReply } from "./account-api";
 import { normalizePhone } from "../src/data/profile-validation";
-import { WindshieldSheet } from "./windshield-sheet";
+import { A4WindowSheet } from "../src/components/A4WindowSheet";
 import { appointmentLabel, dealershipHoursToday } from "../src/data/working-hours";
 
 const equipmentHeadings = ["Sigurnost i asistencije", "Udobnost i interijer", "Multimedija i navigacija", "Eksterijer i ovjes"];
@@ -44,6 +44,8 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   const [phone, setPhone] = useState("");
   const [revealing,setRevealing] = useState(false);
   const [windshield, setWindshield] = useState(false);
+  // `?a4=1` opens the A4 sheet preview directly (used by scripts/visual-check.mjs print verification).
+  useEffect(() => { if (new URLSearchParams(location.search).get("a4") === "1") setWindshield(true); }, []);
   const [sendingInquiry, setSendingInquiry] = useState(false);
   const [thread, setThread] = useState<{ id: string; session: string }>();
   const [replies, setReplies] = useState<LeadReply[]>([]);
@@ -405,7 +407,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         <MessageSquare size={16} aria-hidden="true" /> Pošalji upit
       </button>
     </nav>
-    {windshield && <WindshieldSheet vehicle={vehicle} phone={sellerTools?.phone} onClose={() => setWindshield(false)} />}
+    {windshield && <A4WindowSheet autoPrint vehicle={vehicle} phone={sellerTools?.phone} onClose={() => setWindshield(false)} />}
     {fullscreen && <Dialog title="Fotografije vozila" variant="photo-lightbox" onClose={() => setFullscreen(false)}>
       <div className="lightbox-body" onKeyDown={photoKeys}>
         <div className="lightbox-image"><VehiclePhoto photo={active} alt={vehicle.title} eager/>{counter}{arrows()}</div>
