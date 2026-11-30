@@ -1,11 +1,12 @@
 /**
  * Single source of truth for auth/build redirect URLs.
  *
- * Production always resolves to the canonical public origin. Only an explicit
- * localhost / 127.0.0.1 page uses its own origin, so confirmation emails and
- * OAuth callbacks can never fall back to a preview domain.
+ * Resolves from `NEXT_PUBLIC_SITE_URL` so every emitted URL (A4 QR codes, auth
+ * callbacks) follows the deployment that is actually live. Until the custom
+ * domain is registered the active deployment is the Vercel origin; flipping the
+ * single `NEXT_PUBLIC_SITE_URL` env var later moves everything at once.
  */
-export const PRODUCTION_SITE_URL = "https://autoplac.hr";
+export const PRODUCTION_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://autoplachr.vercel.app";
 
 /**
  * Single truthfulness gate for SEO and directory data. Kept here (a dependency-free

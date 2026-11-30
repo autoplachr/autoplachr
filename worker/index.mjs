@@ -156,14 +156,19 @@ export default {
         headers: { Location: `/grad/${url.pathname.slice("/rabljena-vozila/grad/".length)}` + url.search },
       }));
     }
-    const legalRedirects = {
+    // Permanent redirects for legal and outreach/navigation slugs. Mirrors
+    // middleware.ts, which the static-export deployment does not execute.
+    const permanentRedirects = {
       "/uvjeti-koristenja": "/opci-uvjeti",
       "/privatnost": "/politika-privatnosti",
+      "/rabljeni-auti": "/rabljena-vozila",
+      "/uvjeti-poslovanja": "/opci-uvjeti",
+      "/kontakt": "/autokuce",
     };
-    if (legalRedirects[url.pathname]) {
+    if (permanentRedirects[url.pathname]) {
       return withSecurityHeaders(new Response(null, {
         status: 301,
-        headers: { Location: legalRedirects[url.pathname] + url.search },
+        headers: { Location: permanentRedirects[url.pathname] + url.search },
       }));
     }
     const importedImage = /^\/uploads\/imported\/[a-z0-9-]+\/[a-f0-9]{24}\.webp$/.test(url.pathname);

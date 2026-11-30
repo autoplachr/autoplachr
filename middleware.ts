@@ -30,9 +30,17 @@ export async function middleware(request: NextRequest) {
     target.searchParams.set("id", legacy);
     return secure(NextResponse.rewrite(target));
   }
-  if (pathname === "/uvjeti-koristenja" || pathname === "/privatnost") {
-    const target = pathname === "/uvjeti-koristenja" ? "/opci-uvjeti" : "/politika-privatnosti";
-    return secure(NextResponse.redirect(new URL(target + search, request.url), 301));
+  // Permanent redirects for legal and outreach/navigation slugs that never had
+  // their own page. Mirrored in worker/index.mjs for the static-export deployment.
+  const permanent: Record<string, string> = {
+    "/uvjeti-koristenja": "/opci-uvjeti",
+    "/privatnost": "/politika-privatnosti",
+    "/rabljeni-auti": "/rabljena-vozila",
+    "/uvjeti-poslovanja": "/opci-uvjeti",
+    "/kontakt": "/autokuce",
+  };
+  if (permanent[pathname]) {
+    return secure(NextResponse.redirect(new URL(permanent[pathname] + search, request.url), 301));
   }
   if (pathname.startsWith("/oglasi/")) {
     return secure(NextResponse.redirect(new URL(pathname.replace("/oglasi/", "/oglas/") + search, request.url), 301));
@@ -71,5 +79,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/racun", "/predaj-oglas", "/oglasi/:slug", "/rabljena-vozila/grad/:city", "/uvjeti-koristenja", "/privatnost"],
+  matcher: ["/", "/racun", "/predaj-oglas", "/oglasi/:slug", "/rabljena-vozila/grad/:city", "/uvjeti-koristenja", "/privatnost", "/rabljeni-auti", "/uvjeti-poslovanja", "/kontakt"],
 };

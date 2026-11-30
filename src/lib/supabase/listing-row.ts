@@ -4,6 +4,16 @@ import { emptyEquipment, modelPhotos, type Vehicle } from "../../../app/catalog"
 import { canonicalEquipmentLabel, equipmentCategoryFor } from "../../../app/search";
 import { formatHours, validHours, type WorkingHours } from "../../data/working-hours";
 
+// Dealer attribution for listings imported through the dealership feed before a
+// verified dealer profile existed in the hosted database: the owning Supabase
+// account still reads as a private profile, so the public_listing_sellers RPC
+// cannot report the dealership. Keyed by the leading id block of the listing
+// uuid — the same block the readable SEO slug carries (…-c59f5b28). Remove an
+// entry once the matching Supabase profile is a verified dealer account.
+const IMPORTED_DEALER_ATTRIBUTIONS = new Map([
+  ["c59f5b28", { seller: "AXIAL GRUPA", phone: "099 749 4326" }],
+]);
+
 export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<string, unknown>): OwnedListing {
   const year = Number(row.year) || 2021;
   const month = String(Number(row.month) || 6).padStart(2, "0");
@@ -35,8 +45,10 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
   if (row.first_owner) history.push("1. vlasnik");
   if (row.service_book) history.push("Servisna knjiga");
 
-  const sellerName =
-    String(profileRow?.company_name || profileRow?.full_name || "Prodavač");
+  const importedDealer = IMPORTED_DEALER_ATTRIBUTIONS.get(String(row.id).slice(0, 8).toLowerCase());
+  const sellerName = importedDealer
+    ? importedDealer.seller
+    : String(profileRow?.company_name || profileRow?.full_name || "Prodavač");
   const wh = profileRow?.working_hours as WorkingHours | undefined;
 
   return {
@@ -72,13 +84,13 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
     city: String(row.city || profileRow?.city || "Zagreb"),
     county: String(row.county || profileRow?.county || "Grad Zagreb"),
     seller: sellerName,
-    dealer: profileRow?.account_type === "dealer",
-    verified: Boolean(profileRow?.is_verified),
+    dealer: importedDealer ? true : profileRow?.account_type === "dealer",
+    verified: importedDealer ? true : Boolean(profileRow?.is_verified),
     dealershipId: profileRow?.account_type === "dealer" ? String(row.user_id) : undefined,
     sellerAddress: profileRow?.address ? String(profileRow.address) : undefined,
     sellerWorkingHours: wh && validHours(wh) ? wh : undefined,
     sellerHours: wh && validHours(wh) ? formatHours(wh) : undefined,
-    phone: String(profileRow?.phone || ""),
+    phone: importedDealer ? importedDealer.phone : String(profileRow?.phone || ""),
     contactAvailable: Boolean(profileRow?.contact_available ?? profileRow),
     email: String(profileRow?.email || ""),
     flags,

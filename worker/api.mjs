@@ -165,9 +165,20 @@ function readListing(row) {
   };
 }
 
+// Dealer attribution for listings imported before a verified dealer profile
+// existed. Mirrors IMPORTED_DEALER_ATTRIBUTIONS in src/lib/supabase/listing-row.ts
+// because this deployment serves the vehicle JSON stored at publish time.
+const IMPORTED_DEALER_ATTRIBUTIONS = new Map([
+  ["c59f5b28", { seller: "AXIAL GRUPA", phone: "099 749 4326" }],
+]);
+
 function publicListing(row) {
+  const attribution = IMPORTED_DEALER_ATTRIBUTIONS.get(String(row.id).slice(0, 8).toLowerCase());
   const { status, views, reveals, ...listing } = readListing(row);
-  return { ...listing, phone: "", contactAvailable: true, dealershipId: listing.dealer ? row.account_id : undefined };
+  return { ...listing,
+    ...(attribution ? { seller: attribution.seller, dealer: true, verified: true } : {}),
+    phone: attribution ? attribution.phone : "",
+    contactAvailable: true, dealershipId: listing.dealer ? row.account_id : undefined };
 }
 
 function leadRow(row) {

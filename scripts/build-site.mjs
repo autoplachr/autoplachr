@@ -31,7 +31,7 @@ await cp("worker/analyze-listing.mjs", "dist/server/analyze-listing.mjs");
 await cp("worker/index.mjs", "dist/server/index.js");
 const wrangler = {
   main: "index.js", name: "autoplac", compatibility_date: "2026-01-01",
-  assets: { directory: "../client", binding: "ASSETS", run_worker_first: ["/", "/api/*", "/uploads/imported/*", "/oglasi/*", "/rabljena-vozila/grad/*", "/racun", "/prijava", "/registracija", "/predaj-oglas", "/procjena-cijene", "/ppmv-kalkulator", "/autokuce", "/autokuce/*", "/oglas/*", "/opci-uvjeti", "/politika-privatnosti", "/kolacici", "/dsa-prijava", "/auth/callback"] },
+  assets: { directory: "../client", binding: "ASSETS", run_worker_first: ["/", "/api/*", "/uploads/imported/*", "/oglasi/*", "/rabljena-vozila/grad/*", "/rabljeni-auti", "/uvjeti-poslovanja", "/kontakt", "/racun", "/prijava", "/registracija", "/predaj-oglas", "/procjena-cijene", "/ppmv-kalkulator", "/autokuce", "/autokuce/*", "/oglas/*", "/opci-uvjeti", "/politika-privatnosti", "/kolacici", "/dsa-prijava", "/auth/callback"] },
 };
 // Never emit the all-zero placeholder id: an unconfigured deployment must fail
 // with a clear binding error instead of appearing to target a real database.

@@ -314,7 +314,7 @@ export function DealershipDirectoryView({
               Autokuće i saloni rabljenih vozila
             </h1>
             <p className="!m-0 max-w-[65ch] text-[14px] text-[var(--muted)]">
-              <span className="tabular-nums text-[var(--spec)]">{number(totalDealers)}</span> {one(totalDealers) ? "autokuća" : few(totalDealers) ? "autokuće" : "autokuća"} u imeniku · podaci o salonima su ogledni primjeri
+              <span className="tabular-nums text-[var(--spec)]">{number(totalDealers)}</span> {one(totalDealers) ? "autokuća" : few(totalDealers) ? "autokuće" : "autokuća"} u imeniku
             </p>
           </div>
           <label className="dealer-directory-search relative w-full sm:w-[320px]">
