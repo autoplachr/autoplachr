@@ -15,7 +15,8 @@ import { equipmentFor } from "../src/data/equipment-catalog";
 import { api, leadTrackingAvailable, type LeadReply } from "./account-api";
 import { normalizePhone } from "../src/data/profile-validation";
 import { A4WindowSheet } from "../src/components/A4WindowSheet";
-import { appointmentLabel, dealershipHoursToday } from "../src/data/working-hours";
+import { appointmentLabel } from "../src/data/working-hours";
+import { TodayHours } from "../src/data/client-labels";
 
 const equipmentHeadings = ["Sigurnost i asistencije", "Udobnost i interijer", "Multimedija i navigacija", "Eksterijer i ovjes"];
 const questions = ["Je li vozilo još dostupno?", "Je li moguća zamjena?", "Možete li poslati broj šasije?"];
@@ -144,17 +145,23 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   const breadcrumb = [vehicle.make, vehicle.model, vehicle.generation, version].filter(Boolean);
   const tax = vehicle.flags.includes("pdv") ? "Uključen PDV (R1)" :
     vehicle.flags.includes("kupac") ? "Na ime kupca" : taxStatus(vehicle);
-  const keySpecs = [
-    ["Kilometraža", number(vehicle.km) + " km"], ["Prva registracija", registered(vehicle.date)],
-    ["Snaga", power(vehicle.kw).replace(" (", " / ").replace(")", "")], ["Gorivo", vehicle.fuel], ["Mjenjač", vehicle.gear],
-    ["Vlasništvo", vehicle.ownership ?? vehicle.history?.find(item => /vlasnik/i.test(item)) ?? "Nije navedeno"],
-  ];
-  const specs = [
-    ["Marka", vehicle.make], ["Model", vehicle.model], ["Generacija / Šasija", vehicle.generation],
-    ["Motorizacija", vehicle.variant], ["Obujam motora (cm³)", vehicle.cc ? number(vehicle.cc) : undefined],
-    ["CO₂ emisija (g/km)", vehicle.co2], ["Pogon", vehicle.drive], ["Broj vrata", vehicle.doors], ["Broj sjedala", vehicle.seats],
+  // Imported/live Supabase rows leave optional fields null, "" or 0 — never render
+  // those as blank labels ("Obujam motora (cm³)", "Registriran do", …).
+  const hasSpecValue = (value: unknown) => value !== undefined && value !== null
+    && value !== "" && value !== "—" && value !== 0 && value !== "0" && value !== "/";
+  const keySpecs = ([[
+    "Kilometraža", vehicle.km > 0 ? number(vehicle.km) + " km" : undefined,
+  ], ["Prva registracija", vehicle.date ? registered(vehicle.date) : undefined],
+    ["Snaga", vehicle.kw > 0 ? power(vehicle.kw).replace(" (", " / ").replace(")", "") : undefined],
+    ["Gorivo", vehicle.fuel], ["Mjenjač", vehicle.gear],
+    ["Vlasništvo", vehicle.ownership ?? vehicle.history?.find(item => /vlasnik/i.test(item))],
+  ] as [string, string | undefined][]).filter(([, value]) => hasSpecValue(value));
+  const specs = ([["Marka", vehicle.make], ["Model", vehicle.model], ["Generacija / Šasija", vehicle.generation],
+    ["Motorizacija", vehicle.variant], ["Obujam motora (cm³)", vehicle.cc > 0 ? number(vehicle.cc) : undefined],
+    ["CO₂ emisija (g/km)", vehicle.co2 > 0 ? number(vehicle.co2) : undefined],
+    ["Pogon", vehicle.drive], ["Broj vrata", vehicle.doors], ["Broj sjedala", vehicle.seats],
     ["Boja", vehicle.color], ["Status poreza", taxStatus(vehicle)], ["Registriran do", vehicle.registrationUntil],
-  ];
+  ] as [string, string | number | undefined][]).filter(([, value]) => hasSpecValue(value));
   function normalizeEquipKey(label: string): string {
     return label
       .normalize("NFD")
@@ -261,7 +268,8 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   }
 
   // Vehicle and Breadcrumb JSON-LD is emitted once by the prerendered page.
-  return <main className="shell vehicle-detail overflow-x-clip">
+  return <main className="vehicle-detail overflow-x-clip">
+    <div className="max-w-[1400px] mx-auto px-4 lg:px-8">
     <div className="detail-utility">
       <div>
         <button type="button" className="text-link detail-back" onClick={onBack}><ArrowLeft size={17}/> Natrag na rezultate</button>
@@ -280,8 +288,8 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         <button type="button" onClick={onReport}><Flag size={14} aria-hidden="true"/> Prijavi</button>
       </div>
     </div>
-    <div className="vehicle-detail-grid">
-      <div className="detail-main">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="lg:col-span-8 min-w-0 space-y-6">
         <header className="detail-title">
           <h1 id="vehicle-title" tabIndex={-1}>{vehicle.title}</h1>
           <div className="mobile-detail-price">
@@ -309,7 +317,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         </section>
         <dl className="key-specs">{keySpecs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="tabular">{value}</dd></div>)}</dl>
         <section className="detail-section"><h2 className="brand-spec-heading"><span className="flex h-7 w-7 items-center justify-center rounded-full border border-(--ap-line) bg-white text-[#111318]"><BrandMark make={vehicle.make} size={16} /></span><span>Tehnički podaci</span></h2>
-          <dl className="spec-table">{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="tabular">{value ?? "Nije navedeno"}</dd></div>)}</dl>
+          <dl className="spec-table">{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd className="tabular">{value}</dd></div>)}</dl>
         </section>
         <section className="detail-section"><h2>Oprema vozila</h2>
           <div className="detail-equipment">{equipment.map((items, index) => <section key={equipmentHeadings[index]}>
@@ -321,12 +329,8 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
           <p className="max-w-[68ch] whitespace-pre-wrap pt-2 text-[15px] leading-relaxed text-(--ap-ink-2)">{vehicle.sellerNote || "Prodavač nije unio opis vozila."}</p>
           {vehicle.history?.length ? <p className="mt-3 max-w-[68ch] text-[13px] text-(--ap-text-2)">{vehicle.history.join(" · ")}</p> : null}
         </section>
-        {similar.length > 0 && <section className="detail-section similar-section"><h2>Slična vozila u ponudi</h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">{similar.map(item => <CatalogCard key={item.id} vehicle={item} eager={false}
-            saved={savedIds.includes(item.id)} onSave={() => onSaveVehicle?.(item.id)} onOpen={event => onOpen(event, item.id)} />)}</div>
-        </section>}
       </div>
-      <aside className="detail-sidebar" aria-label="Cijena i kontakt prodavača">
+      <aside className="detail-sidebar lg:col-span-4 lg:sticky lg:top-24 space-y-4 min-w-0" aria-label="Cijena i kontakt prodavača">
         <div className="detail-contact">
           <section className="detail-contact-block" id="kontakt-prodavaca" aria-label="Cijena oglasa">
             {vehicle.previousPriceEur && vehicle.previousPriceEur > vehicle.price && (
@@ -356,7 +360,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
             <div className="mt-1.5 grid gap-1 text-[13px] text-[var(--spec)]">
               <p>{vehicle.sellerAddress || [vehicle.postalCode, vehicle.city].filter(Boolean).join(" ")}</p>
               {vehicle.sellerWorkingHours ? <>
-                <p className="tabular-nums text-[var(--muted)]">{dealershipHoursToday(vehicle.sellerWorkingHours)}</p>
+                <p className="tabular-nums text-[var(--muted)]"><TodayHours hours={vehicle.sellerWorkingHours} /></p>
                 <details className="seller-hours !m-0"><summary>Tjedno radno vrijeme</summary><p>{vehicle.sellerHours}</p></details>
                 {vehicle.sellerWorkingHours.afterHours && !vehicle.sellerWorkingHours.appointmentOnly && <p className="text-[var(--muted)]">{appointmentLabel}.</p>}
               </> : vehicle.sellerHours && <p className="text-[var(--muted)]">Radno vrijeme: <span className="tabular-nums">{vehicle.sellerHours}</span></p>}
@@ -398,6 +402,14 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         </a>
       </aside>
     </div>
+    </div>
+    {similar.length > 0 && <section className="similar-section" aria-label="Slična vozila u ponudi">
+      <div className="max-w-[1400px] mx-auto px-4 lg:px-8 mt-12">
+        <h2>Slična vozila u ponudi</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{similar.map(item => <CatalogCard key={item.id} vehicle={item} eager={false}
+          saved={savedIds.includes(item.id)} onSave={() => onSaveVehicle?.(item.id)} onOpen={event => onOpen(event, item.id)} />)}</div>
+      </div>
+    </section>}
     <nav className="mobile-detail-actions" aria-label="Kontakt oglašivača">
       {callHref ? <a className="btn primary" href={callHref}><Phone size={16} aria-hidden="true" /> Nazovi oglašivača</a>
         : <button className="btn primary" type="button" disabled={revealing || !(vehicle.phone || vehicle.contactAvailable) || Boolean(phone)} onClick={() => void reveal()}>
