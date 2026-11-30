@@ -10,7 +10,8 @@ import { Dialog } from "../../app/ui";
 import { vehicleListingPath } from "../lib/seo";
 import { PRODUCTION_SITE_URL } from "../lib/site-origin";
 
-const MAX_EQUIPMENT = 24;
+// Strict 1-page A4 budget: the footer (QR code) must always stay on page 1.
+const MAX_EQUIPMENT = 18;
 
 /** Offline vector QR: horizontal runs of dark modules merged into one path, 4-module quiet zone. */
 function qrVector(text: string) {
@@ -63,13 +64,15 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
     ["CVH potvrda km", vehicle.flags.includes("cvh") ? "Potvrđeno" : undefined],
   ] as [string, string | number | undefined][]).filter(([, value]) => value !== undefined && value !== "");
   const seen = new Set<string>();
-  const equipment = [...vehicleMakeOptions(vehicle).map(item => item.label), ...Object.values(vehicle.equipment).flat()]
+  const allEquipment = [...vehicleMakeOptions(vehicle).map(item => item.label), ...Object.values(vehicle.equipment).flat()]
     .map(item => item.trim()).filter(item => {
       const key = item.toLowerCase();
       if (!item || seen.has(key)) return false;
       seen.add(key);
       return true;
-    }).slice(0, MAX_EQUIPMENT);
+    });
+  const equipment = allEquipment.slice(0, MAX_EQUIPMENT);
+  const extraEquipment = Math.max(0, allEquipment.length - MAX_EQUIPMENT);
 
   return <article className="a4-sheet tabular" aria-label={"A4 cjenik: " + vehicle.title}>
     <header className="a4-head">
@@ -104,7 +107,10 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
     <section className="a4-equip">
       <h2>Izdvojena oprema</h2>
       {equipment.length > 0
-        ? <ul>{equipment.map(item => <li key={item}>{item}</li>)}</ul>
+        ? <>
+            <ul>{equipment.map(item => <li key={item}>{item}</li>)}</ul>
+            {extraEquipment > 0 && <p className="a4-equip-more">+ još {extraEquipment} stavki opreme</p>}
+          </>
         : <p>Popis opreme dostupan na oglasu.</p>}
     </section>
     <footer className="a4-foot">

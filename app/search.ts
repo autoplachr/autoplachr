@@ -385,8 +385,13 @@ export function writeSearch(search: Search, replace = false) {
 
 /** Drop invalid/unknown query params on first paint so URLs reflect applied filters. */
 export function normalizeSearchUrl() {
-  const query = writeSearchParams(readSearch(window.location.search)).toString();
-  const next = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+  // Keep the `a4` print-sheet deep link: it must survive URL normalisation until
+  // Detail mounts (it opens the A4 dialog on SPA-shell listing routes).
+  const a4 = new URLSearchParams(window.location.search).get("a4");
+  const query = writeSearchParams(readSearch(window.location.search));
+  if (a4) query.set("a4", a4);
+  const queryText = query.toString();
+  const next = window.location.pathname + (queryText ? "?" + queryText : "") + window.location.hash;
   if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.replaceState(null, "", next);
 }
 const croatianDate = new Intl.DateTimeFormat("hr-HR", { timeZone: "Europe/Zagreb" });

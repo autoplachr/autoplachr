@@ -1776,8 +1776,8 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .a4-dialog .btn, .a4-dialog .icon-btn { min-height: 44px; min-width: 44px; }
 .a4-stage { overflow: auto; padding: 0 14px 14px; display: flex; justify-content: center; background: var(--ap-canvas, #F5F6F8); }
 .a4-sheet { --k: #000; --k2: #333; --hair: #D4D4D4;
-  flex: none; display: flex; flex-direction: column; width: 186mm; height: 273mm; max-height: 273mm; overflow: hidden; box-sizing: border-box;
-  background: #fff; color: #000; color-scheme: light; font-family: inherit; break-inside: avoid; page-break-after: avoid; page-break-inside: avoid;
+  flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 190mm; height: 277mm; max-height: 277mm; overflow: hidden; box-sizing: border-box;
+  background: #fff; color: #000; color-scheme: light; font-family: inherit; break-inside: avoid; break-after: avoid; page-break-after: avoid; page-break-inside: avoid;
   outline: 1px solid var(--hair); margin-block: 14px; }
 .a4-sheet * { box-sizing: border-box; }
 .a4-sheet :is(h1,h2,p,dl,dd,ul) { margin: 0; }
@@ -1789,7 +1789,7 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .a4-seller strong { display: block; font-size: 10.5pt; font-weight: 800; letter-spacing: .02em; overflow-wrap: anywhere; }
 .a4-seller span { display: block; font-size: 9pt; color: var(--k2); margin-top: 1px; }
 .a4-title { padding: 4mm 0 3mm; border-bottom: 1pt solid var(--k); }
-.a4-title h1 { font-size: 24pt; font-weight: 900; line-height: 1.1; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.a4-title h1 { font-size: 18pt; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .a4-title p { font-size: 11pt; font-weight: 600; color: var(--k2); margin-top: 1.5mm; }
 .a4-price { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; padding: 4mm 0; border-bottom: 2pt solid var(--k); }
 .a4-price strong { font-size: 42pt; font-weight: 900; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
@@ -1808,9 +1808,10 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .a4-specs dt { color: var(--k2); }
 .a4-specs dd { font-weight: 700; text-align: right; }
 .a4-equip { padding: 3.5mm 0; flex: 1 1 0; min-height: 0; overflow: hidden; }
-.a4-equip ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1mm 5mm; font-size: 9pt; }
+.a4-equip ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1mm 5mm; font-size: 8.5pt; line-height: 1.25; }
 .a4-equip li { position: relative; padding-left: 3.5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a4-equip li::before { content: "▪"; position: absolute; left: 0; }
+.a4-equip-more { font-size: 8.5pt; line-height: 1.25; font-weight: 700; color: var(--k2); margin-top: 1.5mm; }
 .a4-equip p { font-size: 9pt; color: var(--k2); }
 .a4-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4mm; padding-top: 3mm; border-top: 2pt solid var(--k); }
 .a4-foot strong { display: block; font-size: 10.5pt; font-weight: 700; }
@@ -1819,7 +1820,7 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .a4-foot svg { flex: none; display: block; width: 96px; height: 96px; }
 @media (max-width: 860px) { .a4-sheet { zoom: .8; } }
 @media (max-width: 640px) { .a4-sheet { zoom: .52; } }
-@page a4sheet { size: A4 portrait; margin: 12mm; }
+@page a4sheet { size: A4 portrait; margin: 10mm; }
 @media print {
   html:has(.a4-dialog[open]), body:has(.a4-dialog[open]) { overflow: visible !important; height: auto !important; background: #fff !important; }
   body:has(.a4-dialog[open]) { position: static !important; }
