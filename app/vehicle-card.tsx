@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { BrandMark } from "../src/components/BrandMark";
 import { CarImage } from "../src/components/CarImage";
 import { ListingPhoto } from "../src/components/ListingPhoto";
-import { vehicleListingPath } from "../src/lib/seo";
+import { vehicleSeoPath } from "../src/lib/seo";
 import { euro, marketValuation, number, power, registered, type Vehicle } from "./catalog";
 import { hasActiveBoost } from "./listing-boost";
 import { vehicleMakeOptions } from "./make-equipment";
@@ -37,7 +37,7 @@ export function CatalogCard({ vehicle, saved, onOpen, onSave, eager }: {
   onSave: () => void;
   eager: boolean;
 }) {
-  const href = vehicleListingPath(vehicle.id);
+  const href = vehicleSeoPath(vehicle);
   const year = vehicle.date.slice(0, 4);
   const reg = registrationLabel(vehicle);
   const tag = reg ? "Reg. " + reg : vehicle.flags.includes("pdv") ? "PDV (R1)" : "";
@@ -49,16 +49,16 @@ export function CatalogCard({ vehicle, saved, onOpen, onSave, eager }: {
   const subtitle = [vehicle.km ? number(vehicle.km) + " km" : "", vehicle.city].filter(Boolean).join(" · ");
 
   return <article className="ap-card group flex flex-col rounded-2xl border border-(--ap-line-strong) bg-(--ap-card)">
-    <div className="relative aspect-[16/10] rounded-t-2xl bg-(--ap-photo)">
+    <div className="relative aspect-[4/3] rounded-t-2xl bg-(--ap-photo)">
       <a href={href} onClick={onOpen} tabIndex={-1} aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-t-2xl">
-        <CarImage photo={vehicle.photos[0]} alt={vehicle.title} eager={eager}
+        <CarImage photo={vehicle.photos[0]} alt={vehicle.title} eager={eager} fit="auto"
           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw" />
       </a>
       {deal && <span className={"pointer-events-none absolute left-3 top-3 z-[2] rounded-full px-2.5 py-1 text-[11px] font-semibold shadow-sm "
-        + (deal.strong ? "bg-white/95 text-[#111318]" : "bg-[#22C55E] text-white")}>{deal.label}</span>}
+        + (deal.strong ? "bg-white/95 text-(--ap-ink)" : "bg-(--ap-deal) text-(--ap-ink)")}>{deal.label}</span>}
       <button type="button" aria-pressed={saved} aria-label={(saved ? "Ukloni iz spremljenih: " : "Spremi: ") + vehicle.title}
         onClick={onSave}
-        className={"ap-press ap-heart absolute right-3 top-3 z-[2] flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm "
+        className={"ap-press ap-tap ap-heart absolute right-3 top-3 z-[2] flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-sm "
           + (saved ? "text-[#1D4ED8]" : "text-[#111318]")}>
         <Heart size={15} strokeWidth={2} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
       </button>
@@ -116,7 +116,7 @@ export function VehicleCard({ vehicle, saved, onOpen, onSave, eager, horizontal 
   inRail?: boolean;
   now?: number;
 }) {
-  const href = vehicleListingPath(vehicle.id);
+  const href = vehicleSeoPath(vehicle);
   const equipment = [...new Set([
     ...vehicleMakeOptions(vehicle).map(option => option.label),
     ...Object.values(vehicle.equipment).flat(),

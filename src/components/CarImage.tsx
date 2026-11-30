@@ -12,6 +12,9 @@ type Props = {
   className?: string;
   layer?: boolean;
   dim?: boolean;
+  /** "cover" crops to the frame, "contain" letterboxes the whole photo,
+   *  "auto" keeps landscape photos on cover and shows portrait photos uncut. */
+  fit?: "cover" | "contain" | "auto";
   onUnavailable?: () => void;
   onReady?: () => void;
 };
@@ -28,6 +31,7 @@ function CarImageSource({
   className = "",
   layer = false,
   dim = false,
+  fit = "cover",
   onUnavailable,
   onReady,
 }: Props) {
@@ -37,6 +41,9 @@ function CarImageSource({
   const [sourceIndex, setSourceIndex] = useState(0);
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  // Portrait dealer shots (naturalHeight > naturalWidth) must never lose the
+  // roof or bumper: "auto" switches them to object-contain once measured.
+  const [contain, setContain] = useState(fit === "contain");
 
   function recover() {
     const element = image.current;
@@ -51,6 +58,8 @@ function CarImageSource({
   }
 
   function ready() {
+    const element = image.current;
+    if (fit === "auto" && element && element.naturalHeight > element.naturalWidth) setContain(true);
     setLoaded(true);
     onReady?.();
   }
@@ -86,7 +95,7 @@ function CarImageSource({
               imageRendering: "auto",
               transform: "translateZ(0)",
               backfaceVisibility: "hidden",
-
+              ...(contain ? { objectFit: "contain", objectPosition: "center" } : {}),
             }}
             loading={eager ? undefined : "lazy"}
             decoding="async"

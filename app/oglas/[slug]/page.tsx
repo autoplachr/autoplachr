@@ -3,11 +3,16 @@ import { getPublicListing, getPublicCatalog } from "../../../src/lib/public-cata
 import type { Metadata } from "next";
 import Marketplace from "../../marketplace";
 import { euro, registered, type Vehicle } from "../../catalog";
+import type { OwnedListing } from "../../account-api";
 import { JsonLd } from "../../../src/components/JsonLd";
 import {
   absoluteImageUrl,
+  DEMO_INVENTORY_ONLY,
   findVehicleBySeoSlug,
   isListingUuid,
+  extractVehicleIdFromParam,
+  isShortIdMatch,
+  seoRobots,
   SITE_NAME,
   SITE_URL,
   slugifyHr,
@@ -22,13 +27,24 @@ export async function generateStaticParams() {
   // Static export cannot render unknown slugs at request time. Pre-render all
   // static catalog slugs plus every live listing that loads successfully.
   const live = await getPublicCatalog();
-  const liveIds = [...new Set(live.filter(vehicle => isListingUuid(vehicle.id)).map(vehicle => vehicle.id))];
-  const liveSlugs: string[] = [];
-  for (const id of liveIds) {
-    try { if (await getPublicListing(id)) liveSlugs.push(id); } catch { /* skip unreachable ads */ }
-  }
-  return [...new Set([...staticCatalogVehicles().map(vehicle => vehicleSeoSlug(vehicle)), ...liveSlugs])]
+  const liveListings = (await Promise.all(
+    [...new Set(live.filter(vehicle => isListingUuid(vehicle.id)).map(vehicle => vehicle.id))]
+      .map(id => getPublicListing(id).catch(() => null)),
+  )).filter((vehicle): vehicle is OwnedListing => Boolean(vehicle));
+  return [...new Set([...staticCatalogVehicles(), ...liveListings].map(vehicle => vehicleSeoSlug(vehicle)))]
     .map(slug => ({ slug }));
+}
+
+/** Resolve any accepted URL form (seed slug, readable short-id slug, full UUID) to a listing. */
+async function resolveListing(slug: string): Promise<Vehicle | undefined> {
+  const seed = findVehicleBySeoSlug(slug);
+  if (seed) return seed;
+  const exact = await getPublicListing(slug);
+  if (exact) return exact;
+  const shortId = extractVehicleIdFromParam(slug);
+  if (!shortId) return undefined;
+  const catalog = await getPublicCatalog();
+  return catalog.find(v => isShortIdMatch(v.id, shortId));
 }
 
 function carJsonLd(vehicle: Vehicle, slug: string) {
@@ -71,25 +87,31 @@ function carJsonLd(vehicle: Vehicle, slug: string) {
       },
       ...(vehicle.color ? { color: vehicle.color } : {}),
       itemCondition: "https://schema.org/UsedCondition",
-      offers: {
-        "@type": "Offer",
-        priceCurrency: "EUR",
-        price: vehicle.price,
-        availability: "https://schema.org/InStock",
-        itemCondition: "https://schema.org/UsedCondition",
-        url,
-        seller: {
-          "@type": vehicle.dealer ? "AutoDealer" : "Person",
-          name: vehicle.seller || "Privatni prodavač",
-        },
-      },
+      // Demo inventory has no sourced price, stock status or seller offer. Never
+      // publish an Offer (price/availability/seller) while the gate is on.
+      ...(DEMO_INVENTORY_ONLY
+        ? {}
+        : {
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "EUR",
+              price: vehicle.price,
+              availability: "https://schema.org/InStock",
+              itemCondition: "https://schema.org/UsedCondition",
+              url,
+              seller: {
+                "@type": vehicle.dealer ? "AutoDealer" : "Person",
+                name: vehicle.seller || "Privatni prodavač",
+              },
+            },
+          }),
     },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Početna", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "Rabljena vozila", item: `${SITE_URL}/#svi-oglasi` },
+        { "@type": "ListItem", position: 2, name: "Rabljena vozila", item: `${SITE_URL}/rabljena-vozila` },
         {
           "@type": "ListItem",
           position: 3,
@@ -113,7 +135,7 @@ function carJsonLd(vehicle: Vehicle, slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const vehicle = findVehicleBySeoSlug(slug) ?? await getPublicListing(slug);
+  const vehicle = await resolveListing(slug);
   if (!vehicle) return { title: "Oglas nije dostupan" };
 
   const title = `${vehicle.title} (${registered(vehicle.date)}) • ${euro(vehicle.price)}`;
@@ -125,11 +147,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    },
+    robots: seoRobots(!DEMO_INVENTORY_ONLY),
     openGraph: {
       title: `${title} | ${SITE_NAME}`,
       description,
@@ -150,16 +168,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function VehicleListingPage({ params }: Props) {
   const { slug } = await params;
-  const vehicle = findVehicleBySeoSlug(slug) ?? await getPublicListing(slug);
-  if (!vehicle) {
-    const seed = staticCatalogVehicles().find(item => item.id === slug);
-    if (seed) permanentRedirect(`/oglas/${vehicleSeoSlug(seed)}`);
-    notFound();
-  }
+  const vehicle = await resolveListing(slug);
+  if (!vehicle) notFound();
+  const canonicalSlug = vehicleSeoSlug(vehicle);
+  // Normalise raw UUID and any other non-canonical URL form to the readable slug.
+  if (slug !== canonicalSlug) permanentRedirect(`/oglas/${canonicalSlug}`);
   return (
     <>
       <JsonLd data={carJsonLd(vehicle, vehicleSeoSlug(vehicle))} />
-      <Marketplace initialPath={`/oglas/${slug}`} initialDetailId={vehicle.id} initialVehicles={[vehicle]} />
+      <Marketplace initialPath={`/oglas/${canonicalSlug}`} initialDetailId={vehicle.id} initialVehicles={[vehicle]} />
     </>
   );
 }

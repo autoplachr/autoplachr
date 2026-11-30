@@ -10,7 +10,7 @@ import { euro, groups, marketValuation, number, power, registered, taxStatus, ty
 import { vehicleMakeOptions } from "./make-equipment";
 import { Dialog, VehiclePhoto } from "./ui";
 import { CatalogCard } from "./vehicle-card";
-import { SITE_URL, vehicleListingPath } from "../src/lib/seo";
+import { SITE_URL, vehicleSeoPath } from "../src/lib/seo";
 import { equipmentFor } from "../src/data/equipment-catalog";
 import { api, leadTrackingAvailable, type LeadReply } from "./account-api";
 import { normalizePhone } from "../src/data/profile-validation";
@@ -95,7 +95,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
       if (!target) throw new Error("WhatsApp broj nije dostupan.");
       if (vehicle.demo) { onNotice("Ogledni WhatsApp upit je zabilježen."); return; }
       const url = "https://wa.me/" + target + "?text=" + encodeURIComponent(
-        "Pozdrav, zanima me " + vehicle.title + ". " + SITE_URL + vehicleListingPath(vehicle.id),
+        "Pozdrav, zanima me " + vehicle.title + ". " + SITE_URL + vehicleSeoPath(vehicle),
       );
       const opened = window.open(url, "_blank", "noopener,noreferrer");
       if (!opened) window.location.assign(url);
@@ -224,7 +224,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   const counter = count > 0 && <span className="photo-count tabular" aria-live="polite">{photo + 1} / {count}</span>;
 
   async function share() {
-    const url = new URL(vehicleListingPath(vehicle.id), window.location.origin);
+    const url = new URL(vehicleSeoPath(vehicle), window.location.origin);
     try {
       await navigator.clipboard.writeText(url.href);
       onNotice("Link oglasa je kopiran");
@@ -307,7 +307,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
             }}>
               {vehicle.photos.map((item, index) => <button key={index} className="gallery-open" type="button" tabIndex={photo === index ? 0 : -1}
                 aria-label={`Otvori fotografiju ${index + 1} preko cijelog zaslona`} onClick={() => { setPhoto(index); suppressGalleryScroll.current = window.setTimeout(() => { suppressGalleryScroll.current = 0; }, 700); setFullscreen(true); }}>
-                <VehiclePhoto photo={item} alt={index === 0 ? vehicle.title : ""} eager={index === 0} sizes="(max-width: 960px) 100vw, 840px"/>
+                <VehiclePhoto photo={item} alt={index === 0 ? vehicle.title : ""} eager={index === 0} fit="contain" sizes="(max-width: 960px) 100vw, 840px"/>
                 <span className="gallery-expand"><Maximize size={17} aria-hidden="true"/></span>
               </button>)}
             </div> : <VehiclePhoto alt={vehicle.title}/>}

@@ -35,7 +35,11 @@ export function parseClassifieds(content: string, base?: string) {
           /(?:^|[/_.\s-])(?:logo|banner|placeholder|avatar|favicon|sprite)(?:[/_.\s-]|$)|\bauto centar\b|^ac\s+\S+$/i.test(caption + " " + url.pathname)) return;
       url.hash = "";
       const original = url.href;
-      if (/(?:^|\.)njuskalo\.hr$/i.test(url.hostname)) url.pathname = url.pathname.replace(/\/image-(?:small|medium|big|large|full|xxlsize|[a-z]size)\//i, "/image-xlsize/");
+      if (/(?:^|\.)njuskalo\.hr$/i.test(url.hostname)) url.pathname = url.pathname
+        // Always request the highest-resolution variant: word-size thumbs and
+        // width-numbered thumbs (/image-w320/, /image-w450/) both upgrade.
+        .replace(/\/image-(?:small|medium|big|large|full|xxlsize|[a-z]+size)\//i, "/image-xlsize/")
+        .replace(/\/image-w\d{2,4}\//i, "/image-w1280/");
       const id = url.hostname + url.pathname;
       if (seen.has(id)) return;
       seen.add(id);

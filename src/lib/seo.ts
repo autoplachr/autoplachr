@@ -1,12 +1,34 @@
+import type { Metadata } from "next";
 import { CAR_MAKES, modelFor, modelsFor } from "../data/car-catalog";
 import { buildMockVehicles } from "../data/mock-vehicles";
 import importedListings from "../../data/imported-listings.json";
 import type { Photo, Vehicle } from "../../app/catalog";
 import photoData from "../../app/photos.json";
-import { PRODUCTION_SITE_URL } from "./site-origin";
+import { DEMO_INVENTORY_ONLY, PRODUCTION_SITE_URL } from "./site-origin";
+import { buildVehicleSlug, extractVehicleIdFromParam, isShortIdMatch } from "./vehicle-slug";
+
+// Single gate for SEO output. Defined in the dependency-free site-origin module and
+// re-exported here so data modules can use it without an import cycle.
+export { DEMO_INVENTORY_ONLY };
+// Slug helpers are shared by SSR pages, client navigation and the importer.
+export { extractVehicleIdFromParam, isShortIdMatch } from "./vehicle-slug";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_SITE_URL).replace(/\/$/, "");
 export const SITE_NAME = "AUTOPLAC.HR";
+
+/**
+ * Robots policy shared by every listing/dealer/brand/city page. Demo-dependent pages
+ * remain followable so crawlers can reach stable editorial pages, but are not indexed.
+ */
+export function seoRobots(indexable: boolean): Metadata["robots"] {
+  return indexable
+    ? {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+      }
+    : { index: false, follow: true };
+}
 
 export function slugifyHr(input: string): string {
   return input
@@ -81,11 +103,15 @@ export function staticCatalogVehicles(): Vehicle[] {
   return [...buildMockVehicles(key => photos[key] ?? []), ...(importedListings as Vehicle[])];
 }
 
-/** Stable, descriptive per-vehicle slug: title + godište + grad + id (e.g. bmw-320d-g20-m-sport-xdrive-2021-zagreb-g20). */
+/** Descriptive, human-readable slug for every listing (seed and Supabase), ending in an 8-char id suffix. */
 export function vehicleSeoSlug(vehicle: Vehicle): string {
-  if (isListingUuid(vehicle.id)) return vehicle.id;
-  const year = vehicle.date.slice(0, 4);
-  return `${slugifyHr(`${vehicle.title} ${year} ${vehicle.city}`)}-${slugifyHr(vehicle.id)}`;
+  return buildVehicleSlug({
+    id: vehicle.id,
+    title: vehicle.title,
+    make: vehicle.make,
+    model: vehicle.model,
+    date: vehicle.date,
+  });
 }
 
 export const VEHICLE_SEO_SLUGS: ReadonlyMap<string, string> = new Map(
@@ -120,6 +146,13 @@ export function vehicleIdFromPath(pathname: string): string | null {
   for (const [id, candidate] of VEHICLE_SEO_SLUGS) {
     if (candidate === slug) return id;
   }
+  const shortId = extractVehicleIdFromParam(slug);
+  if (shortId) {
+    for (const id of VEHICLE_SEO_SLUGS.keys()) {
+      if (isShortIdMatch(id, shortId)) return id;
+    }
+    return shortId;
+  }
   return null;
 }
 
@@ -152,7 +185,7 @@ export const SEO_FAQS: readonly SeoFaqItem[] = [
   {
     question: "Koliko košta objava oglasa na AUTOPLAC.HR?",
     answer:
-      "Privatni prodavači mogu besplatno objaviti do 2 aktivna oglasa u kalendarskoj godini (0 €). Provjerene autokuće i trgovci mogu upravljati neograničenim zalihama vozila i koristiti javnu poddomenu salona.",
+      "Privatni prodavači mogu besplatno objaviti do 2 aktivna oglasa u kalendarskoj godini (0 €). Autokuće i trgovci mogu upravljati neograničenim zalihama vozila i koristiti javnu poddomenu salona.",
   },
   {
     question: "Kako provjeriti stvarne kilometre vozila u RH?",

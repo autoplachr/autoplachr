@@ -553,7 +553,7 @@ html.dark .precision-checkbox > input[type="checkbox"]:checked { border-color: #
 .gallery-open { display: block; position: relative; width: 100%; height: 100%; }
 .gallery-open:focus-visible { outline-offset: -3px; }
 .gallery-expand { position: absolute; top: 10px; right: 10px; background: var(--surface); padding: 8px; border-radius: 4px; }
-.detail-gallery .thumbnails button { width: clamp(65px, 10vw, 106px); }
+.detail-gallery .thumbnails button { width: clamp(65px, 10vw, 106px); aspect-ratio: 4 / 3; }
 /* Key specs: one bordered strip, cells split by solid hairlines (gap over a hairline-coloured base) */
 .key-specs { --hairline-solid: #E2E8F0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 0; overflow: hidden; border: 1px solid var(--hairline-solid); border-radius: var(--radius); background: var(--hairline-solid); }
 html.dark .key-specs { --hairline-solid: #1F232B; }
@@ -2066,7 +2066,10 @@ body { background: var(--ap-canvas); }
 .vehicle-detail .spec-table dd { color: var(--ap-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .vehicle-detail .detail-equipment h3 { color: var(--ap-ink); font-size: 13px; letter-spacing: -.005em; }
 .vehicle-detail .detail-equipment li { color: var(--ap-ink-2); }
-.vehicle-detail .gallery-main { border: 1px solid var(--ap-line); border-radius: 16px; background: var(--ap-card); box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+/* Gallery stage: fixed 16/10 frame on a zinc-950 surface; photos render with
+   object-contain so portrait dealer shots show the whole car, never cropped. */
+.vehicle-detail .gallery-main { border: 1px solid var(--ap-line); border-radius: 16px; background: #09090B; box-shadow: 0 1px 2px rgba(16,24,40,0.04); }
+.vehicle-detail .gallery-main .vehicle-photo { background: transparent; }
 .vehicle-detail .gallery-main .vehicle-photo img { transition: opacity 240ms var(--ease-ios); }
 .vehicle-detail .photo-count { right: 12px; bottom: 12px; padding: 4px 10px; border-radius: 9999px; background: rgb(17 19 24 / .72); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); font-size: 12px; }
 .vehicle-detail :is(.gallery-prev, .gallery-next) { border: 0; border-radius: 9999px; background: rgb(255 255 255 / .94); color: #111318; box-shadow: 0 2px 8px rgba(16,24,40,0.16); }
