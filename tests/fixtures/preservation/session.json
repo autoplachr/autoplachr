@@ -1,0 +1,1355 @@
+{
+ "meta": {
+  "recordedAt": "2026-11-30T01:25:36.629Z",
+  "frozenNow": "2026-11-30T12:00:00.000Z",
+  "head": "7d4b046bed80b35a9599928d9a0be83f8dee1cf5",
+  "note": "F = HEAD plus the uncommitted working tree at task 2"
+ },
+ "data": [
+  {
+   "seed": 8100,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-197080\",\"saved\":true,\"price\":12500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-3-247471",
+    "gen-4-677767",
+    "gen-5-495231"
+   ]
+  },
+  {
+   "seed": 8101,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-540443\",\"saved\":true,\"price\":17400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-277977\",\"saved\":true,\"price\":23000}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-5-963657",
+    "gen-2-955704",
+    "gen-6-302238",
+    "gen-0-540443",
+    "gen-3-277977"
+   ]
+  },
+  {
+   "seed": 8102,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-10-269947\"]",
+    "[\"gen-10-269947\",\"gen-4-528380\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-10-269947",
+    "gen-4-528380"
+   ]
+  },
+  {
+   "seed": 8103,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-54887\",\"saved\":false,\"price\":32600}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-6-645701\",\"saved\":true,\"price\":24800}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-422184\",\"saved\":false,\"price\":65700}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-699217\",\"saved\":true,\"price\":54100}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-7-773173",
+    "gen-1-51864",
+    "gen-6-645701",
+    "gen-8-699217"
+   ]
+  },
+  {
+   "seed": 8104,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-497785\",\"saved\":false,\"price\":76200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-698017\",\"saved\":false,\"price\":87500}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-615063\",\"saved\":false,\"price\":63500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-3-305385"
+   ]
+  },
+  {
+   "seed": 8105,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-228561\",\"saved\":true,\"price\":19200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-273006\",\"saved\":true,\"price\":53800}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-4-451662",
+    "gen-3-755255",
+    "gen-2-228561"
+   ]
+  },
+  {
+   "seed": 8106,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-2-107203\",\"price\":20500},{\"id\":\"gen-8-839279\",\"price\":74800},{\"id\":\"gen-0-394149\",\"price\":64400}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-670999\",\"saved\":true,\"price\":82500}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-970829\",\"saved\":false,\"price\":84900}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-970829\",\"saved\":true,\"price\":84900}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-674648",
+    "gen-2-107203",
+    "gen-0-394149",
+    "gen-8-839279",
+    "gen-3-970829"
+   ]
+  },
+  {
+   "seed": 8107,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-0-30295\"]",
+    "[\"gen-0-30295\",\"gen-1-834089\"]",
+    "[\"gen-0-30295\",\"gen-1-834089\",\"gen-3-701433\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-30295",
+    "gen-1-834089",
+    "gen-3-701433"
+   ]
+  },
+  {
+   "seed": 8108,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-9-682734\",\"saved\":true,\"price\":46000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-696770\",\"saved\":true,\"price\":28000}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-8-885533",
+    "gen-7-920026",
+    "gen-9-682734"
+   ]
+  },
+  {
+   "seed": 8109,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-1-509225\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-509225"
+   ]
+  },
+  {
+   "seed": 8110,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-787056\",\"saved\":false,\"price\":26600}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-115939",
+    "gen-0-69261"
+   ]
+  },
+  {
+   "seed": 8111,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-7-932140\",\"saved\":true,\"price\":61300}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-898116\",\"saved\":true,\"price\":32600}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-6-293674\",\"saved\":false,\"price\":6900}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-495806\",\"saved\":false,\"price\":7500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-7-932140"
+   ]
+  },
+  {
+   "seed": 8112,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-476748\",\"saved\":false,\"price\":60800}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-524359\",\"saved\":true,\"price\":86000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-174586\",\"saved\":false,\"price\":89900}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena.",
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-476748"
+   ]
+  },
+  {
+   "seed": 8113,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-4945\",\"saved\":true,\"price\":48400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-252852\",\"saved\":true,\"price\":69100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-934692\",\"saved\":true,\"price\":38700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-2-141382",
+    "gen-4-4945",
+    "gen-3-252852",
+    "gen-0-934692"
+   ]
+  },
+  {
+   "seed": 8114,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-302855\",\"saved\":false,\"price\":41100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-295308\",\"saved\":false,\"price\":85400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-528463\",\"saved\":true,\"price\":3000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-307344\",\"saved\":false,\"price\":84600}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-302855",
+    "gen-3-307943",
+    "gen-4-528463"
+   ]
+  },
+  {
+   "seed": 8115,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-4-251260\",\"price\":69200},{\"id\":\"gen-1-136534\",\"price\":84400},{\"id\":\"gen-3-267757\",\"price\":42500}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-251260\",\"saved\":false,\"price\":69200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-251260\",\"saved\":true,\"price\":69200}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-367794",
+    "gen-2-582822",
+    "gen-1-136534",
+    "gen-3-267757",
+    "gen-4-251260"
+   ]
+  },
+  {
+   "seed": 8116,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-606497\",\"saved\":true,\"price\":80400}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-10-854483",
+    "gen-2-606497"
+   ]
+  },
+  {
+   "seed": 8117,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-2-86160\"]",
+    "[\"gen-2-86160\",\"gen-1-411790\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-2-86160",
+    "gen-1-411790"
+   ]
+  },
+  {
+   "seed": 8118,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-296834\",\"saved\":true,\"price\":27700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-8-287278",
+    "gen-2-770019",
+    "gen-0-296834"
+   ]
+  },
+  {
+   "seed": 8119,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-825796\",\"saved\":false,\"price\":82700}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-266243\",\"saved\":false,\"price\":65000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-825796\",\"saved\":true,\"price\":82700}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-825796\",\"saved\":false,\"price\":82700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-619477",
+    "gen-0-266243",
+    "gen-3-467696"
+   ]
+  },
+  {
+   "seed": 8120,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-345800\",\"saved\":false,\"price\":72500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-3-559565",
+    "gen-2-279501",
+    "gen-0-345800"
+   ]
+  },
+  {
+   "seed": 8121,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-188459\",\"saved\":true,\"price\":89800}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-544432\",\"saved\":true,\"price\":71900}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-188459\",\"saved\":false,\"price\":89800}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": []
+  },
+  {
+   "seed": 8122,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-233143\",\"saved\":true,\"price\":56300}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-9-469314\",\"saved\":true,\"price\":41100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-9-469314\",\"saved\":false,\"price\":41100}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-141522",
+    "gen-7-992287",
+    "gen-5-804446",
+    "gen-4-489900",
+    "gen-0-233143",
+    "gen-9-469314"
+   ]
+  },
+  {
+   "seed": 8123,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-8-257535\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-8-257535"
+   ]
+  },
+  {
+   "seed": 8124,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-6-400288\",\"price\":10300}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-319274\",\"saved\":false,\"price\":5700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-282949",
+    "gen-4-73631",
+    "gen-6-400288"
+   ]
+  },
+  {
+   "seed": 8125,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-1-123038\",\"price\":16400}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-611967\",\"saved\":false,\"price\":35400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-140463\",\"saved\":false,\"price\":17200}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-123038",
+    "gen-2-51757"
+   ]
+  },
+  {
+   "seed": 8126,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-2-71594\",\"price\":72300}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-391769\",\"saved\":true,\"price\":70100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-71594\",\"saved\":false,\"price\":72300}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena.",
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-2-71594"
+   ]
+  },
+  {
+   "seed": 8127,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-178257\",\"saved\":true,\"price\":58200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-709387\",\"saved\":true,\"price\":70600}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-709387\",\"saved\":false,\"price\":70600}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-178257"
+   ]
+  },
+  {
+   "seed": 8128,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-7-151026\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-7-151026"
+   ]
+  },
+  {
+   "seed": 8129,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-4-316614\"]",
+    "[\"gen-4-316614\",\"gen-2-806311\"]",
+    "[\"gen-4-316614\",\"gen-2-806311\",\"gen-0-790928\"]",
+    "[\"gen-2-806311\",\"gen-0-790928\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-2-806311",
+    "gen-0-790928"
+   ]
+  },
+  {
+   "seed": 8130,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-8-575693\"]",
+    "[]"
+   ],
+   "notices": [],
+   "finalFavorites": []
+  },
+  {
+   "seed": 8131,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-2-774921\"]",
+    "[\"gen-2-774921\",\"gen-3-912695\"]",
+    "[\"gen-3-912695\"]",
+    "[\"gen-3-912695\",\"gen-1-743878\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-3-912695",
+    "gen-1-743878"
+   ]
+  },
+  {
+   "seed": 8132,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-316108\",\"saved\":false,\"price\":86700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-873773",
+    "gen-3-589052",
+    "gen-0-684072"
+   ]
+  },
+  {
+   "seed": 8133,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-873361\",\"saved\":true,\"price\":43400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-565618\",\"saved\":true,\"price\":13500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-0-565618"
+   ]
+  },
+  {
+   "seed": 8134,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-640344\",\"saved\":true,\"price\":38200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-886326\",\"saved\":true,\"price\":17500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-310783",
+    "gen-10-917480",
+    "gen-3-886326"
+   ]
+  },
+  {
+   "seed": 8135,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-2-142232\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-2-142232"
+   ]
+  },
+  {
+   "seed": 8136,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-957744\",\"saved\":true,\"price\":57000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-957744\",\"saved\":false,\"price\":57000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-55047\",\"saved\":false,\"price\":63700}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-55047\",\"saved\":true,\"price\":63700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-2-838486",
+    "gen-7-250611",
+    "gen-4-972830",
+    "gen-5-55047"
+   ]
+  },
+  {
+   "seed": 8137,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-194335\",\"saved\":false,\"price\":40600}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-123014\",\"saved\":true,\"price\":41700}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-194335\",\"saved\":false,\"price\":40600}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-494973\",\"saved\":false,\"price\":7300}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena.",
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-3-664300",
+    "gen-2-194335",
+    "gen-1-123014"
+   ]
+  },
+  {
+   "seed": 8138,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-1-414347\",\"gen-3-469245\"]",
+    "[\"gen-3-469245\"]",
+    "[\"gen-3-469245\",\"gen-1-414347\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-3-469245",
+    "gen-1-414347"
+   ]
+  },
+  {
+   "seed": 8139,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-297515\",\"saved\":true,\"price\":12200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-229388\",\"saved\":true,\"price\":65600}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-297515",
+    "gen-1-229388"
+   ]
+  },
+  {
+   "seed": 8140,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-685508\",\"saved\":true,\"price\":41900}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-78697\",\"saved\":true,\"price\":20400}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-0-86451",
+    "gen-1-78697"
+   ]
+  },
+  {
+   "seed": 8141,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-372216\",\"saved\":false,\"price\":75400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-578504\",\"saved\":false,\"price\":88100}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-2-578504"
+   ]
+  },
+  {
+   "seed": 8142,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-1-414735\",\"price\":34000},{\"id\":\"gen-5-194548\",\"price\":59900},{\"id\":\"gen-6-592971\",\"price\":89400}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-7-72545\",\"saved\":true,\"price\":36300}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-414735",
+    "gen-5-194548",
+    "gen-6-592971",
+    "gen-7-72545"
+   ]
+  },
+  {
+   "seed": 8143,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-0-938017\"]",
+    "[]",
+    "[\"gen-0-938017\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-938017"
+   ]
+  },
+  {
+   "seed": 8144,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-8-202748\",\"gen-5-698758\",\"gen-2-148958\"]",
+    "[\"gen-8-202748\",\"gen-5-698758\",\"gen-2-148958\",\"gen-3-585287\"]",
+    "[\"gen-8-202748\",\"gen-5-698758\",\"gen-2-148958\",\"gen-3-585287\",\"gen-4-999160\"]",
+    "[\"gen-8-202748\",\"gen-5-698758\",\"gen-3-585287\",\"gen-4-999160\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-8-202748",
+    "gen-5-698758",
+    "gen-3-585287",
+    "gen-4-999160"
+   ]
+  },
+  {
+   "seed": 8145,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-536025\",\"saved\":true,\"price\":17400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-155617\",\"saved\":true,\"price\":14000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-575705\",\"saved\":true,\"price\":80400}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-3-155617",
+    "gen-8-575705"
+   ]
+  },
+  {
+   "seed": 8146,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-329211\",\"saved\":false,\"price\":43500}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-588283\",\"saved\":true,\"price\":26200}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-353917\",\"saved\":false,\"price\":76100}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": []
+  },
+  {
+   "seed": 8147,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [
+    "[\"gen-1-202848\"]"
+   ],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-202848"
+   ]
+  },
+  {
+   "seed": 8148,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-555509\",\"saved\":false,\"price\":74400}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-77555\",\"saved\":true,\"price\":88400}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-4-431027",
+    "gen-5-77555"
+   ]
+  },
+  {
+   "seed": 8149,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-162615\",\"saved\":true,\"price\":22800}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-220026\",\"saved\":true,\"price\":20100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-31871\",\"saved\":true,\"price\":8000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-9-729792\",\"saved\":true,\"price\":7500}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-6-321927",
+    "gen-11-542009",
+    "gen-7-546955",
+    "gen-4-162615",
+    "gen-8-220026",
+    "gen-9-729792"
+   ]
+  },
+  {
+   "seed": 8600,
+   "signedIn": false,
+   "payloads": [],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Spremljeno do zatvaranja stranice.",
+    "Spremljeno do zatvaranja stranice."
+   ],
+   "finalFavorites": [
+    "gen-3-112933",
+    "gen-4-513157",
+    "gen-9-23721"
+   ]
+  },
+  {
+   "seed": 8601,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-10-101358\",\"saved\":true,\"price\":71000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-10-101358\",\"saved\":false,\"price\":71000}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-8-735402\",\"saved\":true,\"price\":14900}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena.",
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-10-101358"
+   ]
+  },
+  {
+   "seed": 8602,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-301360\",\"saved\":true,\"price\":72300}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-916732",
+    "gen-2-301360"
+   ]
+  },
+  {
+   "seed": 8603,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-627989\",\"saved\":true,\"price\":33400}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-5-531444",
+    "gen-2-39754",
+    "gen-3-251787",
+    "gen-4-89002",
+    "gen-1-627989"
+   ]
+  },
+  {
+   "seed": 8604,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorites/merge",
+     "data": "{\"items\":[{\"id\":\"gen-3-599768\",\"price\":36600}]}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-152474\",\"saved\":true,\"price\":78300}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-3-599768",
+    "gen-5-152474"
+   ]
+  },
+  {
+   "seed": 8605,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-481505\",\"saved\":true,\"price\":74500}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-5-630885\",\"saved\":true,\"price\":19700}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-387713\",\"saved\":false,\"price\":63500}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-4-753374\",\"saved\":true,\"price\":10200}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-536000",
+    "gen-3-481505",
+    "gen-5-630885",
+    "gen-4-753374"
+   ]
+  },
+  {
+   "seed": 8606,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-387110\",\"saved\":true,\"price\":11100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-387110\",\"saved\":true,\"price\":11100}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-978239\",\"saved\":true,\"price\":9600}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-7-968539\",\"saved\":true,\"price\":54700}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-0-387110",
+    "gen-3-978239",
+    "gen-7-968539"
+   ]
+  },
+  {
+   "seed": 8607,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-406597\",\"saved\":false,\"price\":39300}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-1-755991\",\"saved\":false,\"price\":64500}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-3-596398\",\"saved\":false,\"price\":40300}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-0-399981"
+   ]
+  },
+  {
+   "seed": 8608,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-0-579770\",\"saved\":true,\"price\":4100}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [],
+   "finalFavorites": [
+    "gen-1-637482",
+    "gen-2-787230",
+    "gen-3-113962",
+    "gen-0-579770"
+   ]
+  },
+  {
+   "seed": 8609,
+   "signedIn": true,
+   "payloads": [
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-143004\",\"saved\":true,\"price\":70800}"
+    },
+    {
+     "endpoint": "favorite",
+     "data": "{\"id\":\"gen-2-143004\",\"saved\":false,\"price\":70800}"
+    }
+   ],
+   "unexpectedPayloads": [],
+   "guestWrites": [],
+   "notices": [
+    "Promjena nije spremljena."
+   ],
+   "finalFavorites": [
+    "gen-1-292971",
+    "gen-0-55448",
+    "gen-2-143004"
+   ]
+  }
+ ]
+}

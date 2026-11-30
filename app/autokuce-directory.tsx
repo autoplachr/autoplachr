@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Clock, MapPin, MessageSquare, Phone, Search } from "lucide-react";
 import { useMemo, useState, type MouseEvent } from "react";
-import { BrandLogo } from "../src/components/BrandLogo";
+import { BrandMark } from "../src/components/BrandMark";
 import { CatalogCard } from "./vehicle-card";
 import {
   DEALERSHIP_DIRECTORY,
@@ -11,7 +11,7 @@ import {
   type DealershipDirectoryEntry,
 } from "../src/data/dealerships";
 import { normalizePhone } from "../src/data/profile-validation";
-import { dealershipHoursToday } from "../src/data/working-hours";
+import { TodayHours } from "../src/data/client-labels";
 import { contactMetadata } from "./lead-session";
 import { api, leadTrackingAvailable } from "./account-api";
 import { euro, number, type Vehicle } from "./catalog";
@@ -35,7 +35,9 @@ function DealerPhone({ vehicle }: { vehicle: Vehicle }) {
   }
   return <div>
     {phone ? <a className="btn primary min-h-11 tabular" href={`tel:${phone.replace(/[^+\d]/g, "")}`}><Phone size={15} aria-hidden="true" />{phone}</a>
-      : <button className="btn primary min-h-11" type="button" disabled={busy} onClick={() => void reveal()}><Phone size={15} aria-hidden="true" />Prikaži broj telefona</button>}
+      : vehicle.demo && !vehicle.phone
+        ? <button className="btn primary min-h-11" type="button" disabled><Phone size={15} aria-hidden="true" />Kontakt nije dostupan (ogledni podaci)</button>
+        : <button className="btn primary min-h-11" type="button" disabled={busy} onClick={() => void reveal()}><Phone size={15} aria-hidden="true" />Prikaži broj telefona</button>}
     {error && <p role="status">{error}</p>}
   </div>;
 }
@@ -147,6 +149,8 @@ export function DealershipDirectoryView({
               <img
                 src={activeDealer.bannerImage}
                 alt={activeDealer.name}
+                width={1200}
+                height={675}
                 className="w-full h-full object-cover object-center block"
                 style={{ imageRendering: "auto", transform: "translateZ(0)" }}
               />
@@ -171,7 +175,7 @@ export function DealershipDirectoryView({
                       </span>
                       <span className="inline-flex items-center gap-1.5 tabular">
                         <Clock size={14} className="text-[#2563EB] shrink-0" aria-hidden="true" />
-                        {dealershipHoursToday(activeDealer.workingHours)}
+                        <TodayHours hours={activeDealer.workingHours} />
                       </span>
                     </p>
                   </div>
@@ -197,7 +201,7 @@ export function DealershipDirectoryView({
                       key={make}
                       className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[12px] font-medium text-[var(--muted)]"
                     >
-                      <BrandLogo make={make} size="xs" />
+                      <BrandMark make={make} size={16} />
                       {make}
                     </span>
                   ))}
@@ -316,7 +320,7 @@ export function DealershipDirectoryView({
           <label className="dealer-directory-search relative w-full sm:w-[320px]">
             <span className="sr-only">Pretraži autokuće</span>
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" aria-hidden="true" />
-            <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Pretraži salon, grad ili marku..." />
+            <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Pretraži salon, grad ili marku…" />
           </label>
         </div>
         <div className="dealer-city-tabs" role="group" aria-label="Filter po gradu">
@@ -351,8 +355,8 @@ export function DealershipDirectoryView({
             return (
               <article key={dealer.slug} className="dealer-card">
                 <div className="dealer-card-media">
-                  <img src={dealer.bannerImage} alt="" loading="lazy" decoding="async" />
-                  <span className="dealer-card-rating">Ogledni primjer</span>
+                  <img src={dealer.bannerImage} alt="" width={1200} height={675} loading="lazy" decoding="async" />
+                  <span className="dealer-card-demo-note">Ogledni primjer</span>
                 </div>
                 <div className="dealer-card-body">
                   <h2 className="dealer-card-name">
@@ -362,7 +366,7 @@ export function DealershipDirectoryView({
                   <p className="dealer-card-meta">{dealer.city} · <span className="tabular-nums">{stockLabel(stock.length)}</span></p>
                   <dl className="dealer-card-facts">
                     <div><dt>Adresa</dt><dd title={dealer.address}>{dealer.address}</dd></div>
-                    <div><dt>Radno vrijeme</dt><dd className="tabular-nums">{dealershipHoursToday(dealer.workingHours)}</dd></div>
+                    <div><dt>Radno vrijeme</dt><dd className="tabular-nums"><TodayHours hours={dealer.workingHours} /></dd></div>
                     {makes.length > 0 && <div><dt>Marke</dt><dd>{makes.join(" · ")}</dd></div>}
                   </dl>
                   {dealer.badges.length > 0 && <p className="dealer-card-badges">{dealer.badges.join(" · ")}</p>}

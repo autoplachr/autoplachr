@@ -236,7 +236,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       const next = {
         ...old, make, model, generation, variant,
         date: facts.firstRegistration ?? (year && Number(old.date.slice(0, 4)) !== year ? String(year) + "-" : old.date),
-        title: facts.title?.slice(0, 80) || old.title || (make && modelName ? [make, modelName, variantName].filter(Boolean).join(" ").slice(0, 80) : ""),
+        title: (facts.title?.slice(0, 80) || old.title || (make && modelName ? [make, modelName, variantName].filter(Boolean).join(" ").slice(0, 80) : ""))
+          // Njuškalo often prefixes noisy uppercase dealer tags; keep the readable part.
+          .replace(/^[A-Z0-9.,\s/+\-]{4,}(?=[A-Za-zÀ-ž0-9])/, ""),
         km: facts.km ?? old.km, kw: facts.kw ?? old.kw, cc: facts.cc ?? old.cc, price: facts.price ?? old.price,
         registrationUntil: facts.registrationUntil ?? old.registrationUntil,
         sellerNote: facts.description || old.sellerNote,
@@ -667,7 +669,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
                 required
                 pattern=".*\S.*"
                 maxLength={70}
-                placeholder="npr. 2.0 TDI 110 kW, 1.9 JTD, 52 kWh..."
+                placeholder="npr. 2.0 TDI 110 kW, 1.9 JTD, 52 kWh…"
                 onChange={event => {
                   const val = event.target.value;
                   setCustomVersion(val);

@@ -1,0 +1,64 @@
+{
+ "meta": {
+  "recordedAt": "2026-11-30T01:25:36.629Z",
+  "frozenNow": "2026-11-30T12:00:00.000Z",
+  "head": "7d4b046bed80b35a9599928d9a0be83f8dee1cf5",
+  "note": "F = HEAD plus the uncommitted working tree at task 2"
+ },
+ "data": [
+  {
+   "name": "backup+remote",
+   "imgSrc": "/cars/commons/a.webp",
+   "placeholder": false,
+   "lazy": true,
+   "asyncDecoding": true,
+   "preload": false,
+   "shimmer": true
+  },
+  {
+   "name": "backup+remote eager",
+   "imgSrc": "/cars/commons/a.webp",
+   "placeholder": false,
+   "lazy": false,
+   "asyncDecoding": true,
+   "preload": true,
+   "shimmer": false
+  },
+  {
+   "name": "remote only",
+   "imgSrc": "https://upload.wikimedia.org/b.jpg",
+   "placeholder": false,
+   "lazy": true,
+   "asyncDecoding": true,
+   "preload": false,
+   "shimmer": true
+  },
+  {
+   "name": "local only",
+   "imgSrc": "/cars/framed/c.webp",
+   "placeholder": false,
+   "lazy": true,
+   "asyncDecoding": true,
+   "preload": false,
+   "shimmer": true
+  },
+  {
+   "name": "backup equals src",
+   "imgSrc": "/cars/commons/d.webp",
+   "placeholder": false,
+   "lazy": true,
+   "asyncDecoding": true,
+   "preload": false,
+   "shimmer": true
+  },
+  {
+   "name": "no photo",
+   "imgSrc": null,
+   "placeholder": true,
+   "lazy": false,
+   "asyncDecoding": false,
+   "preload": false,
+   "shimmer": false
+  }
+ ]
+}

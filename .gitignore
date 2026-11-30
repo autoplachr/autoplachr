@@ -12,5 +12,6 @@ out/
 dist/
 .wrangler/
 .local-data/
+.opencode/backups/
 public/uploads/imported/
 supabase/.temp/

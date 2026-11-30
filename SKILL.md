@@ -14,7 +14,7 @@ Load this file and `DESIGN.md` before touching UI, styling, copy or marketplace 
 - `h-16` sticky white bar, `border-b border-[#EAECF0]`, `z-40`.
 - Left: `w-7 h-7 rounded-[7px] bg-[#111318]` mark with a white `A`, then `AUTOPLAC`
   (`text-[15px] font-extrabold tracking-[0.04em]`).
-- Links (`gap-7`, `text-[13.5px] font-medium text-[#6B7280]`, active `text-[#111318] font-semibold`):
+- Links (`gap-7`, `text-[13.5px] font-medium text-(--ap-text-2)`, active `text-(--ap-ink) font-semibold`):
   `Rabljena vozila`, `Autokuće`, `PPMV kalkulator`, `Procjena cijene`.
 - Right: location trigger (`11px` uppercase, pin icon, opens county/city list that sets
   `search.grad`), `Spremljeno` + count when `> 0`, theme toggle (`w-8 h-8 rounded-full`),
@@ -30,7 +30,7 @@ Load this file and `DESIGN.md` before touching UI, styling, copy or marketplace 
   checklist (badge, name, live count, checkbox, multi-select) → switches
   `Potvrđena kilometraža` (`opcije=cvh`) and `Samo prilike ispod cijene`
   (`samoPrilike`, ≥ 5 % below median) → collapsed `Više filtera`.
-- Section labels `text-[10px] font-bold tracking-[0.08em] uppercase text-[#8C93A0]`.
+- Section labels `text-[10px] font-bold tracking-[0.08em] uppercase text-(--ap-mute)`.
 - Sections separated by `border-t border-[#F1F3F5]` only. No nested bordered boxes.
 
 ### Catalogue card (`app/vehicle-card.tsx`, `CatalogCard`)

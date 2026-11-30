@@ -83,9 +83,23 @@ async function accountFor(request, env) {
   return stmt(env, "SELECT a.*,s.token FROM account a JOIN session s ON a.id=s.account_id WHERE s.token=? AND s.expires>?", await digest(token), now()).first();
 }
 
-async function rate(env, key, limit, seconds) {
-  const hits = await stmt(env, "INSERT INTO rate_limit VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN expires<=? THEN 1 ELSE hits+1 END, expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END RETURNING hits", key, now() + seconds, now(), now()).first();
+async function rateIn(env, table, key, limit, seconds) {
+  // `table` is always a literal from this module, never request input.
+  const hits = await stmt(env, "INSERT INTO " + table + " VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN expires<=? THEN 1 ELSE hits+1 END, expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END RETURNING hits", key, now() + seconds, now(), now()).first();
   requireValue(hits.hits <= limit, "Previše pokušaja. Pokušajte kasnije.", 429);
+}
+
+async function rate(env, key, limit, seconds) {
+  await rateIn(env, "rate_limit", key, limit, seconds);
+}
+
+// Phone numbers stay reachable by guests, but only behind durable per-IP,
+// per-listing and per-seller caps. In-memory buckets reset on every deploy and
+// are not shared between Worker instances, so reveals use their own D1 table.
+async function revealGuard(env, ip, listingId, sellerId) {
+  await rateIn(env, "reveal_limit", "ip:" + await digest(ip), 20, 3600);
+  await rateIn(env, "reveal_limit", "listing:" + listingId, 60, 3600);
+  if (sellerId) await rateIn(env, "reveal_limit", "seller:" + sellerId, 120, 3600);
 }
 
 function locationFrom(body) {
@@ -154,6 +168,36 @@ function readListing(row) {
 function publicListing(row) {
   const { status, views, reveals, ...listing } = readListing(row);
   return { ...listing, phone: "", contactAvailable: true, dealershipId: listing.dealer ? row.account_id : undefined };
+}
+
+function leadRow(row) {
+  const safeReplies = () => { try { return parse(row.replies || "[]"); } catch { return []; } };
+  return {
+    id: row.id, listing_id: row.listing_id, event_type: row.event,
+    created_at: new Date(row.created * 1000).toISOString(), is_read: Boolean(row.is_read),
+    replies: safeReplies(),
+    ...(row.buyer_name ? { buyer_name: row.buyer_name } : {}),
+    ...(row.buyer_phone ? { buyer_phone: row.buyer_phone } : {}),
+    ...(row.buyer_email ? { buyer_email: row.buyer_email } : {}),
+    ...(row.message ? { message_text: row.message } : {}),
+  };
+}
+
+function conversationRow(row, messages, accountId) {
+  const mapped = messages.map(message => ({
+    id: message.id, conversationId: message.conversation_id, senderId: message.sender_id,
+    body: message.body, isRead: Boolean(message.is_read),
+    createdAt: new Date(message.created * 1000).toISOString(),
+  }));
+  return {
+    id: row.id, vehicleId: row.vehicle_id, vehicleTitle: row.title,
+    vehiclePriceEur: row.price, vehicleImage: row.image || undefined,
+    buyerId: row.buyer_id, sellerId: row.seller_id,
+    partnerName: row.partner_name, partnerCity: row.partner_city || undefined,
+    lastMessageAt: new Date(row.last_message_at * 1000).toISOString(),
+    unreadCount: mapped.filter(message => !message.isRead && message.senderId !== accountId).length,
+    messages: mapped,
+  };
 }
 
 function safePhoto(source, dealer, storageProject) {
@@ -408,6 +452,16 @@ export async function api(request, env) {
     requireValue(body && typeof body === "object" && !Array.isArray(body), "Neispravan zahtjev.");
     const ip = extractClientIp(request);
     const client = (endpoint.endsWith("register") || endpoint.endsWith("login") || endpoint === "report") ? await digest(ip) : "";
+    // These capabilities live in the Supabase runtime only. Predictable JSON
+    // beats a 404/401 so the client can show a clear Croatian message.
+    if ((endpoint === "auth/google" || endpoint === "auth/reset") && method === "POST") {
+      return json({ error: endpoint === "auth/google"
+        ? "Google prijava trenutačno nije dostupna."
+        : "Slanje poveznice za poništavanje lozinke trenutačno nije dostupno." }, 503, rlHeaders);
+    }
+    if (endpoint === "health" && method === "GET") {
+      return json({ error: "Provjera sustava nije dostupna u ovom okruženju." }, 501, rlHeaders);
+    }
     if (endpoint === "inventory" && method === "GET") {
       const rows = await stmt(env, "SELECT * FROM listing WHERE status='active' ORDER BY COALESCE(boosted_until>?,0) DESC, created DESC", now()).all();
       return json(rows.results.map(publicListing), 200, rlHeaders);
@@ -463,28 +517,92 @@ export async function api(request, env) {
         await stmt(env, "UPDATE listing SET views=views+1 WHERE id=? AND status='active'", id).run();
         return json({ ok: true });
       }
-      const row = await stmt(env, "UPDATE listing SET reveals=reveals+1 WHERE id=? AND status='active' RETURNING vehicle", id).first();
-      requireValue(row, "Oglas nije dostupan.", 404);
-      return json({ phone: parse(row.vehicle).phone });
+      const listing = await stmt(env, "SELECT account_id,vehicle FROM listing WHERE id=? AND status='active'", id).first();
+      requireValue(listing, "Oglas nije dostupan.", 404);
+      await revealGuard(env, ip, id, listing.account_id);
+      await stmt(env, "UPDATE listing SET reveals=reveals+1 WHERE id=? AND status='active'", id).run();
+      return json({ phone: value(parse(listing.vehicle), "phone", 40) });
+    }
+    // Guests may log leads; the session UUID is a capability for reading their
+    // own reply thread. No account is required and no phone is stored in public listings.
+    if (endpoint === "lead/log" && method === "POST") {
+      const id = value(body, "id", 100), event = value(body, "event", 20), session = value(body, "session", 100);
+      requireValue(uuidPattern.test(id) && uuidPattern.test(session) &&
+        ["view", "phone_reveal", "whatsapp", "message"].includes(event), "Neispravan zahtjev.");
+      const listing = await stmt(env, "SELECT account_id,vehicle FROM listing WHERE id=? AND status='active'", id).first();
+      requireValue(listing, "Oglas nije dostupan.", 404);
+      const name = value(body, "name", 70), message = value(body, "message", 1200);
+      const email = value(body, "email", 160), buyerPhone = value(body, "phone", 40);
+      if (event === "message") {
+        requireValue(name && message && (email || buyerPhone) &&
+          (!email || emailPattern.test(email)) && (!buyerPhone || /^[+0-9 ()/.\-]{6,40}$/.test(buyerPhone)),
+          "Provjerite ime, kontakt i poruku.");
+      }
+      let contact = "";
+      if (event === "phone_reveal" || event === "whatsapp") {
+        await revealGuard(env, ip, id, listing.account_id);
+        contact = value(parse(listing.vehicle), "phone", 40);
+        requireValue(contact, "Broj nije dostupan.", 404);
+      }
+      if (event === "view") {
+        const existing = await stmt(env, "SELECT id FROM lead WHERE listing_id=? AND session=? AND event='view'", id, session).first();
+        if (existing) return json({ id: existing.id });
+      }
+      const leadId = crypto.randomUUID();
+      const changes = [stmt(env,
+        "INSERT INTO lead(id,listing_id,seller_id,event,session,device,source,buyer_name,buyer_phone,buyer_email,message,is_read,replies,created) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        leadId, id, listing.account_id, event, session, value(body, "device", 16), value(body, "source", 180),
+        event === "message" ? name : null, event === "message" ? buyerPhone : null,
+        event === "message" ? email : null, event === "message" ? message : null,
+        event !== "message" ? 1 : 0, "[]", now())];
+      if (event === "view") changes.push(stmt(env, "UPDATE listing SET views=views+1 WHERE id=?", id));
+      if (event === "phone_reveal") changes.push(stmt(env, "UPDATE listing SET reveals=reveals+1 WHERE id=?", id));
+      await env.DB.batch(changes);
+      return json({ id: leadId, ...(contact ? { phone: contact } : {}) });
+    }
+    if (endpoint === "lead/thread" && method === "POST") {
+      const row = await stmt(env, "SELECT replies FROM lead WHERE id=? AND session=? AND event='message'",
+        value(body, "id", 100), value(body, "session", 100)).first();
+      return json(row ? parse(row.replies || "[]") : null);
     }
     const account = await accountFor(request, env);
     if (endpoint === "account" && method === "GET" && !account) return json(null);
     requireValue(account, "Prijavite se kako biste nastavili.", 401);
     const profile = parse(account.profile);
     if (endpoint === "account" && method === "GET") {
-      const [listings, favorites] = await env.DB.batch([
+      const [listings, favorites, conversations, messages] = await env.DB.batch([
         stmt(env, "SELECT * FROM listing WHERE account_id=? ORDER BY created DESC", account.id),
         stmt(env, "SELECT listing_id AS id,price FROM favorite WHERE account_id=?", account.id),
+        stmt(env, "SELECT * FROM conversation WHERE buyer_id=? OR seller_id=? ORDER BY last_message_at DESC", account.id, account.id),
+        stmt(env, "SELECT m.* FROM message m JOIN conversation c ON c.id=m.conversation_id WHERE c.buyer_id=? OR c.seller_id=? ORDER BY m.created", account.id, account.id),
       ]);
-      return json({ id: account.id, email: account.email, profile, verified: Boolean(account.verified), listings: listings.results.map(readListing), favorites: favorites.results, moderator: env.MODERATOR_ACCOUNT_ID === account.id });
+      const byConversation = new Map();
+      for (const message of messages.results) {
+        if (!byConversation.has(message.conversation_id)) byConversation.set(message.conversation_id, []);
+        byConversation.get(message.conversation_id).push(message);
+      }
+      const chat = conversations.results.map(row => conversationRow(row, byConversation.get(row.id) ?? [], account.id));
+      return json({ id: account.id, email: account.email, profile, verified: Boolean(account.verified),
+        listings: listings.results.map(readListing), favorites: favorites.results,
+        conversations: chat, unreadCount: chat.reduce((sum, item) => sum + item.unreadCount, 0),
+        moderator: env.MODERATOR_ACCOUNT_ID === account.id });
     }
-    requireValue(method === "POST" || (endpoint === "moderation" && method === "GET"), "Neispravan zahtjev.", 405);
+    requireValue(method === "POST" || ((endpoint === "moderation" || endpoint === "lead/analytics") && method === "GET"), "Neispravan zahtjev.", 405);
     switch (endpoint) {
       case "auth/logout":
         await stmt(env, "DELETE FROM session WHERE token=?", account.token).run();
         return json({ ok: true }, 200, { "set-cookie": cookie(request, "", 0) });
       case "profile": {
-        const next = { ...profileFrom({ ...profile, ...body }, profile.type), accepted: profile.accepted };
+        // profileFrom() only maps editable fields; keep the plan/trial and
+        // contact metadata written by salon/plan and earlier profile saves.
+        const next = {
+          ...profileFrom({ ...profile, ...body }, profile.type),
+          accepted: profile.accepted,
+          ...(profile.subscriptionTier ? { subscriptionTier: profile.subscriptionTier } : {}),
+          ...(profile.trialStartedAt ? { trialStartedAt: profile.trialStartedAt } : {}),
+          ...(profile.whatsappPhone ? { whatsappPhone: profile.whatsappPhone } : {}),
+          ...(profile.avatarUrl ? { avatarUrl: profile.avatarUrl } : {}),
+        };
         const samePhone = next.phone === profile.phone;
         const changes = [stmt(env, "UPDATE account SET profile=?,verified=? WHERE id=?", JSON.stringify(next), samePhone ? account.verified : 0, account.id)];
         const address = next.address ? [next.address,[next.postalCode,next.city].filter(Boolean).join(" ")].join(", ") : null;
@@ -512,7 +630,8 @@ export async function api(request, env) {
         await stmt(env, "DELETE FROM listing WHERE id=? AND account_id=?", value(body,"id",100), account.id).run();
         break;
       case "listing/boost": {
-        requireValue(env.DEMO_BOOST !== "off", "Naplata isticanja trenutačno nije dostupna.", 503);
+        // Demo boosts must be explicitly enabled; an unset env var fails closed.
+        requireValue(env.DEMO_BOOST === "on", "Naplata isticanja trenutačno nije dostupna.", 503);
         const tier = body.tier;
         requireValue(tier === "boost_72h" || tier === "top_7d", "Odaberite valjanu opciju isticanja.");
         const at = now();
@@ -532,6 +651,109 @@ export async function api(request, env) {
         requireValue(id && Number.isFinite(body.price) && body.price >= 0, "Oglas nije valjan.");
         if (body.saved === true) await stmt(env, "INSERT INTO favorite VALUES (?,?,?) ON CONFLICT DO NOTHING", account.id, id, body.price).run();
         else await stmt(env, "DELETE FROM favorite WHERE account_id=? AND listing_id=?", account.id, id).run();
+        break;
+      }
+      case "favorites/merge": {
+        const items = Array.isArray(body.items) ? body.items.slice(0, 200) : [];
+        const changes = items.filter(item => item && typeof item.id === "string" && item.id.length <= 100 &&
+          Number.isFinite(item.price) && item.price >= 0)
+          .map(item => stmt(env, "INSERT INTO favorite VALUES (?,?,?) ON CONFLICT DO NOTHING",
+            account.id, item.id.slice(0, 100), Math.round(item.price)));
+        if (changes.length) await env.DB.batch(changes);
+        break;
+      }
+      case "lead/analytics": {
+        const cutoff = now() - 30 * day;
+        const [events, rows] = await env.DB.batch([
+          stmt(env, "SELECT listing_id,event,COUNT(*) AS n FROM lead WHERE seller_id=? AND created>=? GROUP BY listing_id,event", account.id, cutoff),
+          stmt(env, "SELECT * FROM lead WHERE seller_id=? AND created>=? ORDER BY created DESC LIMIT 300", account.id, cutoff),
+        ]);
+        const metrics = new Map();
+        const columns = { view: "views", phone_reveal: "phone", whatsapp: "whatsapp", message: "messages" };
+        for (const row of events.results) {
+          const metric = metrics.get(row.listing_id) ?? { listingId: row.listing_id, views: 0, phone: 0, whatsapp: 0, messages: 0 };
+          const column = columns[row.event];
+          if (column) metric[column] += row.n;
+          metrics.set(row.listing_id, metric);
+        }
+        const leads = rows.results.map(leadRow);
+        return json({
+          metrics: [...metrics.values()],
+          activity: leads.filter(item => item.event_type === "phone_reveal" || item.event_type === "whatsapp").slice(0, 25),
+          inquiries: leads.filter(item => item.event_type === "message").slice(0, 200),
+          unread: leads.filter(item => item.event_type === "message" && !item.is_read).length,
+        });
+      }
+      case "lead/reply": {
+        const id = value(body, "id", 100);
+        const reply = typeof body.reply === "string" ? body.reply.trim().slice(0, 1200) : "";
+        requireValue(uuidPattern.test(id) && (!body.reply || reply), "Poruka nije valjana.");
+        const row = await stmt(env, "SELECT replies FROM lead WHERE id=? AND seller_id=? AND event='message'", id, account.id).first();
+        requireValue(row, "Upit nije dostupan.", 404);
+        const replies = parse(row.replies || "[]");
+        if (reply) replies.push({ text: reply, created_at: new Date().toISOString() });
+        await stmt(env, "UPDATE lead SET is_read=1, replies=? WHERE id=?", JSON.stringify(replies), id).run();
+        break;
+      }
+      case "salon/plan": {
+        requireValue(profile.type === "dealer", "Paket je dostupan autokućama.", 403);
+        requireValue(["starter", "pro", "ai_partner"].includes(body.tier), "Paket nije dostupan.");
+        const trialStartedAt = profile.trialStartedAt || new Date().toISOString();
+        await stmt(env, "UPDATE account SET profile=? WHERE id=?",
+          JSON.stringify({ ...profile, subscriptionTier: body.tier, trialStartedAt }), account.id).run();
+        return json(trialStartedAt);
+      }
+      case "conversation/start": {
+        const vehicleId = value(body, "vehicleId", 100);
+        requireValue(uuidPattern.test(vehicleId) && vehicleId !== account.id, "Razgovor za ovaj oglas nije dostupan.");
+        const listing = await stmt(env, "SELECT account_id,vehicle FROM listing WHERE id=? AND status='active'", vehicleId).first();
+        requireValue(listing, "Razgovor za ovaj oglas nije dostupan.", 404);
+        const sellerId = listing.account_id !== account.id ? listing.account_id : value(body, "sellerId", 100);
+        requireValue(sellerId && sellerId !== account.id, "Razgovor za ovaj oglas nije dostupan.");
+        const vehicle = parse(listing.vehicle);
+        const photo = Array.isArray(vehicle.photos) ? vehicle.photos[0] : null;
+        const title = value(body, "vehicleTitle", 120) || value(vehicle, "title", 120);
+        const price = Number.isFinite(body.vehiclePriceEur) && body.vehiclePriceEur >= 0
+          ? Math.round(body.vehiclePriceEur) : (Number.isFinite(vehicle.price) ? Math.round(vehicle.price) : 0);
+        const image = value(body, "vehicleImage", 550000) || value(photo || {}, "src", 550000);
+        const partner = value(body, "sellerName", 100) || "Prodavač oglasa";
+        const city = value(body, "sellerCity", 100);
+        const at = now();
+        let conversationId = (await stmt(env,
+          "SELECT id FROM conversation WHERE vehicle_id=? AND buyer_id=? AND seller_id=?", vehicleId, account.id, sellerId).first())?.id;
+        if (!conversationId) {
+          conversationId = crypto.randomUUID();
+          await stmt(env,
+            "INSERT INTO conversation(id,vehicle_id,title,price,image,buyer_id,seller_id,partner_name,partner_city,last_message_at,created) VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            conversationId, vehicleId, title, price, image, account.id, sellerId, partner, city || null, at, at).run();
+        }
+        const initialMessage = value(body, "initialMessage", 2000).trim();
+        if (initialMessage) {
+          await stmt(env, "INSERT INTO message(id,conversation_id,sender_id,body,is_read,created) VALUES (?,?,?,?,1,?)",
+            crypto.randomUUID(), conversationId, account.id, initialMessage, at).run();
+        }
+        return json({ conversationId });
+      }
+      case "message/send": {
+        const conversationId = value(body, "conversationId", 100), text = value(body, "body", 2000).trim();
+        requireValue(uuidPattern.test(conversationId) && text, "Unesite tekst poruke.");
+        const conversation = await stmt(env,
+          "SELECT id FROM conversation WHERE id=? AND (buyer_id=? OR seller_id=?)", conversationId, account.id, account.id).first();
+        requireValue(conversation, "Razgovor nije pronađen.", 404);
+        await env.DB.batch([
+          stmt(env, "INSERT INTO message(id,conversation_id,sender_id,body,is_read,created) VALUES (?,?,?,?,1,?)",
+            crypto.randomUUID(), conversationId, account.id, text, now()),
+          stmt(env, "UPDATE conversation SET last_message_at=? WHERE id=?", now(), conversationId),
+        ]);
+        break;
+      }
+      case "conversation/read": {
+        const conversationId = value(body, "conversationId", 100);
+        if (!conversationId) break;
+        const conversation = await stmt(env,
+          "SELECT id FROM conversation WHERE id=? AND (buyer_id=? OR seller_id=?)", conversationId, account.id, account.id).first();
+        requireValue(conversation, "Razgovor nije pronađen.", 404);
+        await stmt(env, "UPDATE message SET is_read=1 WHERE conversation_id=? AND sender_id<>? AND is_read=0", conversationId, account.id).run();
         break;
       }
       case "moderation": {

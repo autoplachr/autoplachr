@@ -36,7 +36,7 @@ export function EquipmentSelector({
         {!filter && suggestedSet.size > 0 && (
           <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--muted)] tabular-nums">
             <Sparkles size={12} aria-hidden="true" />
-            AI automatski označena oprema ({suggestedSet.size})
+            Predložena oprema ({suggestedSet.size})
           </span>
         )}
       </div>

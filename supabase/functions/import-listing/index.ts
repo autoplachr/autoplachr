@@ -1,11 +1,44 @@
 import { corsHeaders, error, isPreflight, json, preflight } from "../_shared/cors.ts";
 import { analyzeListing } from "../_shared/analyze.ts";
 import { canonicalColor, parseListing, type ParsedImage } from "../_shared/parse.ts";
+import { lookup } from "node:dns/promises";
+import { request as httpsRequest } from "node:https";
+import { BlockList, isIP } from "node:net";
 
 const MAX_PAGE_BYTES = 3 * 1024 * 1024;
 const MAX_FEED_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
 const MAX_PHOTOS = 20;
+
+// Same private-address list as src/lib/classifieds-fetch.ts. Every resolved A
+// record must be public; pinning below stops DNS rebinding between check and use.
+const privateNetworks = new BlockList();
+for (const [prefix, bits] of [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8],
+  ["169.254.0.0", 16], ["172.16.0.0", 12], ["192.0.0.0", 24], ["192.0.2.0", 24],
+  ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24],
+  ["203.0.113.0", 24], ["224.0.0.0", 4], ["240.0.0.0", 4],
+] as const) privateNetworks.addSubnet(prefix, bits);
+
+function isPrivateAddress(address: string): boolean {
+  if (privateNetworks.check(address)) return true;
+  if (!address.includes(":")) return false;
+  const value = address.toLowerCase();
+  if (value.startsWith("::ffff:")) {
+    const mapped = value.slice(7);
+    // Treat IPv4-mapped addresses as private unless clearly public IPv4.
+    return !/^\d+\.\d+\.\d+\.\d+$/.test(mapped) || privateNetworks.check(mapped);
+  }
+  return /^(::1?$|f[cd]|fe[89abcf]|ff|2001:0?db8:)/.test(value);
+}
+
+async function resolvePublicAddress(hostname: string): Promise<string> {
+  const addresses = await lookup(hostname, { family: 4, all: true });
+  if (!addresses.length || addresses.some(({ address }) => isPrivateAddress(address))) {
+    throw new Error("Unesite javnu HTTPS poveznicu.");
+  }
+  return addresses[0].address;
+}
 
 const env = () => Deno.env.toObject();
 const projectUrl = () => (env().SUPABASE_URL ?? "").replace(/\/+$/, "");
@@ -37,38 +70,25 @@ async function requireUser(request: Request): Promise<string | null> {
 function validateUrl(input: string): URL {
   const url = new URL(input);
   if (url.protocol !== "https:" || url.port || url.username || url.password ||
-      url.href.length > 2048 || !url.hostname.includes(".") || /^(?:localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.)/i.test(url.hostname)) {
+      url.href.length > 2048 || !url.hostname.includes(".") || url.hostname.startsWith("[") ||
+      isIP(url.hostname) ||
+      /^(?:localhost|127\.|\[::1\]|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.|169\.254\.)/i.test(url.hostname)) {
     throw new Error("Unesite javnu HTTPS poveznicu.");
   }
   return url;
 }
 
-async function readLimited(response: Response, maxBytes: number): Promise<string | Uint8Array> {
-  const contentLength = Number(response.headers.get("content-length") ?? 0);
-  if (contentLength > maxBytes) throw new Error("Datoteka je prevelika.");
-  const reader = response.body?.getReader();
-  if (!reader) return new Uint8Array(await response.arrayBuffer());
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) { await reader.cancel(); throw new Error("Datoteka je prevelika."); }
-    chunks.push(value);
-  }
-  const output = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength; }
-  return output;
-}
+type PinnedResponse = { status: number; type: string; location?: string; body: Uint8Array };
 
-async function fetchPage(url: URL, signal: AbortSignal, image: boolean) {
-  let current = url;
-  for (let redirects = 0; redirects < 5; redirects++) {
-    const response = await fetch(current.href, {
-      redirect: "manual",
-      signal,
+async function pinnedRequest(url: URL, address: string, signal: AbortSignal, image: boolean, maxBytes: number): Promise<PinnedResponse> {
+  signal.throwIfAborted();
+  return await new Promise<PinnedResponse>((resolve, reject) => {
+    const req = httpsRequest(url, {
+      family: 4,
+      agent: false,
+      // Resolve once here and connect to the checked address, not to a second
+      // DNS answer that could point at an internal service (rebinding).
+      lookup: (_hostname, _options, callback) => callback(null, address, 4),
       headers: {
         "Accept-Language": "hr-HR,hr;q=0.9,en;q=0.8",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
@@ -76,12 +96,49 @@ async function fetchPage(url: URL, signal: AbortSignal, image: boolean) {
         Referer: "https://www.google.hr/",
         "Accept-Encoding": "identity",
       },
+    }, response => {
+      const status = response.statusCode ?? 502;
+      const type = String(response.headers["content-type"] ?? "");
+      const location = typeof response.headers.location === "string" ? response.headers.location : undefined;
+      if (status !== 200) {
+        response.destroy();
+        resolve({ status, type, location, body: new Uint8Array(0) });
+        return;
+      }
+      let length = 0;
+      const chunks: Uint8Array[] = [];
+      response.on("error", reject);
+      response.on("data", (chunk: Uint8Array) => {
+        length += chunk.byteLength;
+        if (length > maxBytes) response.destroy(new Error("Datoteka je prevelika."));
+        else chunks.push(chunk);
+      });
+      response.on("end", () => {
+        const body = new Uint8Array(length);
+        let offset = 0;
+        for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+        resolve({ status, type, body });
+      });
     });
-    if ([301, 302, 303, 307, 308].includes(response.status) && response.headers.get("location")) {
-      current = validateUrl(new URL(response.headers.get("location")!, current).href);
+    const onAbort = () => req.destroy(signal.reason instanceof Error ? signal.reason : new Error("Prekinuto."));
+    signal.addEventListener("abort", onAbort, { once: true });
+    req.on("close", () => signal.removeEventListener("abort", onAbort));
+    req.on("error", reject);
+    req.end();
+  });
+}
+
+async function fetchPage(input: string | URL, signal: AbortSignal, image: boolean, maxBytes: number) {
+  let current = validateUrl(input instanceof URL ? input.href : input);
+  for (let redirects = 0; redirects < 5; redirects++) {
+    signal.throwIfAborted();
+    const address = await resolvePublicAddress(current.hostname);
+    const result = await pinnedRequest(current, address, signal, image, maxBytes);
+    if ([301, 302, 303, 307, 308].includes(result.status) && result.location) {
+      current = validateUrl(new URL(result.location, current).href);
       continue;
     }
-    return { response, url: current };
+    return { ...result, url: current };
   }
   throw new Error("Previše preusmjeravanja.");
 }
@@ -136,13 +193,13 @@ Deno.serve(async request => {
     }
     if (typeof body.url !== "string" || !body.url.trim()) return error("Unesite poveznicu oglasa.", 400);
     const url = validateUrl(body.url.trim());
-    const { response, url: finalUrl } = await fetchPage(url, signal, false);
-    const contentBytes = await readLimited(response, body.feed ? MAX_FEED_BYTES : MAX_PAGE_BYTES);
-    const content = new TextDecoder().decode(contentBytes as Uint8Array);
-    const isBlocked = [403, 429].includes(response.status) ||
+    const page = await fetchPage(url, signal, false, body.feed ? MAX_FEED_BYTES : MAX_PAGE_BYTES);
+    const finalUrl = page.url;
+    const content = new TextDecoder().decode(page.body);
+    const isBlocked = [403, 429].includes(page.status) ||
       /just a moment|access denied|attention required|captcha/i.test(content.slice(0, 4000));
     if (isBlocked) return json({ blocked: true, message: "Stranica je ograničila preuzimanje. Otvorite oglas, kopirajte cijelu stranicu (Ctrl+A, Ctrl+C) i zalijepite tekst ispod." });
-    if (response.status !== 200) return error("Stranica oglasa nije dostupna.", 422);
+    if (page.status !== 200) return error("Stranica oglasa nije dostupna.", 422);
     if (body.feed) return json({ content, source: finalUrl.href });
 
     const parsed = parseListing(content, finalUrl.href);
@@ -157,11 +214,11 @@ Deno.serve(async request => {
       const batch = await Promise.all(candidates.slice(index, index + 4).map(async image => {
         for (const source of [image.url, image.fallback].filter(Boolean) as string[]) {
           try {
-            const { response: photoResponse } = await fetchPage(validateUrl(source), signal, true);
+            const photoResponse = await fetchPage(source, signal, true, MAX_IMAGE_BYTES);
             if (photoResponse.status !== 200) continue;
-            const type = (photoResponse.headers.get("content-type") ?? "").split(";")[0].toLowerCase();
+            const type = photoResponse.type.split(";")[0].toLowerCase();
             if (!/^image\/(?:jpeg|png|webp|heic|avif)$/.test(type)) continue;
-            const bytes = await readLimited(photoResponse, MAX_IMAGE_BYTES) as Uint8Array;
+            const bytes = photoResponse.body;
             if (bytes.byteLength < 4000) continue;
             const fingerprint = (await hash(bytes)).slice(0, 24);
             // Njuškalo often serves the same angle twice (one copy with a white

@@ -6,6 +6,8 @@ const config: NextConfig = {
   ...(staticExport ? { pageExtensions: ["export.tsx", "tsx", "jsx", "js"] } : {}),
   allowedDevOrigins: ["*.trycloudflare.com", "*.loca.lt", "*.ngrok-free.app", "localhost", "127.0.0.1"],
   poweredByHeader: false,
+  // Report-only bundle analysis (scripts/perf-report.mjs --modules); normal builds ship no source maps.
+  ...(process.env.AUTOPLAC_ANALYZE === "1" ? { productionBrowserSourceMaps: true } : {}),
   experimental: { inlineCss: staticExport },
   env: { NEXT_PUBLIC_AUTOPLAC_STATIC_EXPORT: staticExport ? "1" : "0" },
   images: {
@@ -24,6 +26,11 @@ const config: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
           { key: "X-XSS-Protection", value: "1; mode=block" },
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagservices.com https://pagead2.googlesyndication.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://thumb.wikimedia.org https://upload.wikimedia.org https://*.supabase.co; font-src 'self' data:; connect-src 'self' https:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+          },
         ],
       },
     ];

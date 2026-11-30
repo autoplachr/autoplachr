@@ -1,0 +1,9 @@
+OPENCODE TEAM — V2 starter kit
+
+1. Close OpenCode Desktop. Back up your existing opencode.json or opencode.jsonc and .opencode directory.
+2. Extract into the root of your Git project, beside package.json if applicable. If configuration already exists, merge the keys and agent files manually rather than replacing your existing configuration. Do not keep competing JSON/JSONC files from this setup.
+3. Reopen the project in OpenCode V2, create a NEW session and choose orchestrator and Hy4 flash Free. Existing sessions retain their selections.
+4. First prompt: Inspect the project without editing. Launch designer and architect as real subagents in parallel. Wait for both reports, then return a prioritized implementation plan with file ownership and acceptance tests.
+5. Next prompt: Implement the approved plan. Delegate implementation, review and QA, keeping concurrent edits disjoint. Do not commit, push or deploy. Report actual verification results.
+
+All custom roles and maintenance agents are configured for opencode/hy4-flash-free. Free availability is temporary and the application can fall back if an unavailable model is selected; this is NOT a hard billing lock. Check the selected model and avoid paid credentials or credits if cost is a concern. The shell asks for approval except selected git inspection commands. These tool permissions and written rules are not a complete OS sandbox. Review approvals and diffs. The three-agent concurrency convention and two review rounds are prompt instructions, not enforced scheduler limits. Subagents share the project by default; worktree isolation is not automatic. Browser visual review requires a separately available and approved browser tool. Do not replace project AGENTS.md; retain existing project instructions. This kit is based on current V2 documentation and was not live-tested in your Desktop installation.

@@ -1,30 +1,51 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+// Keep the Next runtime aligned with the static-export Worker policy. Inline
+// Next bootstrap scripts stay allowed; framing, objects and base hijacking do not.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self' https: wss:",
+  "media-src 'self' https:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+].join("; ");
+
+function secure(response: NextResponse): NextResponse {
+  response.headers.set("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams, search } = request.nextUrl;
   const legacy = pathname === "/" ? searchParams.get("oglas") : null;
   if (legacy && /^[a-z\d][a-z\d-]{0,299}$/i.test(legacy)) {
     const target = new URL("/api/legacy-listing", request.url);
     target.searchParams.set("id", legacy);
-    return NextResponse.rewrite(target);
+    return secure(NextResponse.rewrite(target));
   }
   if (pathname === "/uvjeti-koristenja" || pathname === "/privatnost") {
     const target = pathname === "/uvjeti-koristenja" ? "/opci-uvjeti" : "/politika-privatnosti";
-    return NextResponse.redirect(new URL(target + search, request.url), 301);
+    return secure(NextResponse.redirect(new URL(target + search, request.url), 301));
   }
   if (pathname.startsWith("/oglasi/")) {
-    return NextResponse.redirect(new URL(pathname.replace("/oglasi/", "/oglas/") + search, request.url), 301);
+    return secure(NextResponse.redirect(new URL(pathname.replace("/oglasi/", "/oglas/") + search, request.url), 301));
   }
   if (pathname.startsWith("/rabljena-vozila/grad/")) {
-    return NextResponse.redirect(new URL(pathname.replace("/rabljena-vozila/grad/", "/grad/") + search, request.url), 301);
+    return secure(NextResponse.redirect(new URL(pathname.replace("/rabljena-vozila/grad/", "/grad/") + search, request.url), 301));
   }
-  if (pathname !== "/racun" && pathname !== "/predaj-oglas") return NextResponse.next();
+  if (pathname !== "/racun" && pathname !== "/predaj-oglas") return secure(NextResponse.next());
 
   const login = new URL("/prijava", request.url);
   login.searchParams.set("next", pathname + search);
-  const redirect = NextResponse.redirect(login, 307);
-  let response = NextResponse.next();
+  const redirect = secure(NextResponse.redirect(login, 307));
+  let response = secure(NextResponse.next());
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !key) return redirect;
@@ -33,7 +54,7 @@ export async function middleware(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       setAll(cookies) {
         for (const { name, value } of cookies) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = secure(NextResponse.next({ request }));
         for (const { name, value, options } of cookies) {
           response.cookies.set(name, value, options);
           redirect.cookies.set(name, value, options);

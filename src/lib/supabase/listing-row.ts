@@ -93,7 +93,9 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
     catalogEquipment: rawEquip.filter(x => typeof x === "string" && x.startsWith("eq:")),
     status: (String(row.status || "active") as ListingStatus),
     views: Number(row.views_count) || 0,
-    reveals: 0,
+    // Phone reveals are recorded by the trusted log_listing_lead RPC. Use the
+    // real counter instead of a hardcoded zero so seller analytics match D1.
+    reveals: Number(row.phone_clicks) || 0,
   };
 }
 

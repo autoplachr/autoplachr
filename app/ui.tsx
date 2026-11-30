@@ -138,7 +138,7 @@ export { CarImage as VehiclePhoto } from "../src/components/CarImage";
 
 export function PhotoCount({ index, total }: { index: number; total: number }) {
   if (!total) return null;
-  return <span className="photo-count tabular" aria-label={`Fotografija ${index + 1} od ${total}`}>{index + 1}/{total}</span>;
+  return <span className="photo-count tabular" role="img" aria-label={`Fotografija ${index + 1} od ${total}`}>{index + 1}/{total}</span>;
 }
 
 const ratingStyles = {

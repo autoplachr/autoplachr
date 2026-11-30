@@ -74,7 +74,7 @@ export function CatalogFields({
             required={listing}
             pattern=".*\S.*"
             maxLength={70}
-            placeholder="npr. 90, 300C, Cordoba SX..."
+            placeholder="npr. 90, 300C, Cordoba SX…"
             onChange={event => onCustomModelChange(event.target.value)}
           />
         </label>

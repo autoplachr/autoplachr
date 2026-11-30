@@ -7,7 +7,7 @@ import { create } from "qrcode";
 import { number, power, registered, taxStatus, euro, type Vehicle } from "../../app/catalog";
 import { vehicleMakeOptions } from "../../app/make-equipment";
 import { Dialog } from "../../app/ui";
-import { vehicleListingPath } from "../lib/seo";
+import { vehicleSeoPath } from "../lib/seo";
 import { PRODUCTION_SITE_URL } from "../lib/site-origin";
 
 // Strict 1-page A4 budget: the footer (QR code) must always stay on page 1.
@@ -37,7 +37,7 @@ function usablePhone(vehicle: Vehicle, phone?: string) {
 }
 
 export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }) {
-  const path = vehicleListingPath(vehicle.id);
+  const path = vehicleSeoPath(vehicle);
   const href = PRODUCTION_SITE_URL + path;
   const qr = useMemo(() => qrVector(href), [href]);
   const year = vehicle.date.slice(0, 4);

@@ -1,0 +1,76 @@
+{
+ "meta": {
+  "recordedAt": "2026-11-30T01:25:36.629Z",
+  "frozenNow": "2026-11-30T12:00:00.000Z",
+  "head": "7d4b046bed80b35a9599928d9a0be83f8dee1cf5",
+  "note": "F = HEAD plus the uncommitted working tree at task 2"
+ },
+ "data": [
+  {
+   "file": "out/index.html",
+   "h1": [
+    "38 vozila u ponudi"
+   ],
+   "countHeading": "38 vozila u ponudi",
+   "cards": [
+    "bmw-320d-g20-m-sport-xdrive-2021-zagreb-g20",
+    "mercedes-benz-c-220-d-w206-amg-line-2022-split-c220",
+    "audi-a4-b9-40-tdi-s-line-2020-rijeka-a4",
+    "volkswagen-golf-8-gtd-2021-osijek-golf",
+    "porsche-macan-s-2020-zagreb-macan",
+    "skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+    "audi-a6-c8-50-tdi-quattro-2019-zagreb-a6",
+    "volkswagen-passat-b8-2-0-tdi-r-line-2020-slavonski-brod-passat",
+    "volkswagen-passat-b8-gte-variant-2021-zagreb-passatgte",
+    "volvo-xc60-b4-mild-hybrid-momentum-2021-zagreb-xc60",
+    "toyota-rav4-2-5-hybrid-awd-i-style-2022-split-rav4",
+    "mazda-cx-5-2-2-skyactiv-d-takumi-awd-2020-rijeka-cx5",
+    "hyundai-tucson-1-6-t-gdi-hybrid-n-line-2023-osijek-tucson",
+    "kia-proceed-1-5-t-gdi-gt-line-2022-varazdin-proceed",
+    "renault-megane-r-s-trophy-edc-2021-zagreb-meganers",
+    "renault-clio-1-0-tce-intens-2021-zadar-clio",
+    "peugeot-3008-1-5-bluehdi-gt-line-2020-pula-p3008",
+    "peugeot-508-sw-2-0-bluehdi-gt-2021-karlovac-p508sw",
+    "ford-focus-st-2-3-ecoboost-2022-zagreb-focusst",
+    "ford-kuga-2-5-duratec-phev-st-line-2022-sisak-kuga",
+    "tesla-model-3-long-range-dual-motor-awd-2022-zagreb-model3",
+    "tesla-model-y-long-range-dual-motor-awd-2023-split-modely",
+    "alfa-romeo-giulia-2-2-jtdm-veloce-q4-2020-rijeka-giulia",
+    "alfa-romeo-stelvio-2-2-jtdm-veloce-q4-2021-sibenik-stelvio"
+   ]
+  },
+  {
+   "file": "out/rabljena-vozila.html",
+   "h1": [
+    "Rabljena vozila u Hrvatskoj"
+   ],
+   "countHeading": "38 vozila u ponudi",
+   "cards": [
+    "bmw-320d-g20-m-sport-xdrive-2021-zagreb-g20",
+    "mercedes-benz-c-220-d-w206-amg-line-2022-split-c220",
+    "audi-a4-b9-40-tdi-s-line-2020-rijeka-a4",
+    "volkswagen-golf-8-gtd-2021-osijek-golf",
+    "porsche-macan-s-2020-zagreb-macan",
+    "skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+    "audi-a6-c8-50-tdi-quattro-2019-zagreb-a6",
+    "volkswagen-passat-b8-2-0-tdi-r-line-2020-slavonski-brod-passat",
+    "volkswagen-passat-b8-gte-variant-2021-zagreb-passatgte",
+    "volvo-xc60-b4-mild-hybrid-momentum-2021-zagreb-xc60",
+    "toyota-rav4-2-5-hybrid-awd-i-style-2022-split-rav4",
+    "mazda-cx-5-2-2-skyactiv-d-takumi-awd-2020-rijeka-cx5",
+    "hyundai-tucson-1-6-t-gdi-hybrid-n-line-2023-osijek-tucson",
+    "kia-proceed-1-5-t-gdi-gt-line-2022-varazdin-proceed",
+    "renault-megane-r-s-trophy-edc-2021-zagreb-meganers",
+    "renault-clio-1-0-tce-intens-2021-zadar-clio",
+    "peugeot-3008-1-5-bluehdi-gt-line-2020-pula-p3008",
+    "peugeot-508-sw-2-0-bluehdi-gt-2021-karlovac-p508sw",
+    "ford-focus-st-2-3-ecoboost-2022-zagreb-focusst",
+    "ford-kuga-2-5-duratec-phev-st-line-2022-sisak-kuga",
+    "tesla-model-3-long-range-dual-motor-awd-2022-zagreb-model3",
+    "tesla-model-y-long-range-dual-motor-awd-2023-split-modely",
+    "alfa-romeo-giulia-2-2-jtdm-veloce-q4-2020-rijeka-giulia",
+    "alfa-romeo-stelvio-2-2-jtdm-veloce-q4-2021-sibenik-stelvio"
+   ]
+  }
+ ]
+}

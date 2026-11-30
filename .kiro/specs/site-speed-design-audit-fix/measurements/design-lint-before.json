@@ -1,0 +1,2951 @@
+﻿{
+ "kind": "design-lint",
+ "createdAt": "2026-11-30T01:10:10.092Z",
+ "findings": [
+  {
+   "file": "app/account.tsx",
+   "line": 87,
+   "rule": "hex-literal",
+   "text": "fill=\"#4285F4\"",
+   "inScope": false,
+   "exception": true,
+   "value": "#4285F4",
+   "reason": "Google sign-in colours (GoogleIcon)"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 91,
+   "rule": "hex-literal",
+   "text": "fill=\"#34A853\"",
+   "inScope": false,
+   "exception": true,
+   "value": "#34A853",
+   "reason": "Google sign-in colours (GoogleIcon)"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 95,
+   "rule": "hex-literal",
+   "text": "fill=\"#FBBC05\"",
+   "inScope": false,
+   "exception": true,
+   "value": "#FBBC05",
+   "reason": "Google sign-in colours (GoogleIcon)"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 99,
+   "rule": "hex-literal",
+   "text": "fill=\"#EA4335\"",
+   "inScope": false,
+   "exception": true,
+   "value": "#EA4335",
+   "reason": "Google sign-in colours (GoogleIcon)"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 321,
+   "rule": "hex-literal",
+   "text": "<aside className=\"hidden flex-col justify-between bg-[#111318] p-12 text-white lg:flex lg:w-[46%]\" aria-label=\"O AUTOPLAC.HR\">",
+   "inScope": false,
+   "exception": true,
+   "value": "#111318",
+   "reason": "obsidian auth panel (DESIGN.md ┬º4c)"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 323,
+   "rule": "hex-literal",
+   "text": "<span aria-hidden=\"true\" className=\"flex h-8 w-8 items-center justify-center rounded-[8px] bg-white text-[15px] font-extrabold leading-none text-[#111318]\">A</s",
+   "inScope": false,
+   "exception": true,
+   "value": "#111318",
+   "reason": "auth panel emblem (DESIGN.md ┬º4c)"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 363,
+   "rule": "hex-literal",
+   "text": "className=\"ap-press inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D1D5DB] bg-(--ap-card) px-4 text-[14px] font-semi",
+   "inScope": false,
+   "exception": false,
+   "value": "#D1D5DB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 724,
+   "rule": "tailwind-palette",
+   "text": "active: { label: \"Aktivan\", tone: \"bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-emerald-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 724,
+   "rule": "tailwind-palette",
+   "text": "active: { label: \"Aktivan\", tone: \"bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-emerald-700"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 724,
+   "rule": "tailwind-palette",
+   "text": "active: { label: \"Aktivan\", tone: \"bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-emerald-400"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 724,
+   "rule": "tailwind-palette",
+   "text": "active: { label: \"Aktivan\", tone: \"bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "border-emerald-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 725,
+   "rule": "tailwind-palette",
+   "text": "paused: { label: \"Pauziran\", tone: \"bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-amber-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 725,
+   "rule": "tailwind-palette",
+   "text": "paused: { label: \"Pauziran\", tone: \"bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-amber-700"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 725,
+   "rule": "tailwind-palette",
+   "text": "paused: { label: \"Pauziran\", tone: \"bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-amber-400"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 725,
+   "rule": "tailwind-palette",
+   "text": "paused: { label: \"Pauziran\", tone: \"bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "border-amber-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 726,
+   "rule": "tailwind-palette",
+   "text": "sold: { label: \"Prodan\", tone: \"bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-slate-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 726,
+   "rule": "tailwind-palette",
+   "text": "sold: { label: \"Prodan\", tone: \"bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-slate-700"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 726,
+   "rule": "tailwind-palette",
+   "text": "sold: { label: \"Prodan\", tone: \"bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-slate-300"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 726,
+   "rule": "tailwind-palette",
+   "text": "sold: { label: \"Prodan\", tone: \"bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "border-slate-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 727,
+   "rule": "tailwind-palette",
+   "text": "draft: { label: \"Nacrt\", tone: \"bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-blue-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 727,
+   "rule": "tailwind-palette",
+   "text": "draft: { label: \"Nacrt\", tone: \"bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-blue-700"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 727,
+   "rule": "tailwind-palette",
+   "text": "draft: { label: \"Nacrt\", tone: \"bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "text-blue-300"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 727,
+   "rule": "tailwind-palette",
+   "text": "draft: { label: \"Nacrt\", tone: \"bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25\" },",
+   "inScope": false,
+   "exception": false,
+   "value": "border-blue-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1248,
+   "rule": "hex-literal",
+   "text": "<span className=\"px-2 py-0.5 rounded-full bg-[#2563EB]/15 text-[#2563EB] text-[11px] font-bold tabular-nums\">",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1248,
+   "rule": "hex-literal",
+   "text": "<span className=\"px-2 py-0.5 rounded-full bg-[#2563EB]/15 text-[#2563EB] text-[11px] font-bold tabular-nums\">",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1271,
+   "rule": "hex-literal",
+   "text": "selected ? \"bg-[#2563EB]/10\" : \"hover:bg-[var(--hover)]\"",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1287,
+   "rule": "hex-literal",
+   "text": "<span className=\"w-2 h-2 rounded-full bg-[#2563EB] shrink-0\" aria-label=\"Nepro─ìitano\" />",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1359,
+   "rule": "hex-literal",
+   "text": "? \"self-end bg-[#2563EB] text-white\"",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1359,
+   "rule": "raw-white",
+   "text": "? \"self-end bg-[#2563EB] text-white\"",
+   "inScope": true,
+   "exception": false,
+   "value": "text-white"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1366,
+   "rule": "tailwind-palette",
+   "text": "mine ? \"text-blue-100 text-right\" : \"text-[var(--muted)]\"",
+   "inScope": true,
+   "exception": false,
+   "value": "text-blue-100"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1385,
+   "rule": "hex-literal",
+   "text": "className=\"px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--hover)] hover:border-[#2563EB] text-[11.5px] font-medium text-[var(--spec)] transiti",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1490,
+   "rule": "tailwind-palette",
+   "text": "<span className=\"px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11.5px] font-semibold\">",
+   "inScope": true,
+   "exception": false,
+   "value": "bg-emerald-500"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1490,
+   "rule": "tailwind-palette",
+   "text": "<span className=\"px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11.5px] font-semibold\">",
+   "inScope": true,
+   "exception": false,
+   "value": "text-emerald-700"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1490,
+   "rule": "tailwind-palette",
+   "text": "<span className=\"px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[11.5px] font-semibold\">",
+   "inScope": true,
+   "exception": false,
+   "value": "text-emerald-400"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1517,
+   "rule": "hex-literal",
+   "text": "<Bell size={13} className=\"text-[#2563EB]\" />",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1556,
+   "rule": "hex-literal",
+   "text": "? \"border-[#2563EB] bg-blue-500/10\"",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/account.tsx",
+   "line": 1556,
+   "rule": "tailwind-palette",
+   "text": "? \"border-[#2563EB] bg-blue-500/10\"",
+   "inScope": true,
+   "exception": false,
+   "value": "bg-blue-500"
+  },
+  {
+   "file": "app/autokuce-directory.tsx",
+   "line": 134,
+   "rule": "hex-literal",
+   "text": "className=\"inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--spec)] hover:text-[#2563EB]\"",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/autokuce-directory.tsx",
+   "line": 148,
+   "rule": "tailwind-palette",
+   "text": "<div className=\"relative h-[220px] lg:h-auto bg-slate-900 overflow-hidden\">",
+   "inScope": true,
+   "exception": false,
+   "value": "bg-slate-900"
+  },
+  {
+   "file": "app/autokuce-directory.tsx",
+   "line": 157,
+   "rule": "raw-white",
+   "text": "<div className=\"absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-white\">",
+   "inScope": true,
+   "exception": false,
+   "value": "text-white"
+  },
+  {
+   "file": "app/autokuce-directory.tsx",
+   "line": 173,
+   "rule": "hex-literal",
+   "text": "<MapPin size={14} className=\"text-[#2563EB] shrink-0\" aria-hidden=\"true\" />",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/autokuce-directory.tsx",
+   "line": 177,
+   "rule": "hex-literal",
+   "text": "<Clock size={14} className=\"text-[#2563EB] shrink-0\" aria-hidden=\"true\" />",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/detail.tsx",
+   "line": 312,
+   "rule": "hex-literal",
+   "text": "<section className=\"detail-section\"><h2 className=\"brand-spec-heading\"><span className=\"flex h-7 w-7 items-center justify-center rounded-full border border-(--a",
+   "inScope": true,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "app/detail.tsx",
+   "line": 312,
+   "rule": "raw-white",
+   "text": "<section className=\"detail-section\"><h2 className=\"brand-spec-heading\"><span className=\"flex h-7 w-7 items-center justify-center rounded-full border border-(--a",
+   "inScope": true,
+   "exception": false,
+   "value": "bg-white"
+  },
+  {
+   "file": "app/detail.tsx",
+   "line": 351,
+   "rule": "hex-literal",
+   "text": "<span aria-hidden=\"true\" className=\"flex h-8 w-8 flex-none items-center justify-center rounded-full border border-(--ap-line) bg-white text-[#111318]\">",
+   "inScope": true,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "app/detail.tsx",
+   "line": 351,
+   "rule": "raw-white",
+   "text": "<span aria-hidden=\"true\" className=\"flex h-8 w-8 flex-none items-center justify-center rounded-full border border-(--ap-line) bg-white text-[#111318]\">",
+   "inScope": true,
+   "exception": false,
+   "value": "bg-white"
+  },
+  {
+   "file": "app/faq-accordion.tsx",
+   "line": 13,
+   "rule": "hex-literal",
+   "text": "<HelpCircle size={18} className=\"text-[#2563EB] shrink-0\" aria-hidden=\"true\" />",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/faq-accordion.tsx",
+   "line": 25,
+   "rule": "hex-literal",
+   "text": "className=\"w-full flex items-center justify-between gap-3 text-left font-semibold text-[13.5px] text-[var(--text)] hover:text-[#2563EB] transition-colors\"",
+   "inScope": true,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/filter-rail.tsx",
+   "line": 147,
+   "rule": "coloured-shadow",
+   "text": "<span aria-hidden=\"true\" className=\"ap-thumb-dot block h-5 w-5 rounded-full border-[2.5px] border-(--ap-accent) bg-white shadow-[0_2px_8px_rgba(29,78,216,0.28)]",
+   "inScope": true,
+   "exception": false
+  },
+  {
+   "file": "app/filter-rail.tsx",
+   "line": 338,
+   "rule": "hex-literal",
+   "text": "<span className=\"flex h-6 w-6 flex-none items-center justify-center rounded-full border border-[#EEF0F3] bg-white text-[#374151]\">",
+   "inScope": false,
+   "exception": false,
+   "value": "#EEF0F3"
+  },
+  {
+   "file": "app/filter-rail.tsx",
+   "line": 338,
+   "rule": "hex-literal",
+   "text": "<span className=\"flex h-6 w-6 flex-none items-center justify-center rounded-full border border-[#EEF0F3] bg-white text-[#374151]\">",
+   "inScope": false,
+   "exception": false,
+   "value": "#374151"
+  },
+  {
+   "file": "app/filter-rail.tsx",
+   "line": 346,
+   "rule": "hex-literal",
+   "text": "className=\"ap-check h-4 w-4 cursor-pointer rounded-[4px] border-[#D1D5DB] accent-(--ap-accent)\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#D1D5DB"
+  },
+  {
+   "file": "app/filter-rail.tsx",
+   "line": 382,
+   "rule": "hex-literal",
+   "text": "? \"h-9 w-full rounded-full border border-[#E5E7EB] bg-(--ap-card) pl-8 pr-8 text-[13px] text-(--ap-ink) shadow-[0_1px_2px_rgba(16,24,40,0.05)] outline-none focu",
+   "inScope": false,
+   "exception": false,
+   "value": "#E5E7EB"
+  },
+  {
+   "file": "app/filter-rail.tsx",
+   "line": 486,
+   "rule": "coloured-shadow",
+   "text": "className=\"ap-press h-12 w-full rounded-full bg-(--ap-accent) text-[15px] font-semibold text-(--ap-on-accent) tabular-nums shadow-[0_6px_16px_rgba(29,78,216,0.2",
+   "inScope": true,
+   "exception": false
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 9,
+   "rule": "hex-literal",
+   "text": "const ink = \"#111318\";",
+   "inScope": false,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 10,
+   "rule": "hex-literal",
+   "text": "const cobalt = \"#1D4ED8\";",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 13,
+   "rule": "hex-literal",
+   "text": "<body style={{ margin: 0, background: \"#F5F6F8\", color: ink, fontFamily: '\"Inter Variable\", sans-serif' }}>",
+   "inScope": false,
+   "exception": false,
+   "value": "#F5F6F8"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 17,
+   "rule": "hex-literal",
+   "text": "background: \"#FFFFFF\", border: \"1px solid #E6E8EC\", textAlign: \"center\",",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 17,
+   "rule": "hex-literal",
+   "text": "background: \"#FFFFFF\", border: \"1px solid #E6E8EC\", textAlign: \"center\",",
+   "inScope": false,
+   "exception": false,
+   "value": "#E6E8EC"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 20,
+   "rule": "hex-literal",
+   "text": "<p style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: \"0.08em\", textTransform: \"uppercase\", color: \"#626B7A\" }}>AUTOPLAC.HR</p>",
+   "inScope": false,
+   "exception": false,
+   "value": "#626B7A"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 24,
+   "rule": "hex-literal",
+   "text": "<p style={{ margin: \"8px 0 0\", fontSize: 13.5, lineHeight: 1.5, color: \"#5F6672\" }}>",
+   "inScope": false,
+   "exception": false,
+   "value": "#5F6672"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 27,
+   "rule": "hex-literal",
+   "text": "{error.digest && <p style={{ margin: \"8px 0 0\", fontSize: 11.5, color: \"#667085\" }}>Referenca: {error.digest}</p>}",
+   "inScope": false,
+   "exception": false,
+   "value": "#667085"
+  },
+  {
+   "file": "app/global-error.tsx",
+   "line": 30,
+   "rule": "hex-literal",
+   "text": "border: `1px solid ${cobalt}`, background: cobalt, color: \"#FFFFFF\",",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 152,
+   "rule": "hex-literal",
+   "text": "--header-surface: #FFFFFF;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 154,
+   "rule": "hex-literal",
+   "text": "--header-hover: #F1F5F9;",
+   "inScope": false,
+   "exception": false,
+   "value": "#F1F5F9"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 155,
+   "rule": "hex-literal",
+   "text": "--drawer-surface: #fff;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 177,
+   "rule": "hex-literal",
+   "text": ".site-wordmark span { color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 180,
+   "rule": "hex-literal",
+   "text": "html.dark .site-desktop-nav a { color: #CBD5E1; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 181,
+   "rule": "hex-literal",
+   "text": "html.dark .site-desktop-nav a:is(:hover, [aria-current=\"page\"]) { color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 183,
+   "rule": "hex-literal",
+   "text": ".site-desktop-nav a[aria-current=\"page\"] { border-bottom-color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 191,
+   "rule": "hex-literal",
+   "text": ".site-saved-count, .site-account-unread, .site-mobile-links button > span { min-width: 18px; padding: 1px 5px; border-radius: 4px; background: #2563EB; color: #",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 191,
+   "rule": "hex-literal",
+   "text": ".site-saved-count, .site-account-unread, .site-mobile-links button > span { min-width: 18px; padding: 1px 5px; border-radius: 4px; background: #2563EB; color: #",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 192,
+   "rule": "hex-literal",
+   "text": "html.dark .site-header-actions .site-account { color: #E2E8F0; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#E2E8F0"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 197,
+   "rule": "hex-literal",
+   "text": ".site-publish { margin-left: 8px; padding-inline: 16px; gap: 6px; background: #2563EB; color: #fff; font-size: 14px; font-weight: 600; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 197,
+   "rule": "hex-literal",
+   "text": ".site-publish { margin-left: 8px; padding-inline: 16px; gap: 6px; background: #2563EB; color: #fff; font-size: 14px; font-weight: 600; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 198,
+   "rule": "hex-literal",
+   "text": ".site-publish-price { color: #BFDBFE; font-size: 13px; font-weight: 400; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#BFDBFE"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 199,
+   "rule": "hex-literal",
+   "text": ".site-publish:hover { background: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 205,
+   "rule": "hex-literal",
+   "text": ".site-header-actions .site-publish { --action-fill: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 206,
+   "rule": "hex-literal",
+   "text": ".site-header-actions .site-publish:hover { --action-fill: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 208,
+   "rule": "hex-literal",
+   "text": ".site-header :is(a, button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 244,
+   "rule": "curve",
+   "text": ".site-mobile-nav:not([hidden]) { animation: site-drawer-in 160ms ease-out both; }",
+   "inScope": false,
+   "exception": false,
+   "decl": "animation"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 280,
+   "rule": "hex-literal",
+   "text": "appearance: none; display: block; width: 18px; height: 18px; margin: 0; border: 1px solid #CBD5E1;",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 281,
+   "rule": "hex-literal",
+   "text": "border-radius: 5px; background: #fff; cursor: pointer;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 283,
+   "rule": "hex-literal",
+   "text": "html.dark .precision-checkbox > input[type=\"checkbox\"] { border-color: #3F3F46; background: #11141B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#3F3F46"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 283,
+   "rule": "hex-literal",
+   "text": "html.dark .precision-checkbox > input[type=\"checkbox\"] { border-color: #3F3F46; background: #11141B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#11141B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 285,
+   "rule": "hex-literal",
+   "text": "html.dark .precision-checkbox > input[type=\"checkbox\"]:checked { border-color: #2563EB; background: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 285,
+   "rule": "hex-literal",
+   "text": "html.dark .precision-checkbox > input[type=\"checkbox\"]:checked { border-color: #2563EB; background: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 286,
+   "rule": "hex-literal",
+   "text": ".precision-checkbox > input:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 288,
+   "rule": "hex-literal",
+   "text": ".precision-checkbox > svg { position: absolute; inset: 2px; color: #fff; pointer-events: none; opacity: 0; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 292,
+   "rule": "curve",
+   "text": ".precision-checkbox > svg { transition: opacity 120ms ease-out; }",
+   "inScope": false,
+   "exception": false,
+   "decl": "transition"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 330,
+   "rule": "hex-literal",
+   "text": ".listing-badge, .photo-count { position: absolute; padding: 4px 7px; border-radius: 3px; color: #fff; font-weight: 600; line-height: 1.2; background: #232325; f",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 330,
+   "rule": "hex-literal",
+   "text": ".listing-badge, .photo-count { position: absolute; padding: 4px 7px; border-radius: 3px; color: #fff; font-weight: 600; line-height: 1.2; background: #232325; f",
+   "inScope": false,
+   "exception": false,
+   "value": "#232325"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 332,
+   "rule": "hex-literal",
+   "text": ".listing-badge.arriving { background: #333335; color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#333335"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 332,
+   "rule": "hex-literal",
+   "text": ".listing-badge.arriving { background: #333335; color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 350,
+   "rule": "hex-literal",
+   "text": ".auth-gate .btn.primary { background: var(--ap-ink); border-color: var(--ap-ink); color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 351,
+   "rule": "hex-literal",
+   "text": ".auth-gate .btn.primary:hover { background: var(--ap-ink-hover, #1F242D); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1F242D"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 366,
+   "rule": "hex-literal",
+   "text": ".dialog::backdrop { background: #000a; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#000a"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 367,
+   "rule": "curve",
+   "text": ".dialog[open] { animation: enter 170ms cubic-bezier(.2,.7,.25,1) both; }",
+   "inScope": false,
+   "exception": false,
+   "decl": "animation"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 427,
+   "rule": "hex-literal",
+   "text": ".price-scale span { position: absolute; top: 50%; width: 13px; height: 13px; border: 2px solid #fff; border-radius: 50%; background: var(--surface); transform: ",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 525,
+   "rule": "hex-literal",
+   "text": ".detail-actions button:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 559,
+   "rule": "hex-literal",
+   "text": ".key-specs { --hairline-solid: #E2E8F0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 0; overflow: hidden; border: 1px sol",
+   "inScope": false,
+   "exception": false,
+   "value": "#E2E8F0"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 560,
+   "rule": "hex-literal",
+   "text": "html.dark .key-specs { --hairline-solid: #1F232B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1F232B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 566,
+   "rule": "hex-literal",
+   "text": ".vehicle-detail .spec-table { --row-line: #EEF2F6; gap: 0 32px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#EEF2F6"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 586,
+   "rule": "hex-literal",
+   "text": ".detail-contact-block:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 592,
+   "rule": "hex-literal",
+   "text": ".detail-contact-primary { background: #2563EB; color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 592,
+   "rule": "hex-literal",
+   "text": ".detail-contact-primary { background: #2563EB; color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 593,
+   "rule": "hex-literal",
+   "text": ".detail-contact-primary:hover:not(:disabled) { background: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 598,
+   "rule": "hex-literal",
+   "text": ":is(.detail-contact-primary, .detail-contact-secondary):focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 608,
+   "rule": "hex-literal",
+   "text": ".contact-actions .primary { background: #2563EB; border-color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 608,
+   "rule": "hex-literal",
+   "text": ".contact-actions .primary { background: #2563EB; border-color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 609,
+   "rule": "hex-literal",
+   "text": ".contact-actions .primary:hover:not(:disabled) { background: #1D4ED8; border-color: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 609,
+   "rule": "hex-literal",
+   "text": ".contact-actions .primary:hover:not(:disabled) { background: #1D4ED8; border-color: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 621,
+   "rule": "hex-literal",
+   "text": ".similar-car:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 653,
+   "rule": "hex-literal",
+   "text": ".photo-lightbox { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: #0D0D0F; color: #FAFAFA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#0D0D0F"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 653,
+   "rule": "hex-literal",
+   "text": ".photo-lightbox { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: #0D0D0F; color: #FAFAFA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FAFAFA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 654,
+   "rule": "hex-literal",
+   "text": ".photo-lightbox .dialog-heading { background: #161618; border-color: #2A2A2F; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#161618"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 654,
+   "rule": "hex-literal",
+   "text": ".photo-lightbox .dialog-heading { background: #161618; border-color: #2A2A2F; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2A2A2F"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 657,
+   "rule": "hex-literal",
+   "text": ".lightbox-image .vehicle-photo { background: #0D0D0F; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#0D0D0F"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 659,
+   "rule": "hex-literal",
+   "text": ".image-source { margin-top: 8px; color: #D4D4D8; font-size: 13px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#D4D4D8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 669,
+   "rule": "hex-literal",
+   "text": "html, body { background: #fff !important; color: #111 !important; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 669,
+   "rule": "hex-literal",
+   "text": "html, body { background: #fff !important; color: #111 !important; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#111"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 675,
+   "rule": "hex-literal",
+   "text": ".detail-panel, .detail-panel *, .detail-section, .detail-section *, .detail-contact, .detail-contact * { color: #111 !important; background-color: #fff !importa",
+   "inScope": false,
+   "exception": false,
+   "value": "#111"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 675,
+   "rule": "hex-literal",
+   "text": ".detail-panel, .detail-panel *, .detail-section, .detail-section *, .detail-contact, .detail-contact * { color: #111 !important; background-color: #fff !importa",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 733,
+   "rule": "hex-literal",
+   "text": ".hours-builder { display:grid; min-width:0; gap:9px; border:1px solid var(--border); border-radius:var(--radius); padding:10px; background:#fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 734,
+   "rule": "hex-literal",
+   "text": "html.dark .hours-builder { background:#191E2B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#191E2B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 744,
+   "rule": "hex-literal",
+   "text": ".hours-switch input[role=\"switch\"]:checked::after { transform:translateX(10px); background:#fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 761,
+   "rule": "hex-literal",
+   "text": ".price-delta.high { color: #B45309; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#B45309"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 762,
+   "rule": "hex-literal",
+   "text": "html.dark .price-delta.good { color: #60A5FA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#60A5FA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 763,
+   "rule": "hex-literal",
+   "text": "html.dark .price-delta.high { color: #FBBF24; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FBBF24"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 778,
+   "rule": "hex-literal",
+   "text": ".valuation-metrics .valuation-delta.high { color: #B45309; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#B45309"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 779,
+   "rule": "hex-literal",
+   "text": "html.dark .valuation-metrics .valuation-delta.good { color: #60A5FA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#60A5FA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 780,
+   "rule": "hex-literal",
+   "text": "html.dark .valuation-metrics .valuation-delta.high { color: #FBBF24; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FBBF24"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 790,
+   "rule": "hex-literal",
+   "text": ".valuation-factors li strong.neg, .valuation-factors-static li strong.neg { color: #B45309; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#B45309"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 791,
+   "rule": "hex-literal",
+   "text": "html.dark .valuation-factors li strong.pos, html.dark .valuation-factors-static li strong.pos { color: #60A5FA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#60A5FA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 792,
+   "rule": "hex-literal",
+   "text": "html.dark .valuation-factors li strong.neg, html.dark .valuation-factors-static li strong.neg { color: #FBBF24; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FBBF24"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 881,
+   "rule": "hex-literal",
+   "text": "--module-surface: #fff;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 882,
+   "rule": "hex-literal",
+   "text": "--module-border: #E2E8F0;",
+   "inScope": false,
+   "exception": false,
+   "value": "#E2E8F0"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 892,
+   "rule": "hex-literal",
+   "text": "--module-surface: #0D0F12;",
+   "inScope": false,
+   "exception": false,
+   "value": "#0D0F12"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 895,
+   "rule": "hex-literal",
+   "text": "--hover: #1B1F29;",
+   "inScope": false,
+   "exception": false,
+   "value": "#1B1F29"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 896,
+   "rule": "hex-literal",
+   "text": "--text: #FFFFFF;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 897,
+   "rule": "hex-literal",
+   "text": "--spec: #CBD5E1;",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 898,
+   "rule": "hex-literal",
+   "text": "--muted: #94A3B8;",
+   "inScope": false,
+   "exception": false,
+   "value": "#94A3B8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 904,
+   "rule": "hex-literal",
+   "text": ".hero-panel .field > span { color: #94A3B8; font-size: 11px; font-weight: 500; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#94A3B8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 911,
+   "rule": "hex-literal",
+   "text": "background: #0D0F12;",
+   "inScope": false,
+   "exception": false,
+   "value": "#0D0F12"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 912,
+   "rule": "hex-literal",
+   "text": "color: #fff;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 915,
+   "rule": "hex-literal",
+   "text": ".hero-panel .console-segment button { font-size: 12px; color: #CBD5E1; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 918,
+   "rule": "hex-literal",
+   "text": ".hero-panel .console-segment button[aria-pressed=\"true\"] { border-color: #2563EB; color: #fff; background: #0D0F12; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 918,
+   "rule": "hex-literal",
+   "text": ".hero-panel .console-segment button[aria-pressed=\"true\"] { border-color: #2563EB; color: #fff; background: #0D0F12; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 918,
+   "rule": "hex-literal",
+   "text": ".hero-panel .console-segment button[aria-pressed=\"true\"] { border-color: #2563EB; color: #fff; background: #0D0F12; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#0D0F12"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 921,
+   "rule": "hex-literal",
+   "text": "border-color: #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 922,
+   "rule": "hex-literal",
+   "text": "outline: 1px solid #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 936,
+   "rule": "hex-literal",
+   "text": ".hero-panel .console-actions button, .hero-panel .console-check { color: #CBD5E1; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 938,
+   "rule": "hex-literal",
+   "text": ".hero-panel .body-filter { color: #CBD5E1; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 939,
+   "rule": "hex-literal",
+   "text": ".hero-panel .brand-select-popover { --surface: #151821; --border: rgb(255 255 255 / .10); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#151821"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 941,
+   "rule": "hex-literal",
+   "text": ".hero-panel :is(button, a, input, select):focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 985,
+   "rule": "hex-literal",
+   "text": ".natural-search-row { border-color: #CBD5E1; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#CBD5E1"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 986,
+   "rule": "hex-literal",
+   "text": "html.dark .natural-search-row { border-color: #2B303C; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2B303C"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 987,
+   "rule": "hex-literal",
+   "text": ".natural-search-row:focus-within, html.dark .natural-search-row:focus-within { border-color: #2563EB; outline: 1px solid #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 987,
+   "rule": "hex-literal",
+   "text": ".natural-search-row:focus-within, html.dark .natural-search-row:focus-within { border-color: #2563EB; outline: 1px solid #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 991,
+   "rule": "hex-literal",
+   "text": ".natural-submit, .console-cta { min-height: 44px; color: #fff; background: #2563EB; font-weight: 750; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 991,
+   "rule": "hex-literal",
+   "text": ".natural-submit, .console-cta { min-height: 44px; color: #fff; background: #2563EB; font-weight: 750; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 993,
+   "rule": "hex-literal",
+   "text": ".natural-submit:hover, .console-cta:hover { background: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1000,
+   "rule": "hex-literal",
+   "text": ".vehicle-rail button[aria-pressed=\"true\"] > svg { color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1001,
+   "rule": "hex-literal",
+   "text": ".vehicle-rail button[aria-pressed=\"true\"]::after { content: \"\"; position: absolute; inset: auto 8px 0; height: 2px; background: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1021,
+   "rule": "hex-literal",
+   "text": ":is(.console-grid, .split-fields) .field select:focus-visible { border-color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1029,
+   "rule": "hex-literal",
+   "text": ".console-segment button[aria-pressed=\"true\"] { position: relative; border-color: #2563EB; color: var(--text); background: #2563EB0D; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1029,
+   "rule": "hex-literal",
+   "text": ".console-segment button[aria-pressed=\"true\"] { position: relative; border-color: #2563EB; color: var(--text); background: #2563EB0D; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB0D"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1049,
+   "rule": "hex-literal",
+   "text": ".active-filter-bar button:focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1074,
+   "rule": "hex-literal",
+   "text": ".console-check input { accent-color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1079,
+   "rule": "hex-literal",
+   "text": ".marketplace-home :is(button, a, input, select):not(.no-inner-focus):focus-visible { outline: 2px solid #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1170,
+   "rule": "hex-literal",
+   "text": "outline: 2px solid #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1191,
+   "rule": "hex-literal",
+   "text": "border: 1px solid #B45309;",
+   "inScope": false,
+   "exception": false,
+   "value": "#B45309"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1194,
+   "rule": "hex-literal",
+   "text": "color: #FBBF24;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FBBF24"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1256,
+   "rule": "hex-literal",
+   "text": ".quick-pill[aria-pressed=\"true\"] { border-color: #2563EB; color: var(--text); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1296,
+   "rule": "hex-literal",
+   "text": "outline: 2px solid #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1305,
+   "rule": "hex-literal",
+   "text": ".valuation-track > div[data-active=\"true\"] { background:var(--accent); color:#fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1315,
+   "rule": "hex-literal",
+   "text": "background: #FFFFFFF2;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFFF2"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1316,
+   "rule": "hex-literal",
+   "text": "color: #111827;",
+   "inScope": false,
+   "exception": false,
+   "value": "#111827"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1317,
+   "rule": "hex-literal",
+   "text": "border-color: #FFFFFF;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1319,
+   "rule": "hex-literal",
+   "text": ".heart-button:hover { background: #fff; color: #111827; border-color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1319,
+   "rule": "hex-literal",
+   "text": ".heart-button:hover { background: #fff; color: #111827; border-color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#111827"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1319,
+   "rule": "hex-literal",
+   "text": ".heart-button:hover { background: #fff; color: #111827; border-color: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1320,
+   "rule": "hex-literal",
+   "text": ".heart-button.saved, .heart-button.saved:hover { color: #0052CC; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#0052CC"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1325,
+   "rule": "hex-literal",
+   "text": "outline: 1px solid #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1327,
+   "rule": "hex-literal",
+   "text": "border-color: #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1328,
+   "rule": "hex-literal",
+   "text": "box-shadow: 0 0 0 3px #2563EB33;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB33"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1333,
+   "rule": "hex-literal",
+   "text": ".brand-logo-emblem { color:#18181B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#18181B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1355,
+   "rule": "hex-literal",
+   "text": ".brand-logo-emblem[data-contrast=\"vw\"] { color:#00437A; background:transparent; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#00437A"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1356,
+   "rule": "hex-literal",
+   "text": ".brand-logo-emblem[data-contrast=\"silver\"] { color:#18181B; background:transparent; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#18181B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1358,
+   "rule": "hex-literal",
+   "text": "html.dark .brand-logo-emblem[data-contrast=\"vw\"] { color:#60A5FA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#60A5FA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1359,
+   "rule": "hex-literal",
+   "text": "html.dark .brand-logo-emblem[data-contrast=\"silver\"] { color:#F4F4F5; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#F4F4F5"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1360,
+   "rule": "hex-literal",
+   "text": "html.dark .brand-logo-emblem[data-contrast=\"color\"] svg { filter:drop-shadow(0 0 .45px #F4F4F5); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#F4F4F5"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1365,
+   "rule": "hex-literal",
+   "text": ".listing-photo { position:relative; color:#fff; background: var(--hover); touch-action:pan-y pinch-zoom; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1368,
+   "rule": "hex-literal",
+   "text": "width:28px; height:28px; border:1px solid #FFFFFF33; border-radius:50%;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF33"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1369,
+   "rule": "hex-literal",
+   "text": "color:#fff; background:rgba(9, 9, 11, 0.78); box-shadow:none;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1371,
+   "rule": "hex-literal",
+   "text": ".listing-photo .heart-button:hover { background:#09090BE6; color:#fff; border-color:#FFFFFF66; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#09090BE6"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1371,
+   "rule": "hex-literal",
+   "text": ".listing-photo .heart-button:hover { background:#09090BE6; color:#fff; border-color:#FFFFFF66; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1371,
+   "rule": "hex-literal",
+   "text": ".listing-photo .heart-button:hover { background:#09090BE6; color:#fff; border-color:#FFFFFF66; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF66"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1372,
+   "rule": "hex-literal",
+   "text": ".listing-photo .heart-button.saved { color:#FCA5A5; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FCA5A5"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1375,
+   "rule": "hex-literal",
+   "text": "font-size:11px; font-weight:550; color:#F4F4F5; line-height:1.35; padding:2px 8px; border-radius:4px;",
+   "inScope": false,
+   "exception": false,
+   "value": "#F4F4F5"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1376,
+   "rule": "hex-literal",
+   "text": "background:rgba(9, 9, 11, 0.84); border:1px solid #FFFFFF26;",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF26"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1380,
+   "rule": "hex-literal",
+   "text": "font-size:11px; font-weight:550; color:#FFFFFFF2; padding:2px 6px; border-radius:4px; background:rgba(9, 9, 11, 0.78);",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFFF2"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1384,
+   "rule": "hex-literal",
+   "text": "display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:#fff;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1388,
+   "rule": "hex-literal",
+   "text": ".listing-photo-arrow::before { content:\"\"; position:absolute; inset:8px; border-radius:50%; background:#09090BAA; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#09090BAA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1389,
+   "rule": "hex-literal",
+   "text": ".listing-photo-arrow:hover::before { background:#09090BE6; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#09090BE6"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1391,
+   "rule": "hex-literal",
+   "text": ".listing-photo-arrow:focus-visible { outline:2px solid #2563EB; outline-offset:-2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1392,
+   "rule": "hex-literal",
+   "text": ".listing-photo-dots { position:absolute; z-index:3; bottom:8px; left:50%; translate:-50% 0; display:flex; gap:4px; padding:4px 6px; border-radius:999px; backgro",
+   "inScope": false,
+   "exception": false,
+   "value": "#09090BAA"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1393,
+   "rule": "hex-literal",
+   "text": ".listing-photo-dots span { width:5px; height:5px; border-radius:50%; background:#FFFFFF70; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF70"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1394,
+   "rule": "hex-literal",
+   "text": ".listing-photo-dots span[data-active=\"true\"] { background:#fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1403,
+   "rule": "curve",
+   "text": ".listing-photo :is(.listing-photo-arrow, .listing-photo-dots) { transition:opacity 150ms ease; }",
+   "inScope": false,
+   "exception": false,
+   "decl": "transition"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1433,
+   "rule": "curve",
+   "text": ".vehicle-photo img { transition: opacity 180ms ease-out; }",
+   "inScope": false,
+   "exception": false,
+   "decl": "transition"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1467,
+   "rule": "hex-literal",
+   "text": "outline: 2px solid #2563EB;",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1484,
+   "rule": "hex-literal",
+   "text": ".feed-import :is(button, input, summary):focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1493,
+   "rule": "hex-literal",
+   "text": ".imported-dealer .btn:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1495,
+   "rule": "hex-literal",
+   "text": ".verified-price-savings { color: #047857; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#047857"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1496,
+   "rule": "hex-literal",
+   "text": "html.dark .verified-price-savings { color: #10B981; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#10B981"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1517,
+   "rule": "hex-literal",
+   "text": "--card-ring: #E2E8F0;",
+   "inScope": false,
+   "exception": false,
+   "value": "#E2E8F0"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1518,
+   "rule": "hex-literal",
+   "text": "--card-ring-hover: #94A3B8;",
+   "inScope": false,
+   "exception": false,
+   "value": "#94A3B8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1523,
+   "rule": "hex-literal",
+   "text": "html.dark :is(.vehicle-card:not(.vehicle-list-row), .similar-car) { --card-ring: rgb(255 255 255 / .07); --card-ring-hover: rgb(255 255 255 / .16); background: ",
+   "inScope": false,
+   "exception": false,
+   "value": "#13161D"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1567,
+   "rule": "hex-literal",
+   "text": ".vehicle-card-verified { color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1646,
+   "rule": "hex-literal",
+   "text": ".filter-sidebar { --control-surface: #FFFFFF; --control-hover: #94A3B8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1646,
+   "rule": "hex-literal",
+   "text": ".filter-sidebar { --control-surface: #FFFFFF; --control-hover: #94A3B8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#94A3B8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1647,
+   "rule": "hex-literal",
+   "text": "html.dark .filter-sidebar { --control-surface: #11141B; --control-border: rgb(255 255 255 / .10); --control-hover: rgb(255 255 255 / .20); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#11141B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1663,
+   "rule": "hex-literal",
+   "text": ".filter-sidebar .filter-form :is(.field select, .field input, .brand-select-trigger):focus-visible { border-color: #2563EB; outline: 1px solid #2563EB; outline-",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1663,
+   "rule": "hex-literal",
+   "text": ".filter-sidebar .filter-form :is(.field select, .field input, .brand-select-trigger):focus-visible { border-color: #2563EB; outline: 1px solid #2563EB; outline-",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1691,
+   "rule": "hex-literal",
+   "text": "--seller-surface: #fff;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1692,
+   "rule": "hex-literal",
+   "text": "--seller-border: #E2E8F0;",
+   "inScope": false,
+   "exception": false,
+   "value": "#E2E8F0"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1693,
+   "rule": "hex-literal",
+   "text": "--seller-inset: #F8FAFC;",
+   "inScope": false,
+   "exception": false,
+   "value": "#F8FAFC"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1695,
+   "rule": "hex-literal",
+   "text": "html.dark .seller-center { --seller-surface: #13161D; --seller-border: rgb(255 255 255 / .08); --seller-inset: #0F1217; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#13161D"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1695,
+   "rule": "hex-literal",
+   "text": "html.dark .seller-center { --seller-surface: #13161D; --seller-border: rgb(255 255 255 / .08); --seller-inset: #0F1217; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#0F1217"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1724,
+   "rule": "hex-literal",
+   "text": ":is(.seller-action-chip, .seller-action-link):focus-visible { outline: 2px solid #2563EB; outline-offset: 1px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1726,
+   "rule": "hex-literal",
+   "text": ".seller-action-danger:hover { color: #DC2626; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#DC2626"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1728,
+   "rule": "hex-literal",
+   "text": "html.dark .seller-action-danger:hover { color: #F87171; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#F87171"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1731,
+   "rule": "hex-literal",
+   "text": ".account-primary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 14px; border-radius: 6px; background: #2563EB; color: ",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1731,
+   "rule": "hex-literal",
+   "text": ".account-primary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding-inline: 14px; border-radius: 6px; background: #2563EB; color: ",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1732,
+   "rule": "hex-literal",
+   "text": ".account-primary:hover { background: #1D4ED8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1739,
+   "rule": "hex-literal",
+   "text": ".account-tabs button[aria-pressed=\"true\"] { border-bottom-color: #2563EB; color: var(--text); font-weight: 650; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1741,
+   "rule": "hex-literal",
+   "text": ".seller-center :is(.account-header, .account-tabs) :is(a, button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1753,
+   "rule": "hex-literal",
+   "text": ".seller-lead-list button[aria-pressed=\"true\"] { border-color: #2563EB; background: #2563EB15; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1753,
+   "rule": "hex-literal",
+   "text": ".seller-lead-list button[aria-pressed=\"true\"] { border-color: #2563EB; background: #2563EB15; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB15"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1760,
+   "rule": "hex-literal",
+   "text": ".seller-unread-dot { position: absolute; right: 10px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1768,
+   "rule": "hex-literal",
+   "text": ".a4-dialog :is(a, button):focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1784,
+   "rule": "hex-literal",
+   "text": ".a4-stage { overflow: auto; padding: 0 14px 14px; display: flex; justify-content: center; background: var(--ap-canvas, #F5F6F8); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#F5F6F8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1785,
+   "rule": "hex-literal",
+   "text": ".a4-sheet { --k: #000; --k2: #333; --hair: #D4D4D4;",
+   "inScope": false,
+   "exception": false,
+   "value": "#000"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1785,
+   "rule": "hex-literal",
+   "text": ".a4-sheet { --k: #000; --k2: #333; --hair: #D4D4D4;",
+   "inScope": false,
+   "exception": false,
+   "value": "#333"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1785,
+   "rule": "hex-literal",
+   "text": ".a4-sheet { --k: #000; --k2: #333; --hair: #D4D4D4;",
+   "inScope": false,
+   "exception": false,
+   "value": "#D4D4D4"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1787,
+   "rule": "hex-literal",
+   "text": "background: #fff; color: #000; color-scheme: light; font-family: inherit; break-inside: avoid; page-break-after: avoid; page-break-inside: avoid;",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1787,
+   "rule": "hex-literal",
+   "text": "background: #fff; color: #000; color-scheme: light; font-family: inherit; break-inside: avoid; page-break-after: avoid; page-break-inside: avoid;",
+   "inScope": false,
+   "exception": false,
+   "value": "#000"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1831,
+   "rule": "hex-literal",
+   "text": "html:has(.a4-dialog[open]), body:has(.a4-dialog[open]) { overflow: visible !important; height: auto !important; background: #fff !important; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1836,
+   "rule": "hex-literal",
+   "text": ".a4-dialog[open] { page: a4sheet; position: static !important; display: block; overflow: visible !important; max-height: none; width: 100%; margin: 0; padding: ",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1836,
+   "rule": "hex-literal",
+   "text": ".a4-dialog[open] { page: a4sheet; position: static !important; display: block; overflow: visible !important; max-height: none; width: 100%; margin: 0; padding: ",
+   "inScope": false,
+   "exception": false,
+   "value": "#000"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1837,
+   "rule": "hex-literal",
+   "text": ".a4-stage { display: block; padding: 0; overflow: visible; background: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1841,
+   "rule": "hex-literal",
+   "text": ".dark .publish-dialog { --surface: #181B22; --raised-border: #272B36; --border: #272B36; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#181B22"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1841,
+   "rule": "hex-literal",
+   "text": ".dark .publish-dialog { --surface: #181B22; --raised-border: #272B36; --border: #272B36; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#272B36"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1841,
+   "rule": "hex-literal",
+   "text": ".dark .publish-dialog { --surface: #181B22; --raised-border: #272B36; --border: #272B36; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#272B36"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1855,
+   "rule": "hex-literal",
+   "text": ".publish-cover { position: absolute; top: 6px; left: 6px; z-index: 1; background: #2563EB; color: white; font-size: 11px; font-weight: 700; border-radius: 4px; ",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1862,
+   "rule": "hex-literal",
+   "text": ".dark .publish-dialog .ai-chip { border-color: #272B36; background: #12151C; color: #d4d4d8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#272B36"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1862,
+   "rule": "hex-literal",
+   "text": ".dark .publish-dialog .ai-chip { border-color: #272B36; background: #12151C; color: #d4d4d8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#12151C"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1862,
+   "rule": "hex-literal",
+   "text": ".dark .publish-dialog .ai-chip { border-color: #272B36; background: #12151C; color: #d4d4d8; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#d4d4d8"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1863,
+   "rule": "hex-literal",
+   "text": ".publish-dialog .ai-chip.active { border-color: #2563EB; background: rgb(37 99 235 / 12%); color: var(--text); }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1870,
+   "rule": "hex-literal",
+   "text": ".dark .publish-url-import { background: #12151C; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#12151C"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1947,
+   "rule": "hex-literal",
+   "text": "html.dark .dealer-directory-search input { background: #11141B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#11141B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1950,
+   "rule": "hex-literal",
+   "text": ".dealer-directory-search input:focus-visible { border-color: #2563EB; outline: 1px solid #2563EB; outline-offset: 0; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1950,
+   "rule": "hex-literal",
+   "text": ".dealer-directory-search input:focus-visible { border-color: #2563EB; outline: 1px solid #2563EB; outline-offset: 0; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1956,
+   "rule": "hex-literal",
+   "text": ".dealer-city-tabs button[aria-pressed=\"true\"] { border-bottom-color: #2563EB; color: var(--text); font-weight: 650; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1957,
+   "rule": "hex-literal",
+   "text": ".dealer-city-tabs button:focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1959,
+   "rule": "hex-literal",
+   "text": "html.dark .dealer-card { background: #13161D; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#13161D"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1962,
+   "rule": "hex-literal",
+   "text": ".dealer-card:has(a:focus-visible) { outline: 2px solid #2563EB; outline-offset: 2px; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1965,
+   "rule": "hex-literal",
+   "text": ".dealer-card-rating { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 4px; bac",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1966,
+   "rule": "hex-literal",
+   "text": ".dealer-card-rating svg { color: #FBBF24; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#FBBF24"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1972,
+   "rule": "hex-literal",
+   "text": ".dealer-card-verified { flex: none; color: #2563EB; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1989,
+   "rule": "curve",
+   "text": ".ap-card .vehicle-photo img { transition: transform 500ms var(--ease-ios), opacity 180ms ease-out; }",
+   "inScope": false,
+   "exception": false,
+   "decl": "transition"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1996,
+   "rule": "hex-literal",
+   "text": "html.dark :is(.ap-medallion, .ap-brand-badge) .brand-logo-emblem[data-contrast=\"silver\"] { color: #18181B; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#18181B"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 1997,
+   "rule": "hex-literal",
+   "text": "html.dark :is(.ap-medallion, .ap-brand-badge) .brand-logo-emblem[data-contrast=\"vw\"] { color: #001E50; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#001E50"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2001,
+   "rule": "hex-literal",
+   "text": ".ap-select option { color: #111318; background: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2001,
+   "rule": "hex-literal",
+   "text": ".ap-select option { color: #111318; background: #fff; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2080,
+   "rule": "hex-literal",
+   "text": ".vehicle-detail :is(.gallery-prev, .gallery-next) { border: 0; border-radius: 9999px; background: rgb(255 255 255 / .94); color: #111318; box-shadow: 0 2px 8px ",
+   "inScope": false,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2128,
+   "rule": "hex-literal",
+   "text": ".seller-action-danger { border-color: rgb(220 38 38 / .25); color: #B91C1C; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#B91C1C"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2129,
+   "rule": "hex-literal",
+   "text": ".seller-action-danger:hover { background: rgb(220 38 38 / .06); color: #B91C1C; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#B91C1C"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2142,
+   "rule": "hex-literal",
+   "text": ".ap-auth .field :is(input, select, textarea) { min-height: 44px; border: 1px solid #D1D5DB; border-radius: 10px; background: var(--ap-card); color: var(--ap-ink",
+   "inScope": false,
+   "exception": false,
+   "value": "#D1D5DB"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2145,
+   "rule": "coloured-shadow",
+   "text": ".ap-auth .field :is(input, select, textarea):focus { border-color: var(--ap-accent); box-shadow: 0 0 0 3px rgb(29 78 216 / .15); outline: none; }",
+   "inScope": false,
+   "exception": false
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2146,
+   "rule": "hex-literal",
+   "text": ".ap-auth .field [aria-invalid=\"true\"] { border-color: #DC2626; }",
+   "inScope": false,
+   "exception": false,
+   "value": "#DC2626"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2208,
+   "rule": "animated-layout",
+   "text": "transition: top 200ms var(--ease-ios);",
+   "inScope": false,
+   "exception": false,
+   "property": "top"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2028,
+   "rule": "overlay-timing",
+   "text": ".ap-sheet[open] { animation: ap-sheet-in 320ms var(--ease-ios); }",
+   "inScope": false,
+   "exception": false,
+   "selector": ".ap-sheet[open]",
+   "expected": "280ms var(--ease-ios)",
+   "actual": "ap-sheet-in 320ms var(--ease-ios)"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 2030,
+   "rule": "overlay-timing",
+   "text": ".ap-menu:not([hidden]) { animation: ap-menu-in 260ms var(--ease-ios); }",
+   "inScope": false,
+   "exception": false,
+   "selector": ".ap-menu:not([hidden])",
+   "expected": "280ms var(--ease-ios)",
+   "actual": "ap-menu-in 260ms var(--ease-ios)"
+  },
+  {
+   "file": "app/globals.css",
+   "line": 367,
+   "rule": "overlay-timing",
+   "text": ".dialog[open] { animation: enter 170ms cubic-bezier(.2,.7,.25,1) both; }",
+   "inScope": false,
+   "exception": false,
+   "selector": ".dialog[open]",
+   "expected": "200ms var(--ease-ios)",
+   "actual": "enter 170ms cubic-bezier(.2,.7,.25,1) both"
+  },
+  {
+   "file": "app/layout.tsx",
+   "line": 57,
+   "rule": "hex-literal",
+   "text": "themeColor: \"#F5F6F8\",",
+   "inScope": false,
+   "exception": false,
+   "value": "#F5F6F8"
+  },
+  {
+   "file": "app/manifest.tsx",
+   "line": 12,
+   "rule": "hex-literal",
+   "text": "background_color: \"#F5F6F8\",",
+   "inScope": false,
+   "exception": false,
+   "value": "#F5F6F8"
+  },
+  {
+   "file": "app/manifest.tsx",
+   "line": 13,
+   "rule": "hex-literal",
+   "text": "theme_color: \"#F5F6F8\",",
+   "inScope": false,
+   "exception": false,
+   "value": "#F5F6F8"
+  },
+  {
+   "file": "app/marketplace.tsx",
+   "line": 986,
+   "rule": "hex-literal",
+   "text": "<span className=\"font-extrabold tracking-tight text-[var(--text)]\">AUTOPLAC<span className=\"text-[#2563EB]\">.HR</span></span>",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/rabljena-vozila/[slug]/page.tsx",
+   "line": 129,
+   "rule": "hex-literal",
+   "text": "className=\"px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--hover)] text-[var(--spec)] hover:border-[#2563EB]\"",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/rabljena-vozila/[slug]/page.tsx",
+   "line": 141,
+   "rule": "hex-literal",
+   "text": "className=\"px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--hover)] text-[var(--spec)] hover:border-[#2563EB]\"",
+   "inScope": false,
+   "exception": false,
+   "value": "#2563EB"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 152,
+   "rule": "tailwind-palette",
+   "text": "0: \"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30\",",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-emerald-500"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 152,
+   "rule": "tailwind-palette",
+   "text": "0: \"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30\",",
+   "inScope": false,
+   "exception": false,
+   "value": "text-emerald-700"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 152,
+   "rule": "tailwind-palette",
+   "text": "0: \"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30\",",
+   "inScope": false,
+   "exception": false,
+   "value": "text-emerald-400"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 152,
+   "rule": "tailwind-palette",
+   "text": "0: \"bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30\",",
+   "inScope": false,
+   "exception": false,
+   "value": "border-emerald-500"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 154,
+   "rule": "tailwind-palette",
+   "text": "2: \"bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25\",",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-amber-500"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 154,
+   "rule": "tailwind-palette",
+   "text": "2: \"bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25\",",
+   "inScope": false,
+   "exception": false,
+   "value": "text-amber-700"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 154,
+   "rule": "tailwind-palette",
+   "text": "2: \"bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25\",",
+   "inScope": false,
+   "exception": false,
+   "value": "text-amber-400"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 154,
+   "rule": "tailwind-palette",
+   "text": "2: \"bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/25\",",
+   "inScope": false,
+   "exception": false,
+   "value": "border-amber-500"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 300,
+   "rule": "tailwind-palette",
+   "text": "className={`absolute bottom-full mb-1.5 ${align === \"right\" ? \"right-0\" : \"left-0\"} z-30 w-[250px] max-w-[calc(100vw-32px)] rounded-lg border border-slate-200 d",
+   "inScope": false,
+   "exception": false,
+   "value": "border-slate-200"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 300,
+   "rule": "tailwind-palette",
+   "text": "className={`absolute bottom-full mb-1.5 ${align === \"right\" ? \"right-0\" : \"left-0\"} z-30 w-[250px] max-w-[calc(100vw-32px)] rounded-lg border border-slate-200 d",
+   "inScope": false,
+   "exception": false,
+   "value": "border-zinc-700"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 300,
+   "rule": "tailwind-palette",
+   "text": "className={`absolute bottom-full mb-1.5 ${align === \"right\" ? \"right-0\" : \"left-0\"} z-30 w-[250px] max-w-[calc(100vw-32px)] rounded-lg border border-slate-200 d",
+   "inScope": false,
+   "exception": false,
+   "value": "bg-zinc-900"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 300,
+   "rule": "tailwind-palette",
+   "text": "className={`absolute bottom-full mb-1.5 ${align === \"right\" ? \"right-0\" : \"left-0\"} z-30 w-[250px] max-w-[calc(100vw-32px)] rounded-lg border border-slate-200 d",
+   "inScope": false,
+   "exception": false,
+   "value": "text-slate-700"
+  },
+  {
+   "file": "app/ui.tsx",
+   "line": 300,
+   "rule": "tailwind-palette",
+   "text": "className={`absolute bottom-full mb-1.5 ${align === \"right\" ? \"right-0\" : \"left-0\"} z-30 w-[250px] max-w-[calc(100vw-32px)] rounded-lg border border-slate-200 d",
+   "inScope": false,
+   "exception": false,
+   "value": "text-zinc-200"
+  },
+  {
+   "file": "app/valuation-audit.tsx",
+   "line": 33,
+   "rule": "tailwind-palette",
+   "text": "<div className=\"divide-y divide-slate-200/75 dark:divide-zinc-800/80\">",
+   "inScope": false,
+   "exception": false,
+   "value": "divide-slate-200"
+  },
+  {
+   "file": "app/valuation-audit.tsx",
+   "line": 33,
+   "rule": "tailwind-palette",
+   "text": "<div className=\"divide-y divide-slate-200/75 dark:divide-zinc-800/80\">",
+   "inScope": false,
+   "exception": false,
+   "value": "divide-zinc-800"
+  },
+  {
+   "file": "app/valuation-audit.tsx",
+   "line": 46,
+   "rule": "tailwind-palette",
+   "text": "? \"text-emerald-700 dark:text-emerald-400\"",
+   "inScope": false,
+   "exception": false,
+   "value": "text-emerald-700"
+  },
+  {
+   "file": "app/valuation-audit.tsx",
+   "line": 46,
+   "rule": "tailwind-palette",
+   "text": "? \"text-emerald-700 dark:text-emerald-400\"",
+   "inScope": false,
+   "exception": false,
+   "value": "text-emerald-400"
+  },
+  {
+   "file": "app/valuation-audit.tsx",
+   "line": 48,
+   "rule": "tailwind-palette",
+   "text": "? \"text-amber-700 dark:text-amber-400\"",
+   "inScope": false,
+   "exception": false,
+   "value": "text-amber-700"
+  },
+  {
+   "file": "app/valuation-audit.tsx",
+   "line": 48,
+   "rule": "tailwind-palette",
+   "text": "? \"text-amber-700 dark:text-amber-400\"",
+   "inScope": false,
+   "exception": false,
+   "value": "text-amber-400"
+  },
+  {
+   "file": "app/valuation-page.tsx",
+   "line": 579,
+   "rule": "tailwind-palette",
+   "text": "<p className=\"text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5 tabular\">",
+   "inScope": false,
+   "exception": false,
+   "value": "text-slate-500"
+  },
+  {
+   "file": "app/valuation-page.tsx",
+   "line": 579,
+   "rule": "tailwind-palette",
+   "text": "<p className=\"text-[11px] text-slate-500 dark:text-zinc-400 truncate mt-0.5 tabular\">",
+   "inScope": false,
+   "exception": false,
+   "value": "text-zinc-400"
+  },
+  {
+   "file": "app/vehicle-card.tsx",
+   "line": 62,
+   "rule": "hex-literal",
+   "text": "+ (saved ? \"text-[#1D4ED8]\" : \"text-[#111318]\")}>",
+   "inScope": false,
+   "exception": false,
+   "value": "#1D4ED8"
+  },
+  {
+   "file": "app/vehicle-card.tsx",
+   "line": 62,
+   "rule": "hex-literal",
+   "text": "+ (saved ? \"text-[#1D4ED8]\" : \"text-[#111318]\")}>",
+   "inScope": false,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "app/vehicle-card.tsx",
+   "line": 65,
+   "rule": "hex-literal",
+   "text": "<span className=\"ap-medallion absolute -bottom-4 right-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#F1F3F5] bg-white text-[#11",
+   "inScope": false,
+   "exception": false,
+   "value": "#F1F3F5"
+  },
+  {
+   "file": "app/vehicle-card.tsx",
+   "line": 65,
+   "rule": "hex-literal",
+   "text": "<span className=\"ap-medallion absolute -bottom-4 right-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#F1F3F5] bg-white text-[#11",
+   "inScope": false,
+   "exception": false,
+   "value": "#111318"
+  },
+  {
+   "file": "src/components/A4WindowSheet.tsx",
+   "line": 78,
+   "rule": "hex-literal",
+   "text": "<rect x=\"1.5\" y=\"1.5\" width=\"21\" height=\"21\" fill=\"none\" stroke=\"#000\" strokeWidth=\"2\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#000"
+  },
+  {
+   "file": "src/components/A4WindowSheet.tsx",
+   "line": 79,
+   "rule": "hex-literal",
+   "text": "<path d=\"M6.5 18 12 6l5.5 12M8.8 13.5h6.4\" fill=\"none\" stroke=\"#000\" strokeWidth=\"2\" strokeLinecap=\"square\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#000"
+  },
+  {
+   "file": "src/components/A4WindowSheet.tsx",
+   "line": 117,
+   "rule": "hex-literal",
+   "text": "<rect width={qr.size} height={qr.size} fill=\"#FFFFFF\" /><path d={qr.path} fill=\"#000000\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#FFFFFF"
+  },
+  {
+   "file": "src/components/A4WindowSheet.tsx",
+   "line": 117,
+   "rule": "hex-literal",
+   "text": "<rect width={qr.size} height={qr.size} fill=\"#FFFFFF\" /><path d={qr.path} fill=\"#000000\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#000000"
+  },
+  {
+   "file": "src/components/BrandMark.tsx",
+   "line": 17,
+   "rule": "hex-literal",
+   "text": "<circle cx=\"12\" cy=\"12\" r=\"6.6\" fill=\"#fff\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "src/components/BrandMark.tsx",
+   "line": 89,
+   "rule": "hex-literal",
+   "text": "<path d=\"M8.4 9.6 12 15.6l3.6-6\" fill=\"none\" stroke=\"#fff\" strokeWidth={1.1} strokeLinejoin=\"round\" />",
+   "inScope": false,
+   "exception": false,
+   "value": "#fff"
+  },
+  {
+   "file": "src/components/Navbar.tsx",
+   "line": 143,
+   "rule": "hex-literal",
+   "text": "<span aria-hidden=\"true\" className=\"flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#111318] text-sm font-extrabold leading-none text-white dark:bg-w",
+   "inScope": false,
+   "exception": true,
+   "value": "#111318",
+   "reason": "navbar A mark (SKILL.md)"
+  },
+  {
+   "file": "src/components/Navbar.tsx",
+   "line": 143,
+   "rule": "hex-literal",
+   "text": "<span aria-hidden=\"true\" className=\"flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#111318] text-sm font-extrabold leading-none text-white dark:bg-w",
+   "inScope": false,
+   "exception": true,
+   "value": "#111318",
+   "reason": "navbar A mark (SKILL.md)"
+  },
+  {
+   "file": "src/data/client-labels.tsx",
+   "line": 7,
+   "rule": "hex-literal",
+   "text": "* SSR-stable client labels (React #418).",
+   "inScope": false,
+   "exception": false,
+   "value": "#418"
+  }
+ ]
+}

@@ -1,3 +1,4 @@
+import { DEMO_INVENTORY_ONLY } from "../lib/site-origin";
 import type { WorkingHours } from "./working-hours";
 
 /** Local slug helper (keeps this data module free of a circular import with lib/seo). */
@@ -47,7 +48,8 @@ const SHORT_WEEKDAYS: WorkingHours = {
   appointmentOnly: false,
 };
 
-export const DEALERSHIP_DIRECTORY: readonly DealershipDirectoryEntry[] = [
+/** Raw demo directory records. Never exported directly: the phone/email values are placeholders. */
+const DEMO_DIRECTORY_ENTRIES: readonly DealershipDirectoryEntry[] = [
   {
     slug: slugifyHr("Auto Centar Horvat"),
     name: "Auto Centar Horvat",
@@ -214,6 +216,15 @@ export const DEALERSHIP_DIRECTORY: readonly DealershipDirectoryEntry[] = [
     foundedYear: 2019,
   },
 ];
+
+/**
+ * Public directory view. While inventory is demo-only the placeholder phone/email values
+ * are blanked at the source, so no JSON-LD node, export or future integration can publish
+ * unsourced contact details. The visible imenik remains labelled "Ogledni podaci".
+ */
+export const DEALERSHIP_DIRECTORY: readonly DealershipDirectoryEntry[] = DEMO_INVENTORY_ONLY
+  ? DEMO_DIRECTORY_ENTRIES.map(entry => ({ ...entry, phone: "", email: "" }))
+  : DEMO_DIRECTORY_ENTRIES;
 
 export const DEALERSHIP_BY_NAME: Record<string, DealershipDirectoryEntry> = Object.fromEntries(
   DEALERSHIP_DIRECTORY.map(d => [d.name, d]),

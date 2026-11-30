@@ -9,7 +9,7 @@ import { BrandMark } from "../src/components/BrandMark";
 import { ArrowRight, Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { SEO_CITIES, TOP_FOOTER_BRANDS, slugifyHr, vehicleIdFromPath, vehicleListingPath } from "../src/lib/seo";
+import { SEO_CITIES, TOP_FOOTER_BRANDS, isShortIdMatch, slugifyHr, vehicleIdFromPath, vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
 import { BrandSelect } from "../src/components/BrandSelect";
 import { matchesModelSearch } from "../src/lib/model-search";
 import { FaqAccordion } from "./faq-accordion";
@@ -31,8 +31,9 @@ import { getSiteOrigin } from "../src/lib/site-origin";
 
 import { AccountPage, AuthPage, type AccountTabKey } from "./account";
 import { api, type Account, type ListingStatus, type OwnedListing } from "./account-api";
+import { refreshSession, toggleSavedVehicle } from "./session-sync";
 import { CookieConsent, LegalPage, ReportDialog, legalLinks, type LegalPath } from "./legal";
-import { dealershipHoursToday } from "../src/data/working-hours";
+import { TodayHours } from "../src/data/client-labels";
 import { croatianCounties } from "../src/data/croatia-locations";
 import { EquipmentSelector } from "./equipment-selector";
 import { B2B_PACKAGES, dedupeListings } from "./listing-boost";
@@ -109,7 +110,7 @@ const compactBodyLabels: Partial<Record<(typeof bodyFilters)[number]["id"], stri
 function VariantField({ search, update }: SearchEditorProps) {
   return <label className="field basic-variant">
     <span>Varijanta / Paket</span>
-    <input type="search" maxLength={100} placeholder="npr. M-Sport, GTI, S-Line..." value={search.varijanta}
+    <input type="search" maxLength={100} placeholder="npr. M-Sport, GTI, S-Line…" value={search.varijanta}
       onChange={event => update({ ...search, varijanta: event.target.value })} />
   </label>;
 }
@@ -230,7 +231,7 @@ function ActiveFilters({ search, update, onReset }: SearchEditorProps & { onRese
   const collectionLabels = { prilike: "Prilike ispod cijene", "sport-paketi": "Sportski paketi", "suv-obiteljski": "SUV i obiteljski", novo: "Novo u ponudi", danas: "Novo danas", autokuce: "Autokuće" };
   if (search.kolekcija) add("kolekcija", collectionLabels[search.kolekcija], { ...search, kolekcija: "" });
   if (search.samoPrilike) add("samoPrilike", "Samo prilike ispod cijene", { ...search, samoPrilike: false });
-  return <div className="active-filter-bar" aria-label="Aktivni filtri">
+  return <div className="active-filter-bar" role="group" aria-label="Aktivni filtri">
     {pills.length > 0 && <ul className="active-filter-pills">
       {pills.map(pill => <li key={pill.key}>
         <button type="button" className="tabular" aria-label={"Ukloni filtar " + pill.label} onClick={pill.remove}>
@@ -357,6 +358,22 @@ function scrollToTop() {
   document.body.scrollTop = 0;
 }
 
+/**
+ * An /oglas/<slug> path can yield a bare 8-hex UUID prefix when the listing is
+ * not part of the static seed catalogue (see `vehicleIdFromPath`). The SSR
+ * snapshot carries the full UUID, so resolve the prefix against loaded vehicles
+ * before comparing ids — otherwise the detail view renders "Oglas nije dostupan"
+ * on a valid live slug.
+ */
+function resolveLoadedVehicleId(id: string | null, vehicles: Vehicle[]): string | null {
+  if (!id) return null;
+  if (/^[a-f\d]{8}$/i.test(id)) {
+    const match = vehicles.find(vehicle => isShortIdMatch(vehicle.id, id));
+    if (match) return match.id;
+  }
+  return id;
+}
+
 export default function Marketplace({
   initialPath = "/",
   initialSearchOverride,
@@ -392,32 +409,14 @@ export default function Marketplace({
   const [accountConvId, setAccountConvId] = useState<string | undefined>(undefined);
   const [pendingChatVehicle, setPendingChatVehicle] = useState<Vehicle | null>(null);
 
-  async function mergeGuestFavorites(currentAccount: Account | null) {
-    if (!currentAccount) return;
-    const guestIds = readStored<unknown>(storageKeys.saved).filter(id => typeof id === "string");
-    if (!guestIds.length) return;
-    const allKnown = [...remote, ...published, ...vehicles];
-    const items = guestIds.map(id => ({
-      id,
-      price: allKnown.find(v => v.id === id)?.price ?? 0,
-    }));
-    try {
-      await api("favorites/merge", { items });
-      localStorage.removeItem(storageKeys.saved);
-      setSaved([]);
-    } catch {
-      // Keep guest favorites intact if offline
-    }
-  }
-
   async function refresh() {
-    const [current, inventory] = await Promise.all([api<Account | null>("account"), api<Vehicle[]>("inventory")]);
-    if (current) await mergeGuestFavorites(current);
-    const reloaded = current ? await api<Account | null>("account") : null;
-    setAccount(reloaded);
-    setRemote(inventory);
-    setLoadedInventory(true);
-    setAccountError("");
+    await refreshSession({
+      api,
+      readGuestIds: () => readStored<unknown>(storageKeys.saved).filter((id): id is string => typeof id === "string"),
+      clearGuestIds: () => { localStorage.removeItem(storageKeys.saved); setSaved([]); },
+      knownVehicles: () => [...remote, ...published, ...vehicles],
+      setAccount, setRemote, setLoadedInventory, setAccountError,
+    });
   }
   function navigate(target: string, replace = false, keepClient = false) {
     cancelResultScroll.current?.();
@@ -429,7 +428,7 @@ export default function Marketplace({
     if (location.pathname + location.search !== target) history[replace ? "replaceState" : "pushState"](null,"",target);
     setPath(location.pathname.replace(/\/$/,"") || "/");
     const params = new URLSearchParams(location.search);
-    const id = params.get("oglas") ?? vehicleIdFromPath(location.pathname);
+    const id = resolveLoadedVehicleId(params.get("oglas") ?? vehicleIdFromPath(location.pathname), initialVehicles);
     const rawTab = params.get("tab") as AccountTabKey | null;
     setAccountTab(rawTab && ["pregled", "oglasi", "poruke", "favoriti", "b2b", "postavke", "moderiranje"].includes(rawTab) ? rawTab : "pregled");
     setAccountConvId(params.get("razgovor") || undefined);
@@ -550,7 +549,9 @@ export default function Marketplace({
     const locationChanged = (event?: PopStateEvent) => {
       setPath(location.pathname.replace(/\/$/,"") || "/");
       const params = new URLSearchParams(window.location.search);
-      const id = params.get("oglas") ?? vehicleIdFromPath(location.pathname) ?? (event ? null : initialDetailId);
+      const pathId = params.get("oglas") ?? vehicleIdFromPath(location.pathname);
+      const id = resolveLoadedVehicleId(pathId ?? (event ? null : initialDetailId), initialVehicles)
+        ?? (event ? null : initialDetailId);
       const rawTab = params.get("tab") as AccountTabKey | null;
       setAccountTab(rawTab && ["pregled", "oglasi", "poruke", "favoriti", "b2b", "postavke", "moderiranje"].includes(rawTab) ? rawTab : "pregled");
       setAccountConvId(params.get("razgovor") || undefined);
@@ -616,7 +617,10 @@ export default function Marketplace({
   const savedIds = account ? account.favorites.map(item => item.id) : saved;
   const dealerProfile = dealerId && allVehicles.find(vehicle => vehicle.dealershipId === dealerId);
   const dealerMakes = dealerId ? [...new Set(allVehicles.filter(vehicle => vehicle.dealershipId === dealerId).map(vehicle => vehicle.make))] : [];
-  const detail = allVehicles.find(vehicle => vehicle.id === detailId);
+  const detail = allVehicles.find(vehicle => vehicle.id === detailId)
+    ?? (detailId && /^[a-f\d]{8}$/i.test(detailId)
+      ? allVehicles.find(vehicle => isShortIdMatch(vehicle.id, detailId))
+      : undefined);
   const renderedDetail = detail?.id;
   useLayoutEffect(() => { if (didMount.current) scrollToTop(); }, [path]);
   useLayoutEffect(() => { if (didMount.current && detailId) scrollToTop(); }, [detailId, renderedDetail]);
@@ -631,7 +635,8 @@ export default function Marketplace({
     cancelResultScroll.current?.();
     if (!detailId) resultsScroll.current = window.scrollY;
     const url = new URL(window.location.href);
-    const target = new URL(vehicleListingPath(id), url.origin);
+    const opened = allVehicles.find(v => v.id === id);
+    const target = new URL(opened ? vehicleSeoPath(opened) : vehicleListingPath(id), url.origin);
     if (process.env.NEXT_PUBLIC_AUTOPLAC_STATIC_EXPORT !== "1") {
       router.push(target.pathname);
       return;
@@ -709,17 +714,12 @@ export default function Marketplace({
     } else finish();
   };
   async function toggleSaved(id: string) {
-    if (account) {
-      try {
-        await api("favorite",{id,saved:!savedIds.includes(id),price:allVehicles.find(item => item.id === id)?.price ?? 0});
-        await refresh();
-      } catch (error) {setNotice(error instanceof Error ? error.message : "Promjena nije spremljena.");}
-      return;
-    }
-    const next = saved.includes(id) ? saved.filter(item => item !== id) : [...saved, id];
-    try { localStorage.setItem(storageKeys.saved, JSON.stringify(next)); }
-    catch { setNotice("Spremljeno do zatvaranja stranice."); }
-    setSaved(next);
+    await toggleSavedVehicle({
+      api, account, savedIds, saved,
+      priceOf: vehicleId => allVehicles.find(item => item.id === vehicleId)?.price ?? 0,
+      refresh, setAccount, setSaved, setNotice,
+      writeGuestIds: ids => localStorage.setItem(storageKeys.saved, JSON.stringify(ids)),
+    }, id);
   }
   function showMarket() {
     cancelResultScroll.current?.();
@@ -754,7 +754,11 @@ export default function Marketplace({
     }
     setPanel(null);setEditing(undefined);setPublishAfterLogin(false);
     setNotice(message);
-    if (path !== "/racun") navigate(status === "active" ? "/" : "/racun");
+    if (status === "active") {
+      navigate(vehicleSeoPath(vehicle));
+      return;
+    }
+    if (path !== "/racun") navigate("/racun");
   }
   useEffect(() => {
     // /spremljeno is a dedicated saved-vehicles view backed by the same inventory.
@@ -796,7 +800,7 @@ export default function Marketplace({
       <select value={catalogSorts.includes(search.sortiranje as typeof catalogSorts[number]) ? search.sortiranje : "newest"}
         onChange={event => update({ ...search, sortiranje: event.target.value as Search["sortiranje"] })}
         className={"ap-select ap-press appearance-none truncate rounded-full border border-(--ap-line) bg-(--ap-card) pl-3.5 pr-8 font-medium text-(--ap-ink) shadow-[0_1px_2px_rgba(16,24,40,0.05)] outline-none focus-visible:ring-2 focus-visible:ring-(--ap-focus)/40 "
-          + (compact ? "h-10 max-w-[190px] text-[13px]" : "h-9 text-[13px]")}>
+          + (compact ? "h-11 max-w-[190px] text-[13px]" : "h-9 text-[13px]")}>
         {catalogSorts.map(key => <option key={key} value={key}>{sorts[key]}</option>)}
       </select>
       <ChevronDown size={14} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-(--ap-text-2)" />
@@ -806,6 +810,7 @@ export default function Marketplace({
   const activeHeaderRoute = isDealershipPath ? "/autokuce"
     : path === "/" && (dealerOnly || savedOnly || detailId || dealerId) ? "" : path;
   return <div className="min-h-screen flex flex-col overflow-x-clip">
+    <a className="skip-link" href="#glavni-sadrzaj">Preskoči na glavni sadržaj</a>
     <Navbar
       activeRoute={activeHeaderRoute}
       routeKey={JSON.stringify([path, detailId, dealerId, accountTab, accountConvId])}
@@ -830,7 +835,7 @@ export default function Marketplace({
       }}
     />
 
-    <div className="flex-1 min-w-0">
+    <div id="glavni-sadrzaj" tabIndex={-1} className="flex-1 min-w-0 outline-none">
     {legalPath ? <LegalPage key={path} path={legalPath} cookieSettings={() => setCookieSettings(true)} report={() => setReport({})}/> :
       path === "/autokuce" || isDealershipPath ? (
         <DealershipDirectoryView
@@ -863,7 +868,7 @@ export default function Marketplace({
         </main>
       ) :
       path === "/racun" ? account ? <AccountPage key={account.id} account={account} inventory={allVehicles} refresh={refresh} onPublish={startPublish} signOut={() => void signOut()} openPrivacySettings={() => setCookieSettings(true)} onOpenListing={id => navigate(vehicleListingPath(id))} initialTab={accountTab} initialConversationId={accountConvId}/> :
-        <main className="shell account-shell"><div className="empty-state"><h1>{account === undefined && !accountError ? "Učitavanje računa…" : accountError || "Prijavite se za pristup računu"}</h1><a className="btn primary" href={"/prijava?next=" + encodeURIComponent(typeof location === "undefined" ? "/racun" : location.pathname + location.search)}>Prijava</a></div></main> :
+        <main className="shell account-shell"><div className="empty-state auth-gate"><h1>{account === undefined && !accountError ? "Učitavanje računa…" : accountError || "Prijavite se za pristup računu"}</h1><p>Vaši oglasi, poruke i analitika dostupni su nakon prijave.</p><a className="btn primary" href={"/prijava?next=" + encodeURIComponent(typeof location === "undefined" ? "/racun" : location.pathname + location.search)}>Prijava</a><a className="text-link" href="/">Pogledaj ponudu</a></div></main> :
       path === "/prijava" || path === "/registracija" ? <AuthPage key={path + (path === "/registracija" ? ":" + (dealerRegistration ? "dealer" : "private") : "")} registration={path === "/registracija"} defaultType={dealerRegistration ? "dealer" : "private"} onDone={signedIn}/> :
       detailId ? detail ? <Detail key={detail.id} vehicle={detail} inventory={allVehicles}
       sellerTools={account?.listings.some(item => item.id === detail.id) ? { phone: account.profile.phone } : undefined}
@@ -880,8 +885,8 @@ export default function Marketplace({
       {seoHeader}
       <div id="svi-oglasi" className="ap-market bg-(--ap-canvas)">
         <div className="ap-blur sticky top-16 z-30 flex items-center justify-between gap-3 border-b border-(--ap-line) bg-(--ap-canvas)/90 px-4 py-2.5 lg:hidden">
-          <button type="button" aria-haspopup="dialog" onClick={() => setSheet(true)}
-            className="ap-press inline-flex h-10 flex-none items-center gap-2 rounded-full border border-(--ap-line) bg-(--ap-card) pl-3.5 pr-3 text-[13px] font-semibold text-(--ap-ink) shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
+          <button type="button" aria-haspopup="dialog" aria-expanded={sheet} aria-controls="filter-sheet" onClick={() => setSheet(true)}
+            className="ap-press ap-tap relative inline-flex h-11 flex-none items-center gap-2 rounded-full border border-(--ap-line) bg-(--ap-card) pl-3.5 pr-3 text-[13px] font-semibold text-(--ap-ink) shadow-[0_1px_2px_rgba(16,24,40,0.05)]">
             <SlidersHorizontal size={15} aria-hidden="true" /> Filteri
             {activeCount > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--ap-accent) px-1.5 text-[11px] font-bold text-(--ap-on-accent) tabular-nums">{activeCount}</span>}
           </button>
@@ -898,7 +903,7 @@ export default function Marketplace({
                 {dealerMakes.map(make => <li key={make} className="inline-flex items-center gap-1.5 text-(--ap-ink-2)"><BrandMark make={make} size={16} />{make}</li>)}
               </ul>
               <p className="mt-2 text-[13px] text-(--ap-text-2)">{dealerProfile.sellerAddress || dealerProfile.city}</p>
-              {dealerProfile.sellerWorkingHours && <p className="text-[13px] text-(--ap-text-2) tabular-nums">{dealershipHoursToday(dealerProfile.sellerWorkingHours)}</p>}
+              {dealerProfile.sellerWorkingHours && <p className="text-[13px] text-(--ap-text-2) tabular-nums"><TodayHours hours={dealerProfile.sellerWorkingHours} /></p>}
               {dealerProfile.sellerHours && <p className="text-[13px] text-(--ap-text-2)">{dealerProfile.sellerHours}</p>}
             </section>}
             <div className="mb-5 flex flex-wrap items-end justify-between gap-4 lg:mb-6">
@@ -921,14 +926,14 @@ export default function Marketplace({
                 onOpen={event => openListing(event, vehicle.id)} onSave={() => void toggleSaved(vehicle.id)} />)}
             </div> : <div className="rounded-2xl border border-(--ap-line-strong) bg-(--ap-card) px-6 py-14 text-center">
               <h2 className="text-[17px] font-bold text-(--ap-ink)">{savedOnly && !savedCount ? "Nemate spremljenih vozila" : "Nema vozila za odabrane filtre"}</h2>
-              <button type="button" className="ap-press mt-4 inline-flex h-9 items-center gap-2 rounded-full bg-(--ap-ink) px-4 text-[13px] font-semibold text-(--ap-on-ink) hover:bg-(--ap-ink-hover)"
+              <button type="button" className="ap-press mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-(--ap-ink) px-4 text-[13px] font-semibold text-(--ap-on-ink) hover:bg-(--ap-ink-hover)"
                 onClick={() => { if (savedOnly && !savedCount) setSavedOnly(false); update({ ...initialSearch, prikaz: search.prikaz }); }}>
                 <RotateCcw size={14} aria-hidden="true" /> {savedOnly && !savedCount ? "Pogledaj ponudu" : "Resetiraj sve filtere"}
               </button>
             </div>}
             {listed.length > visibleCount && <div className="mt-8 flex justify-center">
               <button type="button" onClick={() => setVisibleCount(count => count + 24)}
-                className="ap-press h-10 rounded-full border border-(--ap-line) bg-(--ap-card) px-5 text-[13px] font-semibold text-(--ap-ink) hover:bg-(--ap-fill)">
+                className="ap-press h-11 rounded-full border border-(--ap-line) bg-(--ap-card) px-5 text-[13px] font-semibold text-(--ap-ink) hover:bg-(--ap-fill)">
                 Prikaži još vozila <span className="text-(--ap-faint) tabular-nums">({number(listed.length - visibleCount)})</span>
               </button>
             </div>}
@@ -978,7 +983,7 @@ export default function Marketplace({
             {categories.map(category => <a key={category.id} className="footer-link" href={`/rabljena-vozila?kategorija=${category.id}#svi-oglasi`}>{category.label}</a>)}
             <a className="footer-link" href="/procjena-cijene">Procjena tržišne cijene vozila</a>
             <a className="footer-link" href="/ppmv-kalkulator">PPMV kalkulator 2026</a>
-            <a className="footer-link" href="/autokuce">Verificirane autokuće</a>
+            <a className="footer-link" href="/autokuce">Autokuće i saloni</a>
             <a className="footer-link" href="/rabljena-vozila/bmw">Rabljena vozila po markama</a>
             <a className="footer-link" href="/grad/zagreb">Rabljena vozila po gradovima</a>
           </section>
@@ -1014,6 +1019,6 @@ export default function Marketplace({
     {panel === "publish" && account && <PublishForm onClose={() => setPanel(null)} onPublish={publish} existing={editing} contact={{...account.profile,email:account.email}}/>}
     {report && <ReportDialog listing={report.id} onClose={() => setReport(undefined)}/>}
     <CookieConsent settings={cookieSettings} close={() => setCookieSettings(false)}/>
-    {notice && <div className="toast" role="status"><Check size={17}/>{notice}<button type="button" className="icon-btn" aria-label="Zatvori obavijest" onClick={() => setNotice("")}><X size={15}/></button></div>}
+    {notice && <div className="toast" role="status"><Check size={17}/>{notice}<button type="button" className="icon-btn ap-tap relative" aria-label="Zatvori obavijest" onClick={() => setNotice("")}><X size={15}/></button></div>}
   </div>;
 }

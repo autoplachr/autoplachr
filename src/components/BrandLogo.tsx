@@ -1,5 +1,6 @@
 import { useId } from "react";
 import emblems from "../data/inline-brand-emblems.json";
+import { BrandMark } from "./BrandMark";
 
 const dimensions = { xs:18, sm:24, md:36, lg:44 };
 const silverMakes = new Set(["Mercedes-Benz", "Audi", "Peugeot", "Renault", "Mazda", "Hyundai", "Toyota", "Volvo", "Cupra", "Lexus", "Honda", "Nissan", "Suzuki", "Kia", "Polestar", "DS Automobiles"]);
@@ -23,5 +24,6 @@ export function BrandLogo({make,size="sm",className=""}: {make:string;size?:keyo
     return <span {...attributes} className={attributes.className+" brand-logo-emblem"} data-contrast={contrast}
       dangerouslySetInnerHTML={{__html:scopeReferences(emblem.svg,instance)}}/>;
   }
-  return <span {...attributes}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 13l2-5h12l2 5v5h-3v-2H7v2H4z"/><path d="M7 13h2m6 0h2"/></svg></span>;
+  // Unknown makes use the crisp geometric monogram; never a hand-drawn car outline.
+  return <span {...attributes}><BrandMark make={name || "AUTOPLAC"} size={dim} /></span>;
 }

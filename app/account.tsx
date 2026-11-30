@@ -53,7 +53,7 @@ import { Dialog, Rating, VehiclePhoto } from "./ui";
 import { ComparisonModal } from "./comparison-modal";
 import { isSupabaseConfigured } from "../src/lib/supabase/client";
 import { subscribeSupabaseMessages } from "../src/lib/supabase/account-bridge";
-import { vehicleListingPath } from "../src/lib/seo";
+import { vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
 
 export type AccountTabKey = "pregled" | "oglasi" | "poruke" | "favoriti" | "b2b" | "postavke" | "moderiranje";
 
@@ -1471,7 +1471,7 @@ export function AccountPage({
                         {vehicle ? (
                           <>
                             <a
-                              href={vehicleListingPath(vehicle.id)}
+                              href={vehicleSeoPath(vehicle)}
                               onClick={e => {
                                 if (onOpenListing) {
                                   e.preventDefault();

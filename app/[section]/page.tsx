@@ -94,6 +94,8 @@ export default async function AccountOrLegalPage({ params }: Props) {
   const section = (await params).section;
   const isToolPage = section === "procjena-cijene" || section === "ppmv-kalkulator";
 
+  // The visible FAQ accordion renders on both tool pages. Publish the duplicate
+  // FAQPage graph only once so the two routes do not compete with identical markup.
   const toolJsonLd = isToolPage
     ? [
         {
@@ -109,15 +111,17 @@ export default async function AccountOrLegalPage({ params }: Props) {
           url: `${SITE_URL}/${section}`,
           offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
         },
-        {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: SEO_FAQS.map(item => ({
-            "@type": "Question",
-            name: item.question,
-            acceptedAnswer: { "@type": "Answer", text: item.answer },
-          })),
-        },
+        ...(section === "procjena-cijene"
+          ? [{
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: SEO_FAQS.map(item => ({
+                "@type": "Question",
+                name: item.question,
+                acceptedAnswer: { "@type": "Answer", text: item.answer },
+              })),
+            }]
+          : []),
       ]
     : null;
 

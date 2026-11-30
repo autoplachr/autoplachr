@@ -3,7 +3,7 @@ import { ChevronDown, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { CAR_MAKES } from "../data/car-catalog";
 import { normalizeSearchQuery } from "../lib/search-query";
-import { BrandLogo } from "./BrandLogo";
+import { BrandMark } from "./BrandMark";
 
 export function BrandSelect({ value, onChange, required=false, className="", label="Marka",
   placeholder = required ? "Odaberite marku" : "Sve marke", searchLabel="Pretraži marke",
@@ -62,7 +62,7 @@ export function BrandSelect({ value, onChange, required=false, className="", lab
   }}>
     <span id={id+"-label"}>{label}</span>
     <button ref={trigger} type="button" disabled={disabled} className="brand-select-trigger" aria-labelledby={id+"-label "+id+"-value"} aria-haspopup="listbox" aria-expanded={expanded} aria-controls={id+"-list"} aria-invalid={invalid} onClick={open}>
-      {showLogo && value && <BrandLogo make={value} size="xs"/>}<span id={id+"-value"}>{value || placeholder}</span><ChevronDown size={15} aria-hidden="true"/>
+      {showLogo && value && <BrandMark make={value} size={18} />}<span id={id+"-value"}>{value || placeholder}</span><ChevronDown size={15} aria-hidden="true"/>
     </button>
     {required && <input className="brand-required" type="text" tabIndex={-1} aria-hidden="true" required disabled={disabled} value={value} onChange={()=>undefined} onInvalid={event=>{
       event.preventDefault();setInvalid(true);trigger.current?.focus({preventScroll:true});
@@ -77,7 +77,7 @@ export function BrandSelect({ value, onChange, required=false, className="", lab
       <ul ref={list} id={id+"-list"} role="listbox" aria-label={label}>
         {expanded && items.map((make,index)=><li key={make} id={id+"-"+index} role="option" aria-selected={make===value}
           data-active={index===cursor} onMouseDown={event=>event.preventDefault()} onClick={()=>choose(make)}>
-          {showLogo && make && <BrandLogo make={make} size="xs"/>}<span>{make || placeholder}</span>
+          {showLogo && make && <BrandMark make={make} size={18} />}<span>{make || placeholder}</span>
         </li>)}
       </ul>
       {expanded && items.length===0 && <p className="brand-select-empty" role="status">Nema rezultata.</p>}

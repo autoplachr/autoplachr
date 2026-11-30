@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Marketplace from "../../marketplace";
 import { JsonLd } from "../../../src/components/JsonLd";
 import { DEALERSHIP_DIRECTORY, findDealershipBySlug } from "../../../src/data/dealerships";
-import { SITE_NAME, SITE_URL } from "../../../src/lib/seo";
+import { DEMO_INVENTORY_ONLY, seoRobots, SITE_NAME, SITE_URL } from "../../../src/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const title = vehicle.seller;
     const description = `Aktivni oglasi i kontakt autokuće ${vehicle.seller} u gradu ${vehicle.city}.`;
     const canonical = `/autokuce/${slug}`;
-    return { title, description, alternates: { canonical }, openGraph: { title, description, url: canonical, images: ["/hero-twilight.webp"] } };
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      robots: seoRobots(!DEMO_INVENTORY_ONLY),
+      openGraph: { title, description, url: canonical, images: ["/hero-twilight.webp"] },
+    };
   }
 
   const title = `${dealer.name} (${dealer.city}) — Ponuda vozila i kontakt`;
@@ -30,6 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: `/autokuce/${dealer.slug}` },
+    robots: seoRobots(!DEMO_INVENTORY_ONLY),
     openGraph: {
       title: `${title} | ${SITE_NAME}`,
       description,
@@ -53,8 +60,9 @@ export default async function DealershipShowroomPage({ params }: Props) {
         "@type": "AutoDealer",
         name: dealer.name,
         url: `${SITE_URL}/autokuce/${dealer.slug}`,
-        telephone: dealer.phone,
-        email: dealer.email,
+        // Phone/email are demo placeholders and are blanked at the source while the
+        // gate is on; never emit unsourced contact fields in structured data.
+        ...(DEMO_INVENTORY_ONLY ? {} : { telephone: dealer.phone, email: dealer.email }),
         address: {
           "@type": "PostalAddress",
           streetAddress: dealer.address,

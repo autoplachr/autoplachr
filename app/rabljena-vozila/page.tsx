@@ -4,8 +4,10 @@ import { getPublicCatalog } from "../../src/lib/public-catalog";
 import { staticCatalogVehicles } from "../../src/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Rabljena vozila",
+  title: "Rabljena vozila — filtrirani oglasnik",
+  description: "Filtrirajte oglase rabljenih vozila prema cijeni, godištu, kilometraži, marci i lokaciji.",
   alternates: { canonical: "/rabljena-vozila" },
+  robots: { index: false, follow: true },
   openGraph: {
     title: "Rabljena vozila | AUTOPLAC.HR",
     description: "Pretražujte rabljena vozila u Hrvatskoj: cijene, kilometražu, godišta i povijest vozila.",

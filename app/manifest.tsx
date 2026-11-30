@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Pronađite provjerena rabljena vozila u Hrvatskoj, usporedite stvarne tržišne cijene i izračunajte PPMV trošarinu uvoza.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0B0C0E",
-    theme_color: "#0B0C0E",
+    background_color: "#F5F6F8",
+    theme_color: "#F5F6F8",
     lang: "hr",
     icons: [
       {

@@ -1,0 +1,210 @@
+{
+ "kind": "visual-flows",
+ "createdAt": "2026-11-30T01:08:58.433Z",
+ "base": "http://localhost:4323",
+ "reducedMotion": true,
+ "theme": "light",
+ "steps": [
+  {
+   "step": "sheet-open-motion",
+   "status": "PASS",
+   "detail": {
+    "expected": "no animation",
+    "actual": {
+     "name": "none",
+     "duration": "0s",
+     "easing": "ease"
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "sheet-exit-cta",
+   "status": "PASS",
+   "detail": {
+    "expected": "removed immediately",
+    "actual": {
+     "presentAt50ms": false,
+     "closingAt50ms": false,
+     "presentAt500ms": false,
+     "focus": "body"
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "sheet-exit-escape",
+   "status": "PASS",
+   "detail": {
+    "expected": "removed immediately",
+    "actual": {
+     "presentAt50ms": false,
+     "closingAt50ms": false,
+     "presentAt500ms": false,
+     "focus": "body"
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "sheet-exit-close-button",
+   "status": "PASS",
+   "detail": {
+    "expected": "removed immediately",
+    "actual": {
+     "presentAt50ms": false,
+     "closingAt50ms": false,
+     "presentAt500ms": false,
+     "focus": "body"
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "info-site-mobile-nav-class",
+   "status": "INFO",
+   "detail": {
+    "elementsWithClass": 0
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "drawer-exit",
+   "status": "PASS",
+   "detail": {
+    "expected": "no animation, hidden immediately",
+    "actual": {
+     "open": {
+      "name": "none",
+      "duration": "0s",
+      "easing": "ease"
+     },
+     "visibleAt50ms": false,
+     "hiddenAt500ms": true,
+     "siteMobileNavClassMatches": 0
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "grid-fade",
+   "status": "PASS",
+   "detail": {
+    "expected": "no animation",
+    "actual": {
+     "url": "?karoserija=limuzina",
+     "animations": []
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "card-enter",
+   "status": "PASS",
+   "detail": {
+    "expected": "no animation on appended cards",
+    "actual": {
+     "initial": 24,
+     "initialEnter": 0,
+     "after": 39,
+     "enterOnFirst": 0,
+     "enterOnAppended": 0,
+     "animatingAppended": 0
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "photo-fade",
+   "status": "PASS",
+   "detail": {
+    "expected": "final state immediately",
+    "actual": {
+     "lazyCount": 21,
+     "pendingSeen": 0,
+     "transition": {
+      "property": "none",
+      "duration": "0s",
+      "easing": "ease"
+     },
+     "notOpaque": 0,
+     "opacityDuration": null,
+     "opacityEasing": null
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "screen-fade",
+   "status": "PASS",
+   "detail": {
+    "expected": "no animation",
+    "actual": {
+     "path": "/autokuce",
+     "animations": 0
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "guest-save",
+   "status": "PASS",
+   "detail": {
+    "actual": {
+     "before": "false",
+     "afterOneFrame": "true",
+     "stored": 1,
+     "restored": "false"
+    }
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "predaj-oglas-guest",
+   "status": "PASS",
+   "detail": {
+    "actual": "/prijava?next=/predaj-oglas"
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "signed-in-account-tabs",
+   "status": "NOT_RUN",
+   "detail": {
+    "reason": "no VISUAL_TEST_EMAIL / VISUAL_TEST_PASSWORD supplied"
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "signed-in-heart-requests",
+   "status": "NOT_RUN",
+   "detail": {
+    "reason": "no VISUAL_TEST_EMAIL / VISUAL_TEST_PASSWORD supplied"
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  },
+  {
+   "step": "signed-in-draft",
+   "status": "NOT_RUN",
+   "detail": {
+    "reason": "no VISUAL_TEST_EMAIL / VISUAL_TEST_PASSWORD supplied"
+   },
+   "reducedMotion": true,
+   "theme": "light"
+  }
+ ]
+}

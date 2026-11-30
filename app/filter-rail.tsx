@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type P
 import { BrandMark } from "../src/components/BrandMark";
 import { modelsFor } from "../src/data/car-catalog";
 import { euro, fuelLabel, fuels, gears, number, type Vehicle } from "./catalog";
-import { initialSearch, matchVehicles, validEquipmentFilters, years, type Search } from "./search";
+import { initialSearch, matchVehicles, validEquipmentFilters, type Search } from "./search";
 import { vehicleCategory } from "./vehicle-category";
 
 export type UpdateSearch = (next: Search, replace?: boolean) => void;
@@ -26,7 +26,7 @@ const bodyPills = [
 ] as const satisfies readonly { id: Search["karoserija"][number]; label: string }[];
 
 const labelClass = "text-[10px] font-bold uppercase tracking-[0.08em] text-(--ap-mute)";
-const clearClass = "ap-press rounded text-[12px] font-medium text-(--ap-text-2) hover:text-(--ap-ink) disabled:opacity-40 disabled:hover:text-(--ap-text-2)";
+const clearClass = "ap-press ap-tap relative rounded text-[12px] font-medium text-(--ap-text-2) hover:text-(--ap-ink) disabled:opacity-40 disabled:hover:text-(--ap-text-2)";
 const fieldClass = "h-9 w-full rounded-[10px] border-0 bg-(--ap-fill) px-3 text-[13px] text-(--ap-ink) outline-none focus-visible:ring-2 focus-visible:ring-(--ap-focus)/40";
 
 function clamp(value: number, min: number, max: number) { return Math.min(max, Math.max(min, value)); }
@@ -218,7 +218,7 @@ function PriceBox({ label, value, placeholder, empty, onCommit }: {
     setDraft(null);
     onCommit(digits ? Number(digits) : null);
   }
-  return <label htmlFor={id} className="flex h-9 min-w-0 items-center gap-1.5 rounded-[10px] bg-(--ap-fill) px-2.5 focus-within:ring-2 focus-within:ring-(--ap-focus)/40">
+  return <label htmlFor={id} className="ap-tap relative flex h-9 min-w-0 items-center gap-1.5 rounded-[10px] bg-(--ap-fill) px-2.5 focus-within:ring-2 focus-within:ring-(--ap-focus)/40">
     <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-(--ap-faint)">{label}</span>
     <input id={id} inputMode="numeric" autoComplete="off" maxLength={9}
       aria-label={label === "Od" ? "Cijena od (€)" : "Cijena do (€)"}
@@ -238,13 +238,15 @@ function Switch({ label, hint, checked, onChange }: { label: string; hint: strin
       <span className="block text-[11px] text-(--ap-faint)">{hint}</span>
     </label>
     <button id={id} type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-      className={"ap-switch relative h-5 w-9 flex-none rounded-full " + (checked ? "bg-(--ap-accent)" : "bg-(--ap-track)")}>
+      className={"ap-switch ap-tap relative h-5 w-9 flex-none rounded-full " + (checked ? "bg-(--ap-accent)" : "bg-(--ap-track)")}>
       <span aria-hidden="true" className={"ap-switch-knob absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgba(16,24,40,0.2)] " + (checked ? "translate-x-4" : "translate-x-0")} />
     </button>
   </div>;
 }
 
-function MoreFilters({ search, update, brand, onAdvanced }: { search: Search; update: UpdateSearch; brand: string; onAdvanced?: () => void }) {
+function MoreFilters({ search, update, brand, yearOptions, onAdvanced }: {
+  search: Search; update: UpdateSearch; brand: string; yearOptions: string[]; onAdvanced?: () => void;
+}) {
   const [open, setOpen] = useState(Boolean(search.godiste || search.gorivo || search.mjenjac || search.model));
   const models = brand ? modelsFor(brand, false) : [];
   const select = "ap-select " + fieldClass + " appearance-none pr-8";
@@ -273,7 +275,7 @@ function MoreFilters({ search, update, brand, onAdvanced }: { search: Search; up
         </span>
       </label>}
       {([
-        ["godiste", "Godište od", "Sva godišta", years.map(year => [String(year), String(year)])],
+        ["godiste", "Godište od", "Sva godišta", yearOptions.map(year => [year, year])],
         ["gorivo", "Gorivo", "Sva goriva", fuels.map(fuel => [fuel, fuelLabel(fuel)])],
         ["mjenjac", "Mjenjač", "Svi mjenjači", gears.map(gear => [gear, gear])],
       ] as const).map(([key, title, all, options]) => <label key={key} className="grid gap-1">
@@ -290,7 +292,7 @@ function MoreFilters({ search, update, brand, onAdvanced }: { search: Search; up
       </label>)}
       {onAdvanced && <button type="button" onClick={onAdvanced}
         aria-label={"Dodatni filtri: oprema, sjedala, vrata" + (advancedCount ? ", aktivno " + advancedCount : "")}
-        className="ap-press mt-1 flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-[10px] bg-(--ap-fill) px-3.5 text-[13px] font-medium text-(--ap-ink) transition-colors hover:bg-(--ap-fill-hover)">
+        className="ap-press ap-tap relative mt-1 flex h-10 w-full min-w-0 items-center justify-between gap-2 rounded-[10px] bg-(--ap-fill) px-3.5 text-[13px] font-medium text-(--ap-ink) transition-colors hover:bg-(--ap-fill-hover)">
         <span className="flex min-w-0 items-center gap-2">
           <SlidersHorizontal size={15} aria-hidden="true" className="flex-none text-(--ap-text-2)" />
           <span className="truncate">Dodatni filtri</span>
@@ -331,7 +333,7 @@ function BrandFilter({ search, update, domainPool, pool }: { search: Search; upd
     onClick={() => update({ ...search, marka: "", model: "", generacija: "", marke: [], oprema: validEquipmentFilters("", "", "", search.oprema) })}>Očisti</button>}>
     <ul className="grid">
       {visible.map(([make, count]) => <li key={make}>
-        <label className="flex cursor-pointer items-center justify-between py-1.5">
+        <label className="ap-tap-row flex cursor-pointer items-center justify-between py-1.5">
           <span className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full border border-[#EEF0F3] bg-white text-[#374151]">
               <BrandMark make={make} size={16} />
@@ -365,10 +367,12 @@ function QuickSearch({ search, update, variant = "rail" }: { search: Search; upd
   useEffect(() => setDraft(search.upit), [search.upit]);
   useEffect(() => {
     if (draft === latest.current.upit) return;
-    const timer = window.setTimeout(() => update({ ...latest.current, upit: draft.slice(0, 200) }, true), 220);
+    // URL writes are already debounced to 120 ms in app/marketplace.tsx; a
+    // second 220 ms timer here made total latency ~340 ms.
+    const timer = window.setTimeout(() => update({ ...latest.current, upit: draft.slice(0, 200) }, true), 0);
     return () => window.clearTimeout(timer);
   }, [draft]);
-  const label = header ? "Pretraži marku, model ili opremu..." : "Pretraži marku ili model";
+  const label = header ? "Pretraži marku, model ili opremu…" : "Pretraži marku ili model";
   return <form role="search" className={header ? "relative w-[300px]" : "relative mt-4"}
     onSubmit={event => { event.preventDefault(); update({ ...search, upit: draft.trim() }); }}>
     <SearchIcon size={14} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-(--ap-faint)" />
@@ -378,7 +382,7 @@ function QuickSearch({ search, update, variant = "rail" }: { search: Search; upd
         ? "h-9 w-full rounded-full border border-[#E5E7EB] bg-(--ap-card) pl-8 pr-8 text-[13px] text-(--ap-ink) shadow-[0_1px_2px_rgba(16,24,40,0.05)] outline-none focus-visible:border-(--ap-accent) focus-visible:ring-2 focus-visible:ring-(--ap-accent)/15"
         : fieldClass + " pl-8 pr-8")} />
     {draft && <button type="button" aria-label="Obriši pretragu" onClick={() => { setDraft(""); update({ ...search, upit: "" }); }}
-      className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-(--ap-faint) hover:text-(--ap-ink)">
+      className="ap-tap absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-(--ap-faint) hover:text-(--ap-ink)">
       <X size={13} aria-hidden="true" />
     </button>}
   </form>;
@@ -388,6 +392,12 @@ export function FilterRail({ search, update, inventory, onAdvanced, className = 
   search: Search; update: UpdateSearch; inventory: Vehicle[]; onAdvanced?: () => void; className?: string; showTitle?: boolean;
 }) {
   const domainPool = useMemo(() => inventory.filter(vehicle => vehicleCategory(vehicle) === search.kategorija), [inventory, search.kategorija]);
+  // Derived from the actual inventory, not a hardcoded "current year" constant.
+  // SSR-stable and automatically covers new model years as stock changes.
+  const yearOptions = useMemo(() => [...new Set(inventory
+    .map(vehicle => Number(String(vehicle.date).slice(0, 4)))
+    .filter(year => Number.isInteger(year) && year >= 1955 && year <= 2100))]
+    .sort((a, b) => b - a).map(year => String(year)), [inventory]);
   // Keyed on everything except the facet itself, so dragging the price slider never
   // recomputes the histogram and ticking a brand never recomputes brand counts.
   const priceSearch: Search = { ...search, cijena: "", cijenaOd: "", sortiranje: "lowest" };
@@ -399,7 +409,7 @@ export function FilterRail({ search, update, inventory, onAdvanced, className = 
   const km = search.km ? clamp(Number(search.km), KM_STEP, KM_MAX) : KM_MAX;
   const bodies = search.karoserija;
   const effectiveBrands = [...new Set([...search.marke, ...(search.marka ? [search.marka] : [])])];
-  const pill = "ap-press rounded-full px-3.5 py-1.5 text-[12px] ";
+  const pill = "ap-press ap-tap relative rounded-full px-3.5 py-1.5 text-[12px] ";
   const on = "bg-(--ap-ink) font-semibold text-(--ap-on-ink)";
   const off = "bg-(--ap-fill) font-medium text-(--ap-ink-2) hover:bg-(--ap-fill-hover)";
 
@@ -444,7 +454,8 @@ export function FilterRail({ search, update, inventory, onAdvanced, className = 
         onChange={checked => update({ ...search, samoPrilike: checked })} />
     </div>
 
-    <MoreFilters search={search} update={update} brand={effectiveBrands.length === 1 ? effectiveBrands[0] : ""} onAdvanced={onAdvanced} />
+    <MoreFilters search={search} update={update} brand={effectiveBrands.length === 1 ? effectiveBrands[0] : ""}
+      yearOptions={yearOptions} onAdvanced={onAdvanced} />
   </div>;
 }
 
@@ -460,14 +471,14 @@ export function FilterSheet({ count, onClose, children }: { count: number; onClo
     dialog.showModal();
     return () => { dialog.close(); root.style.overflow = previous; };
   }, []);
-  return <dialog ref={ref} aria-label="Filteri vozila" className="ap-sheet"
+  return <dialog ref={ref} id="filter-sheet" aria-label="Filteri vozila" className="ap-sheet"
     onCancel={event => { event.preventDefault(); onClose(); }}
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <div className="flex h-dvh flex-col bg-(--ap-card) pt-[env(safe-area-inset-top)] shadow-[-12px_0_32px_rgba(15,23,42,0.12)]">
       <div className="ap-blur sticky top-0 z-10 flex h-14 flex-none items-center justify-between border-b border-(--ap-line-strong) bg-(--ap-card)/85 px-5">
         <span className="text-[16px] font-bold tracking-[-0.01em] text-(--ap-ink)">Filteri</span>
         <button type="button" aria-label="Zatvori filtere" onClick={onClose}
-          className="ap-press flex h-10 w-10 items-center justify-center rounded-full bg-(--ap-fill) text-(--ap-ink) hover:bg-(--ap-fill-hover)"><X size={18} aria-hidden="true" /></button>
+          className="ap-press ap-tap relative flex h-10 w-10 items-center justify-center rounded-full bg-(--ap-fill) text-(--ap-ink) hover:bg-(--ap-fill-hover)"><X size={18} aria-hidden="true" /></button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-3">{children}</div>
       <div className="ap-safe-bottom ap-blur flex-none border-t border-(--ap-line-strong) bg-(--ap-card)/90 px-4 pt-3">

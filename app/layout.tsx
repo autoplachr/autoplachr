@@ -1,5 +1,5 @@
 import { AdSenseScript } from "../src/components/AdSenseScript";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { SITE_NAME, SITE_URL } from "../src/lib/seo";
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s | AUTOPLAC.HR",
   },
   description:
-    "Pronađite provjerena rabljena vozila u Hrvatskoj, usporedite stvarne tržišne cijene, provjerite kilometražu i izračunajte PPMV trošarinu uvoza iz EU.",
+    "Pronađite rabljena vozila u Hrvatskoj, usporedite tržišne cijene, provjerite kilometražu i izračunajte PPMV trošarinu uvoza iz EU.",
   alternates: {
     canonical: "/",
   },
@@ -23,11 +23,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "hr_HR",
     type: "website",
+    // Real intrinsic dimensions of public/hero-twilight.webp (2172x724). Declaring
+    // 1200x630 here would misrepresent the asset used by every page.
     images: [
       {
         url: "/hero-twilight.webp",
-        width: 1200,
-        height: 630,
+        width: 2172,
+        height: 724,
         alt: "AUTOPLAC.HR — Rabljena vozila u Hrvatskoj",
       },
     ],
@@ -36,7 +38,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "AUTOPLAC.HR — Rabljena vozila i provjera cijena u Hrvatskoj",
     description:
-      "Provjerena rabljena vozila, realne tržišne procjene i PPMV kalkulator za Hrvatsku.",
+      "Rabljena vozila, realne tržišne procjene i PPMV kalkulator za Hrvatsku.",
     images: ["/hero-twilight.webp"],
   },
   robots: {
@@ -49,6 +51,12 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#F5F6F8",
+  width: "device-width",
+  initialScale: 1,
 };
 
 const supabaseOrigin = (() => {

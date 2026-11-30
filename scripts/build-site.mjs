@@ -29,8 +29,14 @@ const api = await readFile("worker/api.mjs","utf8");
 await writeFile("dist/server/api.mjs", api.replace(/\.\.\/src\/(?:data|lib)\/([a-z-]+)\.ts/g, "./$1.mjs"));
 await cp("worker/analyze-listing.mjs", "dist/server/analyze-listing.mjs");
 await cp("worker/index.mjs", "dist/server/index.js");
-await writeFile("dist/server/wrangler.json", JSON.stringify({
+const wrangler = {
   main: "index.js", name: "autoplac", compatibility_date: "2026-01-01",
   assets: { directory: "../client", binding: "ASSETS", run_worker_first: ["/", "/api/*", "/uploads/imported/*", "/oglasi/*", "/rabljena-vozila/grad/*", "/racun", "/prijava", "/registracija", "/predaj-oglas", "/procjena-cijene", "/ppmv-kalkulator", "/autokuce", "/autokuce/*", "/oglas/*", "/opci-uvjeti", "/politika-privatnosti", "/kolacici", "/dsa-prijava", "/auth/callback"] },
-  d1_databases: [{ binding: "DB", database_name: "site-creator-d1", database_id: "00000000-0000-4000-8000-000000000000" }]
-}));
+};
+// Never emit the all-zero placeholder id: an unconfigured deployment must fail
+// with a clear binding error instead of appearing to target a real database.
+const databaseId = process.env.AUTOPLAC_D1_DATABASE_ID?.trim();
+if (databaseId) {
+  wrangler.d1_databases = [{ binding: "DB", database_name: "site-creator-d1", database_id: databaseId }];
+}
+await writeFile("dist/server/wrangler.json", JSON.stringify(wrangler, null, 2) + "\n");

@@ -1,0 +1,1693 @@
+{
+ "kind": "perf-modules",
+ "label": "before-modules",
+ "createdAt": "2026-11-30T00:59:25.676Z",
+ "route": "/",
+ "chunks": [
+  {
+   "file": "static/chunks/583-5e72c833c8b1d6c4.js",
+   "raw": 622799,
+   "map": true,
+   "sourceCount": 58,
+   "groups": [
+    {
+     "group": "app",
+     "chars": 512269
+    },
+    {
+     "group": "src/data",
+     "chars": 177043
+    },
+    {
+     "group": "src/lib",
+     "chars": 124131
+    },
+    {
+     "group": "src/components",
+     "chars": 42712
+    },
+    {
+     "group": "src/lib/supabase",
+     "chars": 32907
+    }
+   ],
+   "sources": [
+    {
+     "source": "app/account.tsx",
+     "chars": 86865
+    },
+    {
+     "source": "src/data/car-catalog.ts",
+     "chars": 81924
+    },
+    {
+     "source": "src/lib/price-engine.ts",
+     "chars": 74871
+    },
+    {
+     "source": "app/marketplace.tsx",
+     "chars": 58623
+    },
+    {
+     "source": "app/publish.tsx",
+     "chars": 52251
+    },
+    {
+     "source": "src/data/mock-vehicles.ts",
+     "chars": 51966
+    },
+    {
+     "source": "app/search.ts",
+     "chars": 49687
+    },
+    {
+     "source": "src/lib/spec-resolver.ts",
+     "chars": 31654
+    },
+    {
+     "source": "app/filter-rail.tsx",
+     "chars": 30149
+    },
+    {
+     "source": "app/valuation-page.tsx",
+     "chars": 30073
+    },
+    {
+     "source": "app/detail.tsx",
+     "chars": 28043
+    },
+    {
+     "source": "app/local-demo.ts",
+     "chars": 26949
+    },
+    {
+     "source": "src/lib/supabase/account-bridge.ts",
+     "chars": 26371
+    },
+    {
+     "source": "src/data/equipment-catalog.ts",
+     "chars": 24051
+    },
+    {
+     "source": "app/autokuce-directory.tsx",
+     "chars": 20297
+    },
+    {
+     "source": "app/legal.tsx",
+     "chars": 15895
+    },
+    {
+     "source": "src/components/Navbar.tsx",
+     "chars": 13454
+    },
+    {
+     "source": "app/ui.tsx",
+     "chars": 13016
+    },
+    {
+     "source": "app/listing-analysis.ts",
+     "chars": 10920
+    },
+    {
+     "source": "app/buyer-tools.tsx",
+     "chars": 10296
+    },
+    {
+     "source": "app/seller-analytics.tsx",
+     "chars": 9566
+    },
+    {
+     "source": "app/vehicle-card.tsx",
+     "chars": 9289
+    },
+    {
+     "source": "src/data/dealerships.ts",
+     "chars": 8288
+    },
+    {
+     "source": "src/components/ListingPhoto.tsx",
+     "chars": 7816
+    },
+    {
+     "source": "src/lib/seo.ts",
+     "chars": 7719
+    },
+    {
+     "source": "app/make-equipment.ts",
+     "chars": 7215
+    },
+    {
+     "source": "src/components/A4WindowSheet.tsx",
+     "chars": 6623
+    },
+    {
+     "source": "app/dealership-fields.tsx",
+     "chars": 6612
+    },
+    {
+     "source": "app/catalog.ts",
+     "chars": 6436
+    },
+    {
+     "source": "app/listing-boost.ts",
+     "chars": 5971
+    },
+    {
+     "source": "src/components/BrandMark.tsx",
+     "chars": 5747
+    },
+    {
+     "source": "src/lib/supabase/listing-row.ts",
+     "chars": 5736
+    },
+    {
+     "source": "src/components/BrandSelect.tsx",
+     "chars": 5429
+    },
+    {
+     "source": "app/comparison-modal.tsx",
+     "chars": 4655
+    },
+    {
+     "source": "app/catalog-fields.tsx",
+     "chars": 4625
+    },
+    {
+     "source": "app/equipment-selector.tsx",
+     "chars": 4264
+    },
+    {
+     "source": "app/valuation-audit.tsx",
+     "chars": 4138
+    },
+    {
+     "source": "app/classifieds-import.ts",
+     "chars": 4116
+    },
+    {
+     "source": "src/data/working-hours.ts",
+     "chars": 3825
+    },
+    {
+     "source": "src/lib/valuation-link.ts",
+     "chars": 3597
+    },
+    {
+     "source": "app/tax.ts",
+     "chars": 3568
+    },
+    {
+     "source": "src/data/croatia-locations.ts",
+     "chars": 3436
+    },
+    {
+     "source": "app/account-api.ts",
+     "chars": 3386
+    },
+    {
+     "source": "src/components/CarImage.tsx",
+     "chars": 3304
+    },
+    {
+     "source": "src/data/client-labels.tsx",
+     "chars": 2434
+    },
+    {
+     "source": "app/month-year-field.tsx",
+     "chars": 1955
+    },
+    {
+     "source": "app/faq-accordion.tsx",
+     "chars": 1822
+    },
+    {
+     "source": "src/lib/site-origin.ts",
+     "chars": 1443
+    },
+    {
+     "source": "src/lib/sanitize.ts",
+     "chars": 1425
+    },
+    {
+     "source": "src/lib/cookie-consent.ts",
+     "chars": 1404
+    },
+    {
+     "source": "src/data/profile-validation.ts",
+     "chars": 1119
+    },
+    {
+     "source": "app/vehicle-category.ts",
+     "chars": 1060
+    },
+    {
+     "source": "src/lib/search-query.ts",
+     "chars": 931
+    },
+    {
+     "source": "src/lib/supabase/client.ts",
+     "chars": 800
+    },
+    {
+     "source": "src/lib/auth-next.ts",
+     "chars": 608
+    },
+    {
+     "source": "app/lead-session.ts",
+     "chars": 527
+    },
+    {
+     "source": "src/lib/model-search.ts",
+     "chars": 479
+    },
+    {
+     "source": "src/components/Checkbox.tsx",
+     "chars": 339
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/48-73c60ffd26603f19.js",
+   "raw": 198814,
+   "map": true,
+   "sourceCount": 53,
+   "groups": [
+    {
+     "group": "@supabase/auth-js",
+     "chars": 177979
+    },
+    {
+     "group": "@supabase/storage-js",
+     "chars": 118415
+    },
+    {
+     "group": "@supabase/postgrest-js",
+     "chars": 113113
+    },
+    {
+     "group": "@supabase/realtime-js",
+     "chars": 105538
+    },
+    {
+     "group": "@supabase/phoenix",
+     "chars": 56197
+    },
+    {
+     "group": "@supabase/supabase-js",
+     "chars": 42578
+    },
+    {
+     "group": "@supabase/ssr",
+     "chars": 42410
+    },
+    {
+     "group": "@supabase/functions-js",
+     "chars": 34666
+    },
+    {
+     "group": "next",
+     "chars": 27656
+    },
+    {
+     "group": "iceberg-js",
+     "chars": 17187
+    },
+    {
+     "group": "cookie",
+     "chars": 12004
+    }
+   ],
+   "sources": [
+    {
+     "source": "node_modules/@supabase/storage-js/dist/index.mjs",
+     "chars": 118415
+    },
+    {
+     "source": "node_modules/@supabase/postgrest-js/dist/index.mjs",
+     "chars": 113113
+    },
+    {
+     "source": "node_modules/@supabase/phoenix/priv/static/phoenix.mjs",
+     "chars": 56197
+    },
+    {
+     "source": "node_modules/@supabase/supabase-js/dist/index.mjs",
+     "chars": 41884
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js",
+     "chars": 41330
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js",
+     "chars": 36832
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/webauthn.js",
+     "chars": 34323
+    },
+    {
+     "source": "node_modules/next/dist/compiled/buffer/index.js",
+     "chars": 27656
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js",
+     "chars": 26521
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/cookies.js",
+     "chars": 24907
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/helpers.js",
+     "chars": 22572
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/node_modules/tslib/tslib.es6.mjs",
+     "chars": 17648
+    },
+    {
+     "source": "node_modules/@supabase/functions-js/node_modules/tslib/tslib.es6.mjs",
+     "chars": 17648
+    },
+    {
+     "source": "node_modules/iceberg-js/dist/index.mjs",
+     "chars": 17187
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/locks.js",
+     "chars": 15864
+    },
+    {
+     "source": "node_modules/@supabase/functions-js/dist/module/FunctionsClient.js",
+     "chars": 14052
+    },
+    {
+     "source": "node_modules/cookie/dist/index.js",
+     "chars": 12004
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js",
+     "chars": 11637
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+     "chars": 9011
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/fetch.js",
+     "chars": 8653
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/base64url.js",
+     "chars": 8610
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/lib/transformers.js",
+     "chars": 8282
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/lib/serializer.js",
+     "chars": 7912
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/RealtimePostgresFilterBuilder.js",
+     "chars": 6852
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/utils/base64url.js",
+     "chars": 6580
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js",
+     "chars": 4398
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js",
+     "chars": 3499
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/utils/chunker.js",
+     "chars": 3144
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js",
+     "chars": 3108
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js",
+     "chars": 3012
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/phoenix/socketAdapter.js",
+     "chars": 2915
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/createBrowserClient.js",
+     "chars": 2912
+    },
+    {
+     "source": "node_modules/@supabase/functions-js/dist/module/types.js",
+     "chars": 2763
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/constants.js",
+     "chars": 2220
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/warnDeprecatedPackage.js",
+     "chars": 2169
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/utils/helpers.js",
+     "chars": 1701
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js",
+     "chars": 1533
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/lib/constants.js",
+     "chars": 1400
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js",
+     "chars": 1168
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/polyfills.js",
+     "chars": 743
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/index.js",
+     "chars": 731
+    },
+    {
+     "source": "node_modules/@supabase/supabase-js/dist/tracingRegistry.mjs",
+     "chars": 694
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/types.js",
+     "chars": 591
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/warnOnce.js",
+     "chars": 591
+    },
+    {
+     "source": "node_modules/@supabase/realtime-js/dist/module/lib/version.js",
+     "chars": 483
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/version.js",
+     "chars": 483
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/index.js",
+     "chars": 452
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/lib/local-storage.js",
+     "chars": 440
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/utils/constants.js",
+     "chars": 338
+    },
+    {
+     "source": "node_modules/@supabase/functions-js/dist/module/helper.js",
+     "chars": 203
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/AuthAdminApi.js",
+     "chars": 153
+    },
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/AuthClient.js",
+     "chars": 141
+    },
+    {
+     "source": "node_modules/@supabase/ssr/dist/module/version.js",
+     "chars": 68
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/255-fe2e1d2fa265e25d.js",
+   "raw": 174412,
+   "map": true,
+   "sourceCount": 144,
+   "groups": [
+    {
+     "group": "other",
+     "chars": 433617
+    },
+    {
+     "group": "next",
+     "chars": 109752
+    },
+    {
+     "group": "@swc/helpers",
+     "chars": 1881
+    }
+   ],
+   "sources": [
+    {
+     "source": "node_modules/next/dist/compiled/react-server-dom-webpack/cjs/react-server-dom-webpack-client.browser.production.js",
+     "chars": 62049
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/ppr-navigations.ts",
+     "chars": 49852
+    },
+    {
+     "source": "../../../src/client/components/layout-router.tsx",
+     "chars": 25057
+    },
+    {
+     "source": "../../../src/client/components/app-router.tsx",
+     "chars": 22124
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/navigate-reducer.ts",
+     "chars": 19310
+    },
+    {
+     "source": "node_modules/next/dist/compiled/react/cjs/react.production.js",
+     "chars": 16897
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/fetch-server-response.ts",
+     "chars": 15572
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/prefetch-cache-utils.ts",
+     "chars": 15041
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/server-action-reducer.ts",
+     "chars": 14745
+    },
+    {
+     "source": "../../../src/client/components/links.ts",
+     "chars": 13766
+    },
+    {
+     "source": "../../../src/client/components/app-router-instance.ts",
+     "chars": 13458
+    },
+    {
+     "source": "../../src/client/app-index.tsx",
+     "chars": 10440
+    },
+    {
+     "source": "node_modules/next/dist/compiled/scheduler/cjs/scheduler.production.js",
+     "chars": 10181
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/aliased-prefetch-navigations.ts",
+     "chars": 9299
+    },
+    {
+     "source": "../../../src/client/components/navigation.ts",
+     "chars": 8927
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/router-reducer-types.ts",
+     "chars": 8817
+    },
+    {
+     "source": "../../src/client/route-params.ts",
+     "chars": 7075
+    },
+    {
+     "source": "node_modules/next/dist/compiled/react-dom/cjs/react-dom.production.js",
+     "chars": 6699
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/fill-lazy-items-till-leaf-with-head.ts",
+     "chars": 6220
+    },
+    {
+     "source": "../../src/client/flight-data-helpers.ts",
+     "chars": 5947
+    },
+    {
+     "source": "../../../src/client/components/segment-cache.ts",
+     "chars": 5924
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/create-initial-router-state.ts",
+     "chars": 5869
+    },
+    {
+     "source": "../../../../src/client/components/http-access-fallback/error-boundary.tsx",
+     "chars": 5702
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/refetch-inactive-parallel-segments.ts",
+     "chars": 5433
+    },
+    {
+     "source": "../../../src/shared/lib/app-router-context.shared-runtime.ts",
+     "chars": 5326
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/fill-cache-with-new-subtree-data.ts",
+     "chars": 5211
+    },
+    {
+     "source": "../../../../src/shared/lib/segment-cache/segment-value-encoding.ts",
+     "chars": 5115
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/refresh-reducer.ts",
+     "chars": 4890
+    },
+    {
+     "source": "../../../src/client/components/error-boundary.tsx",
+     "chars": 4890
+    },
+    {
+     "source": "../../../src/client/react-client-callbacks/error-boundary-callbacks.ts",
+     "chars": 4758
+    },
+    {
+     "source": "../../../src/client/components/bfcache.ts",
+     "chars": 4741
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/compute-changed-path.ts",
+     "chars": 4595
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/hmr-refresh-reducer.ts",
+     "chars": 4140
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/set-cache-busting-search-param.ts",
+     "chars": 3914
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/apply-router-state-patch-to-tree.ts",
+     "chars": 3827
+    },
+    {
+     "source": "../../../src/client/components/redirect.ts",
+     "chars": 3767
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/handle-mutable.ts",
+     "chars": 3274
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/interception-routes.ts",
+     "chars": 3003
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/server-patch-reducer.ts",
+     "chars": 2885
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/clear-cache-node-data-for-segment-path.ts",
+     "chars": 2771
+    },
+    {
+     "source": "../../../src/client/components/client-page.tsx",
+     "chars": 2649
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/cache-busting-search-param.ts",
+     "chars": 2642
+    },
+    {
+     "source": "node_modules/next/dist/compiled/process/browser.js",
+     "chars": 2442
+    },
+    {
+     "source": "../../../src/client/components/app-router-announcer.tsx",
+     "chars": 2420
+    },
+    {
+     "source": "node_modules/next/dist/lib/is-error.js",
+     "chars": 2389
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/app-paths.ts",
+     "chars": 2367
+    },
+    {
+     "source": "../../../src/client/components/navigation-untracked.ts",
+     "chars": 2317
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/disable-smooth-scroll.ts",
+     "chars": 2316
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/invalidate-cache-below-flight-segmentpath.ts",
+     "chars": 2301
+    },
+    {
+     "source": "../../../src/shared/lib/server-reference-info.ts",
+     "chars": 2289
+    },
+    {
+     "source": "../../../src/client/components/redirect-boundary.tsx",
+     "chars": 2169
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/find-head-in-cache.ts",
+     "chars": 2157
+    },
+    {
+     "source": "../../src/client/app-bootstrap.ts",
+     "chars": 2137
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/apply-flight-data.ts",
+     "chars": 2134
+    },
+    {
+     "source": "../../../src/client/components/use-action-queue.ts",
+     "chars": 2111
+    },
+    {
+     "source": "../../../src/client/components/client-segment.tsx",
+     "chars": 2068
+    },
+    {
+     "source": "../../src/client/app-webpack.ts",
+     "chars": 2049
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/restore-reducer.ts",
+     "chars": 1999
+    },
+    {
+     "source": "../../../../src/client/components/errors/graceful-degrade-boundary.tsx",
+     "chars": 1963
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/router-reducer.ts",
+     "chars": 1920
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/is-navigating-to-new-root-layout.ts",
+     "chars": 1908
+    },
+    {
+     "source": "../../../src/client/request/search-params.browser.prod.ts",
+     "chars": 1854
+    },
+    {
+     "source": "../../../src/lib/framework/boundary-components.tsx",
+     "chars": 1831
+    },
+    {
+     "source": "../../../src/client/components/promise-queue.ts",
+     "chars": 1805
+    },
+    {
+     "source": "../../../src/client/components/app-router-headers.ts",
+     "chars": 1760
+    },
+    {
+     "source": "../../../src/client/components/navigation.react-server.ts",
+     "chars": 1748
+    },
+    {
+     "source": "../../src/client/set-attributes-from-props.ts",
+     "chars": 1739
+    },
+    {
+     "source": "../../../src/client/components/nav-failure-handler.ts",
+     "chars": 1573
+    },
+    {
+     "source": "../../../../src/client/components/builtin/global-error.tsx",
+     "chars": 1545
+    },
+    {
+     "source": "../../../../src/client/components/http-access-fallback/http-access-fallback.ts",
+     "chars": 1511
+    },
+    {
+     "source": "../../../../src/shared/lib/utils/reflect-utils.ts",
+     "chars": 1439
+    },
+    {
+     "source": "../../../src/client/request/params.browser.prod.ts",
+     "chars": 1394
+    },
+    {
+     "source": "node_modules/next/dist/build/polyfills/polyfill-module.js",
+     "chars": 1380
+    },
+    {
+     "source": "node_modules/next/dist/compiled/react-dom/client.js",
+     "chars": 1373
+    },
+    {
+     "source": "node_modules/next/dist/compiled/react-dom/index.js",
+     "chars": 1359
+    },
+    {
+     "source": "../../../src/client/components/unauthorized.ts",
+     "chars": 1345
+    },
+    {
+     "source": "../../../src/client/components/forbidden.ts",
+     "chars": 1321
+    },
+    {
+     "source": "node_modules/next/dist/lib/require-instrumentation-client.js",
+     "chars": 1292
+    },
+    {
+     "source": "node_modules/@swc/helpers/esm/_interop_require_wildcard.js",
+     "chars": 1287
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/prefetch-reducer.ts",
+     "chars": 1274
+    },
+    {
+     "source": "../../../src/client/components/not-found.ts",
+     "chars": 1273
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/should-hard-navigate.ts",
+     "chars": 1232
+    },
+    {
+     "source": "../../src/client/app-find-source-map-url.ts",
+     "chars": 1173
+    },
+    {
+     "source": "../../../src/client/react-client-callbacks/on-recoverable-error.ts",
+     "chars": 1172
+    },
+    {
+     "source": "../../../src/client/components/redirect-error.ts",
+     "chars": 1164
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/is-bot.ts",
+     "chars": 1107
+    },
+    {
+     "source": "node_modules/next/dist/lib/framework/boundary-constants.js",
+     "chars": 1064
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/handle-segment-mismatch.ts",
+     "chars": 1059
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/invalidate-cache-by-router-state.ts",
+     "chars": 1015
+    },
+    {
+     "source": "node_modules/next/dist/compiled/react/cjs/react-jsx-runtime.production.js",
+     "chars": 976
+    },
+    {
+     "source": "../../src/client/app-build-id.ts",
+     "chars": 964
+    },
+    {
+     "source": "../../src/client/assign-location.ts",
+     "chars": 959
+    },
+    {
+     "source": "../../../src/client/components/unrecognized-action-error.ts",
+     "chars": 954
+    },
+    {
+     "source": "../../../../src/client/components/errors/root-error-boundary.tsx",
+     "chars": 952
+    },
+    {
+     "source": "../../../../../src/client/components/router-reducer/reducers/has-interception-route-in-current-tree.ts",
+     "chars": 907
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/html-bots.ts",
+     "chars": 872
+    },
+    {
+     "source": "../../../src/shared/lib/hash.ts",
+     "chars": 866
+    },
+    {
+     "source": "../../src/client/app-next.ts",
+     "chars": 837
+    },
+    {
+     "source": "../../src/client/normalize-trailing-slash.ts",
+     "chars": 836
+    },
+    {
+     "source": "../../../src/shared/lib/segment.ts",
+     "chars": 832
+    },
+    {
+     "source": "../../../src/shared/lib/server-inserted-html.shared-runtime.tsx",
+     "chars": 806
+    },
+    {
+     "source": "../../../src/client/components/unstable-rethrow.ts",
+     "chars": 805
+    },
+    {
+     "source": "../../../../src/client/components/metadata/async-metadata.tsx",
+     "chars": 789
+    },
+    {
+     "source": "../../../../src/shared/lib/lazy-dynamic/bailout-to-csr.ts",
+     "chars": 786
+    },
+    {
+     "source": "../../../../src/client/components/router-reducer/create-router-cache-key.ts",
+     "chars": 775
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/parse-path.ts",
+     "chars": 758
+    },
+    {
+     "source": "../../../src/shared/lib/is-plain-object.ts",
+     "chars": 674
+    },
+    {
+     "source": "../../../src/client/components/handle-isr-error.tsx",
+     "chars": 672
+    },
+    {
+     "source": "../../../../src/lib/metadata/generate/icon-mark.tsx",
+     "chars": 654
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/path-has-prefix.ts",
+     "chars": 553
+    },
+    {
+     "source": "../../../src/client/components/is-next-router-error.ts",
+     "chars": 546
+    },
+    {
+     "source": "../../../src/shared/lib/hooks-client-context.shared-runtime.ts",
+     "chars": 534
+    },
+    {
+     "source": "../../../src/client/components/match-segments.ts",
+     "chars": 534
+    },
+    {
+     "source": "../../src/client/app-call-server.ts",
+     "chars": 507
+    },
+    {
+     "source": "../../src/client/remove-base-path.ts",
+     "chars": 478
+    },
+    {
+     "source": "node_modules/next/dist/build/deployment-id.js",
+     "chars": 466
+    },
+    {
+     "source": "../../../src/shared/lib/head-manager-context.shared-runtime.ts",
+     "chars": 461
+    },
+    {
+     "source": "../../src/client/add-base-path.ts",
+     "chars": 445
+    },
+    {
+     "source": "../../../../../src/shared/lib/router/utils/add-path-prefix.ts",
+     "chars": 391
+    },
+    {
+     "source": "../../../src/client/request/search-params.browser.ts",
+     "chars": 385
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/4bd1b696-ec67ac596534aad8.js",
+   "raw": 173073,
+   "map": true,
+   "sourceCount": 1,
+   "groups": [
+    {
+     "group": "next",
+     "chars": 530233
+    }
+   ],
+   "sources": [
+    {
+     "source": "node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js",
+     "chars": 530233
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/polyfills-42372ed130431b0a.js",
+   "raw": 112594,
+   "map": false
+  },
+  {
+   "file": "static/chunks/44530001-fd383c89db3c0c2a.js",
+   "raw": 67642,
+   "map": true,
+   "sourceCount": 1,
+   "groups": [
+    {
+     "group": "@supabase/auth-js",
+     "chars": 278248
+    }
+   ],
+   "sources": [
+    {
+     "source": "node_modules/@supabase/auth-js/dist/module/GoTrueClient.js",
+     "chars": 278248
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/634-3ed6ef92db478758.js",
+   "raw": 53368,
+   "map": true,
+   "sourceCount": 96,
+   "groups": [
+    {
+     "group": "other",
+     "chars": 126300
+    },
+    {
+     "group": "qrcode",
+     "chars": 72625
+    },
+    {
+     "group": "dijkstrajs",
+     "chars": 5206
+    },
+    {
+     "group": "@swc/helpers",
+     "chars": 233
+    },
+    {
+     "group": "next",
+     "chars": 224
+    }
+   ],
+   "sources": [
+    {
+     "source": "../../../src/shared/lib/get-img-props.ts",
+     "chars": 23882
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/qrcode.js",
+     "chars": 15128
+    },
+    {
+     "source": "../../src/client/image-component.tsx",
+     "chars": 13236
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/segments.js",
+     "chars": 9331
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/mask-pattern.js",
+     "chars": 6101
+    },
+    {
+     "source": "../../../src/shared/lib/head.tsx",
+     "chars": 5573
+    },
+    {
+     "source": "node_modules/dijkstrajs/dijkstra.js",
+     "chars": 5206
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/version.js",
+     "chars": 4928
+    },
+    {
+     "source": "../../../src/shared/lib/image-config.ts",
+     "chars": 4848
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/mode.js",
+     "chars": 3983
+    },
+    {
+     "source": "../../../src/shared/lib/image-loader.ts",
+     "chars": 3855
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/error-correction-code.js",
+     "chars": 3415
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/alignment-pattern.js",
+     "chars": 2996
+    },
+    {
+     "source": "node_modules/qrcode/lib/renderer/utils.js",
+     "chars": 2894
+    },
+    {
+     "source": "../../../src/icons/settings.ts",
+     "chars": 2371
+    },
+    {
+     "source": "../../../src/shared/lib/side-effect.tsx",
+     "chars": 2327
+    },
+    {
+     "source": "../../src/client/use-merged-ref.ts",
+     "chars": 2319
+    },
+    {
+     "source": "../../../src/icons/sliders-horizontal.ts",
+     "chars": 2030
+    },
+    {
+     "source": "../../../src/icons/fingerprint.ts",
+     "chars": 2002
+    },
+    {
+     "source": "node_modules/qrcode/lib/renderer/svg-tag.js",
+     "chars": 1971
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/galois-field.js",
+     "chars": 1899
+    },
+    {
+     "source": "node_modules/qrcode/lib/browser.js",
+     "chars": 1886
+    },
+    {
+     "source": "../../../src/icons/calculator.ts",
+     "chars": 1842
+    },
+    {
+     "source": "../../../src/icons/sparkles.ts",
+     "chars": 1837
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/alphanumeric-data.js",
+     "chars": 1822
+    },
+    {
+     "source": "../../../src/icons/eye-off.ts",
+     "chars": 1684
+    },
+    {
+     "source": "../../../src/icons/sun.ts",
+     "chars": 1679
+    },
+    {
+     "source": "../../src/Icon.ts",
+     "chars": 1645
+    },
+    {
+     "source": "../../../src/icons/building-2.ts",
+     "chars": 1628
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/reed-solomon-encoder.js",
+     "chars": 1625
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/utils.js",
+     "chars": 1621
+    },
+    {
+     "source": "../../../src/icons/phone.ts",
+     "chars": 1595
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/polynomial.js",
+     "chars": 1589
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/kanji-data.js",
+     "chars": 1584
+    },
+    {
+     "source": "../../../src/icons/car-front.ts",
+     "chars": 1565
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/bit-matrix.js",
+     "chars": 1501
+    },
+    {
+     "source": "node_modules/qrcode/lib/renderer/canvas.js",
+     "chars": 1501
+    },
+    {
+     "source": "../../../src/icons/layout-dashboard.ts",
+     "chars": 1497
+    },
+    {
+     "source": "../../../src/icons/image-plus.ts",
+     "chars": 1474
+    },
+    {
+     "source": "../../../src/icons/share-2.ts",
+     "chars": 1472
+    },
+    {
+     "source": "../../../src/icons/scale.ts",
+     "chars": 1471
+    },
+    {
+     "source": "../../../src/icons/printer.ts",
+     "chars": 1418
+    },
+    {
+     "source": "../../../src/shared/lib/image-external.tsx",
+     "chars": 1410
+    },
+    {
+     "source": "../../../src/shared/lib/image-blur-svg.ts",
+     "chars": 1359
+    },
+    {
+     "source": "../../../src/icons/bell.ts",
+     "chars": 1340
+    },
+    {
+     "source": "../../../src/icons/send.ts",
+     "chars": 1340
+    },
+    {
+     "source": "../../../../../shared/src/utils.ts",
+     "chars": 1325
+    },
+    {
+     "source": "../../../src/icons/maximize.ts",
+     "chars": 1311
+    },
+    {
+     "source": "../../../src/icons/zap.ts",
+     "chars": 1283
+    },
+    {
+     "source": "../../../src/icons/map-pin.ts",
+     "chars": 1277
+    },
+    {
+     "source": "../../../src/icons/eye.ts",
+     "chars": 1262
+    },
+    {
+     "source": "../../../src/icons/camera.ts",
+     "chars": 1254
+    },
+    {
+     "source": "../../../src/icons/heart.ts",
+     "chars": 1246
+    },
+    {
+     "source": "../../../src/icons/external-link.ts",
+     "chars": 1232
+    },
+    {
+     "source": "../../../src/icons/chart-column.ts",
+     "chars": 1221
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/numeric-data.js",
+     "chars": 1211
+    },
+    {
+     "source": "../../../src/icons/menu.ts",
+     "chars": 1209
+    },
+    {
+     "source": "../../../src/icons/circle-help.ts",
+     "chars": 1204
+    },
+    {
+     "source": "../../../src/icons/flag.ts",
+     "chars": 1153
+    },
+    {
+     "source": "../../../src/icons/credit-card.ts",
+     "chars": 1145
+    },
+    {
+     "source": "../../../src/icons/mail.ts",
+     "chars": 1143
+    },
+    {
+     "source": "../../../src/icons/trending-down.ts",
+     "chars": 1140
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/format-info.js",
+     "chars": 1126
+    },
+    {
+     "source": "../../../src/icons/rotate-ccw.ts",
+     "chars": 1112
+    },
+    {
+     "source": "../../../src/icons/info.ts",
+     "chars": 1105
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/regex.js",
+     "chars": 1084
+    },
+    {
+     "source": "../../../src/icons/message-square.ts",
+     "chars": 1082
+    },
+    {
+     "source": "../../../src/icons/user-round.ts",
+     "chars": 1074
+    },
+    {
+     "source": "../../../src/icons/clock.ts",
+     "chars": 1067
+    },
+    {
+     "source": "../../../src/icons/search.ts",
+     "chars": 1044
+    },
+    {
+     "source": "../../../src/icons/arrow-right.ts",
+     "chars": 1033
+    },
+    {
+     "source": "../../../src/icons/arrow-left.ts",
+     "chars": 1033
+    },
+    {
+     "source": "../../../src/icons/message-circle.ts",
+     "chars": 1011
+    },
+    {
+     "source": "../../../src/icons/plus.ts",
+     "chars": 993
+    },
+    {
+     "source": "../../../src/icons/x.ts",
+     "chars": 986
+    },
+    {
+     "source": "../../../src/icons/moon.ts",
+     "chars": 973
+    },
+    {
+     "source": "../../../src/icons/chevron-left.ts",
+     "chars": 965
+    },
+    {
+     "source": "../../../src/icons/chevron-right.ts",
+     "chars": 965
+    },
+    {
+     "source": "../../../src/icons/chevron-down.ts",
+     "chars": 959
+    },
+    {
+     "source": "../../../src/icons/chevron-up.ts",
+     "chars": 950
+    },
+    {
+     "source": "../../../src/icons/check.ts",
+     "chars": 930
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/error-correction-level.js",
+     "chars": 893
+    },
+    {
+     "source": "../../src/createLucideIcon.ts",
+     "chars": 757
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/bit-buffer.js",
+     "chars": 719
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/byte-data.js",
+     "chars": 675
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/finder-pattern.js",
+     "chars": 599
+    },
+    {
+     "source": "../../../src/shared/lib/image-config-context.shared-runtime.ts",
+     "chars": 338
+    },
+    {
+     "source": "node_modules/qrcode/lib/can-promise.js",
+     "chars": 275
+    },
+    {
+     "source": "node_modules/qrcode/lib/core/version-check.js",
+     "chars": 268
+    },
+    {
+     "source": "../../../src/shared/lib/router-context.shared-runtime.ts",
+     "chars": 245
+    },
+    {
+     "source": "node_modules/@swc/helpers/esm/_tagged_template_literal.js",
+     "chars": 233
+    },
+    {
+     "source": "../../src/defaultAttributes.ts",
+     "chars": 223
+    },
+    {
+     "source": "../../../src/shared/lib/amp-context.shared-runtime.ts",
+     "chars": 200
+    },
+    {
+     "source": "../../../src/shared/lib/amp-mode.ts",
+     "chars": 151
+    },
+    {
+     "source": "node_modules/next/dist/api/image.js",
+     "chars": 136
+    },
+    {
+     "source": "node_modules/next/dist/api/navigation.js",
+     "chars": 88
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/app/layout-d0a4ea35fb85e614.js",
+   "raw": 6941,
+   "map": true,
+   "sourceCount": 9,
+   "groups": [
+    {
+     "group": "other",
+     "chars": 13820
+    },
+    {
+     "group": "src/lib",
+     "chars": 1404
+    },
+    {
+     "group": "src/components",
+     "chars": 1077
+    },
+    {
+     "group": "next",
+     "chars": 113
+    },
+    {
+     "group": "app",
+     "chars": 39
+    },
+    {
+     "group": "@fontsource-variable/inter",
+     "chars": 39
+    }
+   ],
+   "sources": [
+    {
+     "source": "../../src/client/script.tsx",
+     "chars": 11928
+    },
+    {
+     "source": "src/lib/cookie-consent.ts",
+     "chars": 1404
+    },
+    {
+     "source": "src/components/AdSenseScript.tsx",
+     "chars": 1077
+    },
+    {
+     "source": "../../../src/shared/lib/htmlescape.ts",
+     "chars": 863
+    },
+    {
+     "source": "../../src/client/request-idle-callback.ts",
+     "chars": 630
+    },
+    {
+     "source": "",
+     "chars": 399
+    },
+    {
+     "source": "node_modules/next/dist/api/script.js",
+     "chars": 113
+    },
+    {
+     "source": "app/globals.css",
+     "chars": 39
+    },
+    {
+     "source": "node_modules/@fontsource-variable/inter/index.css",
+     "chars": 39
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/webpack-86352f1549a79023.js",
+   "raw": 3592,
+   "map": true,
+   "sourceCount": 19,
+   "groups": [
+    {
+     "group": "other",
+     "chars": 10033
+    }
+   ],
+   "sources": [
+    {
+     "source": "webpack/runtime/jsonp chunk loading",
+     "chars": 3191
+    },
+    {
+     "source": "webpack/runtime/load script",
+     "chars": 1523
+    },
+    {
+     "source": "webpack/runtime/create fake namespace object",
+     "chars": 1141
+    },
+    {
+     "source": "webpack/runtime/chunk loaded",
+     "chars": 886
+    },
+    {
+     "source": "webpack/bootstrap",
+     "chars": 842
+    },
+    {
+     "source": "webpack/runtime/trusted types policy",
+     "chars": 387
+    },
+    {
+     "source": "webpack/runtime/ensure chunk",
+     "chars": 326
+    },
+    {
+     "source": "webpack/runtime/define property getters",
+     "chars": 308
+    },
+    {
+     "source": "webpack/runtime/get javascript chunk filename",
+     "chars": 300
+    },
+    {
+     "source": "webpack/runtime/make namespace object",
+     "chars": 274
+    },
+    {
+     "source": "webpack/runtime/compat get default export",
+     "chars": 267
+    },
+    {
+     "source": "webpack/runtime/global",
+     "chars": 221
+    },
+    {
+     "source": "webpack/runtime/get mini-css chunk filename",
+     "chars": 163
+    },
+    {
+     "source": "webpack/runtime/hasOwnProperty shorthand",
+     "chars": 88
+    },
+    {
+     "source": "webpack/runtime/trusted types script url",
+     "chars": 82
+    },
+    {
+     "source": "webpack/runtime/publicPath",
+     "chars": 34
+    },
+    {
+     "source": "webpack/before-startup",
+     "chars": 0
+    },
+    {
+     "source": "webpack/startup",
+     "chars": 0
+    },
+    {
+     "source": "webpack/after-startup",
+     "chars": 0
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/main-app-84e4dd5184f73b47.js",
+   "raw": 567,
+   "map": true,
+   "sourceCount": 2,
+   "groups": [
+    {
+     "group": "other",
+     "chars": 1264
+    }
+   ],
+   "sources": [
+    {
+     "source": "",
+     "chars": 1249
+    },
+    {
+     "source": "ignored|C:\\Users\\karlo\\OneDrive\\Desktop\\autkucar\\node_modules\\next\\dist\\lib|private-next-instrumentation-client",
+     "chars": 15
+    }
+   ]
+  },
+  {
+   "file": "static/chunks/app/page-e98fdc948671acf9.js",
+   "raw": 255,
+   "map": true,
+   "sourceCount": 1,
+   "groups": [
+    {
+     "group": "other",
+     "chars": 135
+    }
+   ],
+   "sources": [
+    {
+     "source": "",
+     "chars": 135
+    }
+   ]
+  }
+ ]
+}

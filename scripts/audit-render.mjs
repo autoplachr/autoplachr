@@ -25,9 +25,9 @@ const CORE = [
   ["home", "/"],
   ["catalog", "/rabljena-vozila"],
   ["catalog-bmw", "/rabljena-vozila?marka=bmw"],
-  ["detail-bmw", "/oglas/bmw-320d-g20-m-sport-xdrive-2021-zagreb-g20"],
-  ["detail-skoda", "/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia"],
-  ["detail-porsche", "/oglas/porsche-macan-s-2020-zagreb-macan"],
+  ["detail-bmw", "/oglas/bmw-serija-3-d-g20-m-sport-xdrive-2021-g20"],
+  ["detail-skoda", "/oglas/skoda-octavia-rs-2-0-tsi-2022-octavia"],
+  ["detail-porsche", "/oglas/porsche-macan-s-2020-macan"],
   ["autokuce", "/autokuce"],
   ["dealer", "/autokuce/auto-centar-horvat"],
   ["ppmv", "/ppmv-kalkulator"],
@@ -38,7 +38,7 @@ const CORE = [
   ["uvjeti", "/uvjeti-koristenja"],
   ["privatnost", "/privatnost"],
   ["kolacici", "/kolacici"],
-  ["legacy-redirect", "/?oglas=bmw-320d-g20-m-sport-xdrive-2021-zagreb-g20"],
+  ["legacy-redirect", "/?oglas=bmw-serija-3-d-g20-m-sport-xdrive-2021-g20"],
 ];
 const VIEWPORTS = [["desktop", 1440, 900], ["mobile", 390, 844]];
 const report = { base, generatedAt: new Date().toISOString(), core: {}, sitemap: {}, summary: {} };

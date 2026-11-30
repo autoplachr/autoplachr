@@ -40,9 +40,9 @@ overrides under `html.dark`). Light values are fixed:
 | `--ap-divider` | `#F1F3F5` | Dividers inside a card or the rail |
 | `--ap-ink` | `#111318` | Primary text, primary CTA fill, active pill, slider rail |
 | `--ap-ink-hover` | `#1F242D` | Primary CTA hover |
-| `--ap-text-2` | `#6B7280` | Secondary text |
-| `--ap-mute` | `#8C93A0` | Eyebrows, uppercase section labels |
-| `--ap-faint` | `#9CA3AF` | Counts, spec captions, placeholders |
+| `--ap-text-2` | `#5F6672` | Secondary text (5.78:1 on white, 5.35:1 on canvas) |
+| `--ap-mute` | `#626B7A` | Eyebrows, uppercase section labels (5.38:1 on white, 4.98:1 on canvas) |
+| `--ap-faint` | `#667085` | Counts, spec captions, placeholders (4.97:1 on white, 4.60:1 on canvas) |
 | `--ap-accent` | `#1D4ED8` | Adriatic Cobalt: primary brand accent (see below) |
 | `--ap-accent-hover` | `#1E40AF` | Cobalt hover/pressed |
 | `--ap-accent-2` / `--ap-focus` | `#2563EB` | Lighter cobalt: focus rings, text links |
@@ -50,7 +50,7 @@ overrides under `html.dark`). Light values are fixed:
 | `--ap-warm` | `#D97706` | Warm secondary accent: price-drop icons, editorial highlights |
 | `--ap-warm-ink` | `#B45309` | Warm text on tint (AA contrast at 11–13 px) |
 | `--ap-tag-bg` | `#FFF7ED` | Warm soft tint behind `Reg. MM/YYYY`, `PDV (R1)`, price-drop tags |
-| `--ap-deal` | `#22C55E` | `Dobra cijena` pill (white text) |
+| `--ap-deal` | `#22C55E` | `Dobra cijena` pill (ink `#111318` text, 8.15:1 on the pill) |
 
 `Odlična cijena` is a white `#FFFFFF` pill with `#111318` text.
 
@@ -66,6 +66,8 @@ overrides under `html.dark`). Light values are fixed:
    price-drop indicators and rare editorial highlights. Small warm text uses `#B45309`.
 
 Never tint whole sections cobalt or warm. Never use either accent for fake urgency.
+Text links, icon buttons and focus rings share one cobalt (`--ap-focus` / legacy
+`--accent` = `#2563EB`); a link must not hover to ink while its focus ring is cobalt.
 
 ### No banners above the marketplace (revoked in v1.1.0-rc3)
 
@@ -159,7 +161,7 @@ exclamation marks, no urgency badges, no stock-photo people.
    gets a geometric two-letter monogram. These are simplified identification marks, not
    official artwork. The detailed `BrandLogo` emblems are only for ≥ 24 px surfaces.
 
-**Catalogue header**: eyebrow `AUTOPLAC.HR · RABLJENA VOZILA` (`11px`, `0.1em`, `#8C93A0`),
+**Catalogue header**: eyebrow `AUTOPLAC.HR · RABLJENA VOZILA` (`11px`, `0.1em`, `--ap-mute`),
 H1 `{n} vozila u ponudi` (`26px` / `lg:30px`, bold, `-0.025em`, tabular), and on the right a
 `w-64 h-9` pill search (`Pretraži marku, model ili opremu...`) next to `Sortiraj`. Layout
 container: `max-w-[1400px] mx-auto px-4 lg:px-8 pt-6 pb-16`; the rail is a sticky white

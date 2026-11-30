@@ -1,0 +1,42 @@
+{
+ "meta": {
+  "recordedAt": "2026-11-30T01:25:36.629Z",
+  "frozenNow": "2026-11-30T12:00:00.000Z",
+  "head": "7d4b046bed80b35a9599928d9a0be83f8dee1cf5",
+  "note": "F = HEAD plus the uncommitted working tree at task 2"
+ },
+ "data": {
+  "app/account.tsx": [
+   "autoplac.local-demo.v1"
+  ],
+  "app/detail.tsx": [
+   "autoplac.buyer-thread.",
+   "autoplac.view."
+  ],
+  "app/layout.tsx": [
+   "autoplac.theme"
+  ],
+  "app/lead-session.ts": [
+   "autoplac.lead-session"
+  ],
+  "app/local-demo.ts": [
+   "autoplac.local-demo.v1"
+  ],
+  "app/marketplace.tsx": [
+   "autoplac.inventory",
+   "autoplac.local-demo.v1",
+   "autoplac.saved"
+  ],
+  "app/session-sync.ts": [
+   "autoplac.saved"
+  ],
+  "src/components/Navbar.tsx": [
+   "autoplac.theme"
+  ],
+  "src/lib/cookie-consent.ts": [
+   "autoplac.cookies.v1",
+   "autoplac_cookie_consent",
+   "autoplac_cookie_consent_v1"
+  ]
+ }
+}

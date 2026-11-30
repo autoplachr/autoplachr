@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { isListingUuid, staticCatalogVehicles } from "./seo";
+import { extractVehicleIdFromParam } from "./vehicle-slug";
 import { mapListingRow } from "./supabase/listing-row";
 
 function publicDb() {
@@ -23,14 +24,34 @@ async function mapPublicListings(db: SupabaseClient, rows: Record<string, unknow
 
 export const getPublicListing = cache(async (id: string) => {
   const db = publicDb();
-  if (!db || !isListingUuid(id)) return;
+  if (!db) return;
+  // The Postgres `id` column is uuid, so an SEO slug (e.g. bmw-serija-3-…-8a6fff46)
+  // must never reach `.eq("id", …)` — PostgREST rejects it with 22P02 (invalid
+  // uuid syntax). Full UUIDs query exactly; slug prefixes resolve through a
+  // native uuid range query (no cast, no RPC), matching exactly one id block.
+  const isUuid = isListingUuid(id);
+  const prefix = isUuid ? null : extractVehicleIdFromParam(id);
+  if (!isUuid && !(prefix && /^[a-f\d]{8}$/.test(prefix))) return;
   try {
-    const { data, error } = await db.from("listings").select("*").eq("status", "active").eq("id", id).maybeSingle();
-    if (error) {
-      console.error("public listing", id, error.code);
+    let query = db.from("listings").select("*").eq("status", "active");
+    if (isUuid) {
+      const single = await query.eq("id", id).maybeSingle();
+      if (single.error) {
+        console.error("public listing", id, single.error.code);
+        return;
+      }
+      return (await mapPublicListings(db, single.data ? [single.data] : []))[0];
+    }
+    const range = await query
+      .gte("id", `${prefix}-0000-0000-0000-000000000000`)
+      .lte("id", `${prefix}-ffff-ffff-ffff-ffffffffffff`)
+      .order("created_at", { ascending: false })
+      .limit(2);
+    if (range.error) {
+      console.error("public listing prefix", prefix, range.error.code);
       return;
     }
-    return (await mapPublicListings(db, data ? [data] : []))[0];
+    return (await mapPublicListings(db, range.data?.slice(0, 1) ?? []))[0];
   } catch (cause) {
     // A transient Supabase/network failure must render a clean 404, never a 500.
     console.error("public listing load failed", id, cause instanceof Error ? cause.message : cause);

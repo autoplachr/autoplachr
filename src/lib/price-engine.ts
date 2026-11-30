@@ -1061,14 +1061,14 @@ export function evaluateMarketPrice(input: MarketValuationInput): MarketValuatio
     }
   };
 
-  if (hasCvh) addTrustFactor("cvh", "Potvrđeni kilometri (CVH)", 0.035, "CVH", "Potvrda CVH", "Bez potvrde", "Službena potvrda stanja brojila kilometara u RH povećava povjerenje kupaca (+3,5%).");
-  if (isFirstOwner) addTrustFactor("owner", "1. vlasnik", 0.03, "1. vlasnik", "Prvi vlasnik", "Više vlasnika", "Vozilo od prvog vlasnika s jasnim podrijetlom ostvaruje veću prodajnu cijenu (+3,0%).");
+  if (hasCvh) addTrustFactor("cvh", "Potvrđeni kilometri (CVH)", 0.035, "CVH", "Potvrda CVH", "Bez potvrde", "Službena potvrda stanja brojila kilometara u RH dio je procjene vrijednosti.");
+  if (isFirstOwner) addTrustFactor("owner", "1. vlasnik", 0.03, "1. vlasnik", "Prvi vlasnik", "Više vlasnika", "Podrijetlo od prvog vlasnika dio je procjene vrijednosti.");
   if (hasServiceBook) addTrustFactor("service", "Servisna knjiga", 0.025, "Servisna", "Priložena", "Nepoznata", "Dokumentirano redovno održavanje smanjuje rizik skrivenih troškova (+2,5%).");
   if (isVerifiedDealer) addTrustFactor("dealer", "Verificirana autokuća (pregled + jamstvo)", 0.06, "Autokuća", "Verificirani salon", "Privatna prodaja", "Poslovni prodavač pokriva prethodni pregled, detaliranje i zakonsko jamstvo uz maržu (+6,0%).");
   if (isArriving) addTrustFactor("arriving", "Vozilo u dolasku (čekanje isporuke)", -0.04, "U dolasku", "U dolasku", "Odmah dostupno", "Čekanje na isporuku i nemogućnost neposrednog pregleda snižavaju traženu cijenu (-4,0%).");
-  if (hasPdv) addTrustFactor("pdv", "Sustav PDV-a (R1 račun)", 0.035, "PDV (R1)", "R1 račun", "Bez R1", "Mogućnost odbitka pretporeza za pravne osobe i obrtnike (+3,5%).");
+  if (hasPdv) addTrustFactor("pdv", "Sustav PDV-a (R1 račun)", 0.035, "PDV (R1)", "R1 račun", "Bez R1", "Mogućnost odbitka pretporeza za pravne osobe i obrtnike dio je procjene.");
   else if (hasKupac) addTrustFactor("kupac", "Na ime kupca (bez pristojbe)", 0.015, "Na ime kupca", "Oslobođeno pristojbe", "Upravna pristojba", "Kupac ne plaća upravnu pristojbu na prijenos vlasništva (+1,5%).");
-  if (hasWarranty) addTrustFactor("jamstvo", "Pisano jamstvo 12 mjeseci", 0.035, "Jamstvo 12 mj.", "Pisano jamstvo", "Bez jamstva", "Pisano jamstvo od 12 mjeseci značajno smanjuje rizik kupca i podiže fer raspon (+3,5%).");
+  if (hasWarranty) addTrustFactor("jamstvo", "Pisano jamstvo 12 mjeseci", 0.035, "Jamstvo 12 mj.", "Pisano jamstvo", "Bez jamstva", "Pisano jamstvo od 12 mjeseci dio je procjene fer raspona.");
 
   if (remRegMonths > 2) {
     // Croatian registration reality: tehnički pregled + osiguranje stoje novcu, pa
@@ -1296,18 +1296,18 @@ export function publicPriceBadge(deltaPercent: number, showPriceBadge?: boolean)
 /** Private advisory shown only to the seller (dashboard / Step 3) when the public badge is hidden. */
 export function sellerAdvisoryText(deltaPercent: number, upperFairPrice: number): string | null {
   if (deltaPercent <= 18) return null;
-  return `Oglasi u tržišnom rasponu dobivaju 3,4× više poziva — preporučujemo cijenu do ${Math.round(upperFairPrice).toLocaleString("hr-HR")} €.`;
+  return `Cijena je iznad procijenjenog tržišnog raspona. Preporučena gornja granica: ${Math.round(upperFairPrice).toLocaleString("hr-HR")} €.`;
 }
 
 /** Estimated time-to-sell line below the Step 3 price slider. */
 export function timeToSellLine(deltaPercent: number, upperFairPrice: number, formatEuro: (value: number) => string): string {
   if (deltaPercent <= 8) {
-    return 'Procijenjeno vrijeme prodaje: ~14 dana · Dobivate značku "Tržišna cijena" i +40% više pregleda';
+    return "Cijena je unutar procijenjenog tržišnog raspona. Javna značka cijene prikazuje se samo uz vašu privolu.";
   }
   if (deltaPercent <= 18) {
-    return 'Procijenjeno vrijeme prodaje: ~30–45 dana · Oznaka "Viši cjenovni rang"';
+    return `Cijena je iznad procijenjenog tržišnog raspona. Privatna preporuka: do ${formatEuro(upperFairPrice)}.`;
   }
-  return `Procijenjeno vrijeme prodaje: 65+ dana · Javna značka cijene bit će skrivena (privatna preporuka: do ${formatEuro(upperFairPrice)})`;
+  return `Cijena je znatno iznad procijenjenog tržišnog raspona. Javna značka bit će skrivena (privatna preporuka: do ${formatEuro(upperFairPrice)}).`;
 }
 
 export function valuationInputFromVehicle(vehicle: Partial<Vehicle> & Pick<Vehicle, "make" | "model" | "km" | "kw" | "fuel" | "gear">): MarketValuationInput {

@@ -22,7 +22,7 @@ import {
 import { describeMarketDelta } from "../src/lib/price-engine";
 import { evaluateCalculatorPrice, readListingValuationParams } from "../src/lib/valuation-link";
 import { calculateCo2, ksToKw, kwToKs, resolveVehicleSpecs, type SpecFuel } from "../src/lib/spec-resolver";
-import { vehicleListingPath } from "../src/lib/seo";
+import { vehicleSeoPath } from "../src/lib/seo";
 
 const valuationFuels: readonly SpecFuel[] = ["Dizel", "Benzin", "Hibrid", "Plug-in hibrid", "Električni", "LPG"];
 
@@ -289,7 +289,7 @@ export function ValuationPage({
         <div>
           <span className="eyebrow">Hrvatski tržišni kalkulator</span>
           <h1 id="valuation-title" tabIndex={-1}>Procjena tržišne cijene vozila u RH</h1>
-          <p>Parametarski izračun vrijednosti za sve marke i godišta (1990.–2026.), prilagođen hrvatskim oglasnicima, verificiranim autokućama i troškovima uvoza (PPMV).</p>
+          <p>Parametarski izračun vrijednosti za sve marke i godišta iz kataloga, prilagođen hrvatskim oglasnicima, verificiranim autokućama i troškovima uvoza (PPMV).</p>
         </div>
         <button type="button" className="btn secondary" onClick={onOpenTax}>
           <Calculator size={16} /> Otvori PPMV kalkulator
@@ -348,7 +348,7 @@ export function ValuationPage({
                       applySpecs(make, effectiveModel, generation, val);
                     }
                   }}
-                  placeholder="npr. 2.0 TDI Elegance, 1.9 JTD, 52 kWh..."
+                  placeholder="npr. 2.0 TDI Elegance, 1.9 JTD, 52 kWh…"
                 />
               </label>
             )}
@@ -411,7 +411,7 @@ export function ValuationPage({
             </label>
             <label className="field">
               <span>Tražena cijena oglasa (€, neobavezno)</span>
-              <input className="tabular" type="number" min={0} max={2000000} value={askingPrice} onChange={e => setAskingPrice(e.target.value)} placeholder="Usporedi oglas" />
+              <input className="tabular" type="number" min={0} max={2000000} value={askingPrice} onChange={e => setAskingPrice(e.target.value)} placeholder="npr. 24.900" />
             </label>
           </div>
 
@@ -468,12 +468,12 @@ export function ValuationPage({
               <div /><div /><div /><div /><div /><span style={{ left: pinLeft + "%" }} />
             </div>
             <div className="scale-labels">
-              <span>Odlična</span>
+              <span>Ispod raspona</span>
               <span>Fer raspon</span>
-              <span>Visoka</span>
+              <span>Iznad raspona</span>
             </div>
 
-            <div className="valuation-tiers" aria-label="5 razina tržišne cijene">
+            <div className="valuation-tiers" role="group" aria-label="Razine tržišne cijene">
               {priceTiers.map(tier => (
                 <div key={tier.rank} className={`tier-row ${tier.tone}${activeTierRank === tier.rank ? " active" : ""}`}>
                   <span className="tier-name"><i className="tier-dot" aria-hidden="true" />{tier.label}</span>
@@ -532,20 +532,20 @@ export function ValuationPage({
             <div className="import-head">
               <h3><Info size={16} aria-hidden="true" /> Usporedba: Uvoz iz Njemačke + PPMV</h3>
             </div>
-            <div className="rounded-md border border-[var(--border)] bg-[var(--hover)] px-3 py-1">
-              <div className="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-zinc-800/70 last:border-b-0">
+            <div className="divide-y divide-(--ap-divider)">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-left text-[12px] text-[var(--muted)]">Okvirna cijena na DE oglasnicima</span>
                 <strong className="shrink-0 text-right font-semibold tabular-nums text-[13px] text-[var(--text)]">{euro(result.deEstimatedPriceEur)}</strong>
               </div>
-              <div className="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-zinc-800/70 last:border-b-0">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-left text-[12px] text-[var(--muted)]">Procijenjeni PPMV (trošarina u RH)</span>
                 <strong className="shrink-0 text-right font-semibold tabular-nums text-[13px] text-[var(--text)]">{euro(result.estimatedPpmvEur)}</strong>
               </div>
-              <div className="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-zinc-800/70 last:border-b-0">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-left text-[12px] text-[var(--muted)]">Ukupno s uvozom (DE + PPMV)</span>
                 <strong className="shrink-0 text-right font-semibold tabular-nums text-[13px] text-[var(--text)]">{euro(result.estimatedImportTotalEur)}</strong>
               </div>
-              <div className="flex items-center justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-zinc-800/70 last:border-b-0">
+              <div className="flex items-center justify-between gap-3 py-2">
                 <span className="text-left text-[12px] text-[var(--muted)]">Očekivana kilometraža za godište i gorivo</span>
                 <strong className="shrink-0 text-right font-semibold tabular-nums text-[13px] text-[var(--text)]">{number(result.expectedKm)} km</strong>
               </div>
@@ -568,7 +568,7 @@ export function ValuationPage({
                   <a
                     key={item.id}
                     className="valuation-match-card"
-                    href={vehicleListingPath(item.id)}
+                    href={vehicleSeoPath(item)}
                     onClick={e => onOpenListing(e, item.id)}
                   >
                     <div className="valuation-match-photo">

@@ -1,0 +1,1187 @@
+{
+ "kind": "visual-net",
+ "label": "before",
+ "routes": {
+  "home-mobile@1": {
+   "route": "/",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 1,
+   "requests": 25,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 1323162,
+   "imageRequests": 5,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 5,
+     "bytes": 1323162,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 653053,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4970,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "detail-mobile@1": {
+   "route": "/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 1,
+   "requests": 24,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 787920,
+   "imageRequests": 4,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 4,
+     "bytes": 787920,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 430297,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4966,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "prijava-mobile@1": {
+   "route": "/prijava",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 1,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 387558,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4966,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "autokuce-mobile@1": {
+   "route": "/autokuce",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 1,
+   "requests": 23,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 733982,
+   "imageRequests": 3,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 402030,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "cars-original": {
+     "requests": 3,
+     "bytes": 733982,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4968,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "racun-mobile@1": {
+   "route": "/racun",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 1,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 381551,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4965,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "home-mobile@2": {
+   "route": "/",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 2,
+   "requests": 25,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 1323162,
+   "imageRequests": 5,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 5,
+     "bytes": 1323162,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 653053,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4971,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "detail-mobile@2": {
+   "route": "/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 2,
+   "requests": 24,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 787920,
+   "imageRequests": 4,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 4,
+     "bytes": 787920,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 430297,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4967,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "prijava-mobile@2": {
+   "route": "/prijava",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 2,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 387558,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4967,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "autokuce-mobile@2": {
+   "route": "/autokuce",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 2,
+   "requests": 23,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 733982,
+   "imageRequests": 3,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 402030,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "cars-original": {
+     "requests": 3,
+     "bytes": 733982,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4964,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "racun-mobile@2": {
+   "route": "/racun",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 2,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 381551,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4967,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "home-mobile@3": {
+   "route": "/",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 3,
+   "requests": 25,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 1323162,
+   "imageRequests": 5,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 5,
+     "bytes": 1323162,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 653053,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4970,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "detail-mobile@3": {
+   "route": "/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 3,
+   "requests": 24,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 787920,
+   "imageRequests": 4,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 4,
+     "bytes": 787920,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 430297,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4968,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "prijava-mobile@3": {
+   "route": "/prijava",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 3,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 387558,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4970,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "autokuce-mobile@3": {
+   "route": "/autokuce",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 3,
+   "requests": 23,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 733982,
+   "imageRequests": 3,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 402030,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "cars-original": {
+     "requests": 3,
+     "bytes": 733982,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4963,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "racun-mobile@3": {
+   "route": "/racun",
+   "device": "mobile",
+   "width": 390,
+   "height": 844,
+   "dpr": 3,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 381551,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4964,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "home-desktop@1": {
+   "route": "/",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 1,
+   "requests": 35,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 3957985,
+   "imageRequests": 15,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 15,
+     "bytes": 3957985,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 653053,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4968,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "detail-desktop@1": {
+   "route": "/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 1,
+   "requests": 27,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 1667634,
+   "imageRequests": 7,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 7,
+     "bytes": 1667634,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 430297,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4965,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "prijava-desktop@1": {
+   "route": "/prijava",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 1,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 387558,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4968,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "autokuce-desktop@1": {
+   "route": "/autokuce",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 1,
+   "requests": 31,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 2440736,
+   "imageRequests": 11,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 402030,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "cars-original": {
+     "requests": 11,
+     "bytes": 2440736,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4971,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "racun-desktop@1": {
+   "route": "/racun",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 1,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 381551,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4970,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "home-desktop@2": {
+   "route": "/",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 2,
+   "requests": 35,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 3957985,
+   "imageRequests": 15,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 15,
+     "bytes": 3957985,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 653053,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4967,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "detail-desktop@2": {
+   "route": "/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 2,
+   "requests": 27,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 1667634,
+   "imageRequests": 7,
+   "document": null,
+   "classes": {
+    "cars-original": {
+     "requests": 7,
+     "bytes": 1667634,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 430297,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4969,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "prijava-desktop@2": {
+   "route": "/prijava",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 2,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 387558,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4968,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "autokuce-desktop@2": {
+   "route": "/autokuce",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 2,
+   "requests": 31,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 2440736,
+   "imageRequests": 11,
+   "document": null,
+   "classes": {
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "other": {
+     "requests": 2,
+     "bytes": 402030,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "cars-original": {
+     "requests": 11,
+     "bytes": 2440736,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4972,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  },
+  "racun-desktop@2": {
+   "route": "/racun",
+   "device": "desktop",
+   "width": 1440,
+   "height": 900,
+   "dpr": 2,
+   "requests": 20,
+   "apiRequests": [],
+   "supabaseRequests": 2,
+   "imageBytes": 0,
+   "imageRequests": 0,
+   "document": null,
+   "classes": {
+    "other": {
+     "requests": 2,
+     "bytes": 381551,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "next-static": {
+     "requests": 14,
+     "bytes": 1314533,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "font-next-media": {
+     "requests": 2,
+     "bytes": 133351,
+     "cacheControl": [
+      "null"
+     ]
+    },
+    "supabase": {
+     "requests": 2,
+     "bytes": 4969,
+     "cacheControl": [
+      "null"
+     ]
+    }
+   }
+  }
+ },
+ "updatedAt": "2026-11-30T00:57:40.833Z"
+}

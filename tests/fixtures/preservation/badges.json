@@ -1,0 +1,1944 @@
+{
+ "meta": {
+  "recordedAt": "2026-11-30T01:25:36.629Z",
+  "frozenNow": "2026-11-30T12:00:00.000Z",
+  "head": "7d4b046bed80b35a9599928d9a0be83f8dee1cf5",
+  "note": "F = HEAD plus the uncommitted working tree at task 2"
+ },
+ "data": [
+  {
+   "id": "g20",
+   "price": 24900,
+   "showPriceBadge": null,
+   "registrationUntil": "05/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "a4",
+   "price": 22850,
+   "showPriceBadge": null,
+   "registrationUntil": "09/2026",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 09/2026"
+  },
+  {
+   "id": "golf",
+   "price": 23600,
+   "showPriceBadge": null,
+   "registrationUntil": "11/2026",
+   "flags": [
+    "dolazak",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "c220",
+   "price": 32900,
+   "showPriceBadge": null,
+   "registrationUntil": "03/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 03/2027"
+  },
+  {
+   "id": "macan",
+   "price": 53900,
+   "showPriceBadge": null,
+   "registrationUntil": "07/2027",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 07/2027"
+  },
+  {
+   "id": "octavia",
+   "price": 25100,
+   "showPriceBadge": null,
+   "registrationUntil": "06/2027",
+   "flags": [
+    "kupac",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 06/2027"
+  },
+  {
+   "id": "a6",
+   "price": 34650,
+   "showPriceBadge": null,
+   "registrationUntil": "10/2026",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 10/2026"
+  },
+  {
+   "id": "passat",
+   "price": 19600,
+   "showPriceBadge": null,
+   "registrationUntil": "04/2027",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 04/2027"
+  },
+  {
+   "id": "tiguan",
+   "price": 27450,
+   "showPriceBadge": null,
+   "registrationUntil": "08/2026",
+   "flags": [
+    "dolazak",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 08/2026"
+  },
+  {
+   "id": "f30",
+   "price": 14950,
+   "showPriceBadge": null,
+   "registrationUntil": "06/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 06/2027"
+  },
+  {
+   "id": "118",
+   "price": 14350,
+   "showPriceBadge": null,
+   "registrationUntil": "03/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 03/2027"
+  },
+  {
+   "id": "e220",
+   "price": 25900,
+   "showPriceBadge": null,
+   "registrationUntil": "08/2026",
+   "flags": [
+    "pdv",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 08/2026"
+  },
+  {
+   "id": "touring",
+   "price": 21850,
+   "showPriceBadge": null,
+   "registrationUntil": "02/2027",
+   "flags": [
+    "dolazak",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 02/2027"
+  },
+  {
+   "id": "passatgte",
+   "price": 21400,
+   "showPriceBadge": null,
+   "registrationUntil": "12/2026",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 12/2026"
+  },
+  {
+   "id": "xc60",
+   "price": 36850,
+   "showPriceBadge": null,
+   "registrationUntil": "07/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 07/2027"
+  },
+  {
+   "id": "rav4",
+   "price": 35900,
+   "showPriceBadge": null,
+   "registrationUntil": "04/2027",
+   "flags": [
+    "kupac",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 04/2027"
+  },
+  {
+   "id": "cx5",
+   "price": 24800,
+   "showPriceBadge": null,
+   "registrationUntil": "11/2026",
+   "flags": [
+    "kupac",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "tucson",
+   "price": 33900,
+   "showPriceBadge": null,
+   "registrationUntil": "02/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 02/2027"
+  },
+  {
+   "id": "proceed",
+   "price": 23500,
+   "showPriceBadge": null,
+   "registrationUntil": "09/2026",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 09/2026"
+  },
+  {
+   "id": "meganers",
+   "price": 27900,
+   "showPriceBadge": null,
+   "registrationUntil": "03/2027",
+   "flags": [
+    "kupac",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 03/2027"
+  },
+  {
+   "id": "clio",
+   "price": 11450,
+   "showPriceBadge": null,
+   "registrationUntil": "08/2026",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 08/2026"
+  },
+  {
+   "id": "p3008",
+   "price": 19900,
+   "showPriceBadge": null,
+   "registrationUntil": "06/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 06/2027"
+  },
+  {
+   "id": "p508sw",
+   "price": 22900,
+   "showPriceBadge": null,
+   "registrationUntil": "04/2027",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 04/2027"
+  },
+  {
+   "id": "insignia",
+   "price": 15150,
+   "showPriceBadge": null,
+   "registrationUntil": "09/2026",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 09/2026"
+  },
+  {
+   "id": "focusst",
+   "price": 27600,
+   "showPriceBadge": null,
+   "registrationUntil": "05/2027",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "kuga",
+   "price": 24750,
+   "showPriceBadge": null,
+   "registrationUntil": "08/2026",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 08/2026"
+  },
+  {
+   "id": "model3",
+   "price": 28550,
+   "showPriceBadge": null,
+   "registrationUntil": "06/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 06/2027"
+  },
+  {
+   "id": "modely",
+   "price": 39400,
+   "showPriceBadge": null,
+   "registrationUntil": "05/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "giulia",
+   "price": 25900,
+   "showPriceBadge": null,
+   "registrationUntil": "10/2026",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 10/2026"
+  },
+  {
+   "id": "stelvio",
+   "price": 30900,
+   "showPriceBadge": null,
+   "registrationUntil": "07/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 07/2027"
+  },
+  {
+   "id": "formentor",
+   "price": 36900,
+   "showPriceBadge": null,
+   "registrationUntil": "11/2026",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "leon",
+   "price": 14500,
+   "showPriceBadge": null,
+   "registrationUntil": "05/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "qashqai",
+   "price": 24900,
+   "showPriceBadge": null,
+   "registrationUntil": "03/2027",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 03/2027"
+  },
+  {
+   "id": "civic",
+   "price": 18400,
+   "showPriceBadge": null,
+   "registrationUntil": "11/2026",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "duster",
+   "price": 15150,
+   "showPriceBadge": null,
+   "registrationUntil": "02/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 02/2027"
+  },
+  {
+   "id": "evoque",
+   "price": 34900,
+   "showPriceBadge": null,
+   "registrationUntil": "08/2026",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 08/2026"
+  },
+  {
+   "id": "coopers",
+   "price": 19950,
+   "showPriceBadge": null,
+   "registrationUntil": "04/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 04/2027"
+  },
+  {
+   "id": "bydseal",
+   "price": 39400,
+   "showPriceBadge": null,
+   "registrationUntil": "04/2027",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 04/2027"
+  },
+  {
+   "id": "badge-906851736",
+   "price": 14450,
+   "showPriceBadge": false,
+   "registrationUntil": null,
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-257348604",
+   "price": 8028,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-418036040",
+   "price": 24934,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-125768298",
+   "price": 8360,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-694243468",
+   "price": 8883,
+   "showPriceBadge": null,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-763065317",
+   "price": 4596,
+   "showPriceBadge": null,
+   "registrationUntil": "uskoro",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-636999579",
+   "price": 7802,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-316976847",
+   "price": 27390,
+   "showPriceBadge": false,
+   "registrationUntil": null,
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-28058379",
+   "price": 11650,
+   "showPriceBadge": true,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-972555621",
+   "price": 6345,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "cvh"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-53750326",
+   "price": 9630,
+   "showPriceBadge": false,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "jamstvo",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-105645611",
+   "price": 21894,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-251977398",
+   "price": 0,
+   "showPriceBadge": null,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "cvh",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-51572656",
+   "price": 32112,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-42897702",
+   "price": 8208,
+   "showPriceBadge": true,
+   "registrationUntil": "2027",
+   "flags": [
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-581267125",
+   "price": 21567,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "dolazak"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-66340217",
+   "price": 34540,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-628418451",
+   "price": 21800,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-304603933",
+   "price": 7380,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "jamstvo",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-732606257",
+   "price": 8930,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-825825003",
+   "price": 5029,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "jamstvo",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-924629302",
+   "price": 7078,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-812737732",
+   "price": 3690,
+   "showPriceBadge": true,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "cvh",
+    "kupac"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-406192058",
+   "price": 0,
+   "showPriceBadge": null,
+   "registrationUntil": null,
+   "flags": [
+    "cvh",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-963064245",
+   "price": 10752,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-202173822",
+   "price": 12640,
+   "showPriceBadge": false,
+   "registrationUntil": "",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-514147042",
+   "price": 16016,
+   "showPriceBadge": true,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "kupac"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-137397868",
+   "price": 11808,
+   "showPriceBadge": null,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-256597958",
+   "price": 7100,
+   "showPriceBadge": false,
+   "registrationUntil": "05.2027.",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-174969412",
+   "price": 2680,
+   "showPriceBadge": false,
+   "registrationUntil": "05.2027.",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-207895576",
+   "price": 11165,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-694996558",
+   "price": 0,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-985742143",
+   "price": 9823,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-628145732",
+   "price": 17290,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "kupac",
+    "pdv"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-743082976",
+   "price": 4988,
+   "showPriceBadge": true,
+   "registrationUntil": "2027-05",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-288637600",
+   "price": 6525,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-944762600",
+   "price": 30438,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-352645898",
+   "price": 5865,
+   "showPriceBadge": true,
+   "registrationUntil": "",
+   "flags": [
+    "cvh"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-587953301",
+   "price": 14105,
+   "showPriceBadge": false,
+   "registrationUntil": "",
+   "flags": [
+    "dolazak",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-86471873",
+   "price": 0,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "dolazak",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-910130703",
+   "price": 4984,
+   "showPriceBadge": false,
+   "registrationUntil": "",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-37392166",
+   "price": 5085,
+   "showPriceBadge": null,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "dolazak",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-444442160",
+   "price": 5162,
+   "showPriceBadge": true,
+   "registrationUntil": null,
+   "flags": [],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-344722372",
+   "price": 3650,
+   "showPriceBadge": true,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-35325242",
+   "price": 5650,
+   "showPriceBadge": true,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "kupac",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-575433846",
+   "price": 0,
+   "showPriceBadge": true,
+   "registrationUntil": "2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-488931307",
+   "price": 14300,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-767476897",
+   "price": 3760,
+   "showPriceBadge": null,
+   "registrationUntil": "uskoro",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-298836809",
+   "price": 20782,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-102759948",
+   "price": 5665,
+   "showPriceBadge": false,
+   "registrationUntil": "",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-624477943",
+   "price": 4725,
+   "showPriceBadge": false,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-530119859",
+   "price": 20515,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-326485766",
+   "price": 8218,
+   "showPriceBadge": null,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "kupac",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-284731683",
+   "price": 8736,
+   "showPriceBadge": false,
+   "registrationUntil": null,
+   "flags": [
+    "dolazak",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-485467447",
+   "price": 9075,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-957017180",
+   "price": 0,
+   "showPriceBadge": null,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "jamstvo",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-305161325",
+   "price": 9360,
+   "showPriceBadge": false,
+   "registrationUntil": "2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-895420247",
+   "price": 12080,
+   "showPriceBadge": false,
+   "registrationUntil": null,
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-264807449",
+   "price": 12825,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-704435844",
+   "price": 15976,
+   "showPriceBadge": null,
+   "registrationUntil": "2027",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-459909964",
+   "price": 17385,
+   "showPriceBadge": true,
+   "registrationUntil": "",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-181468968",
+   "price": 19920,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-703572644",
+   "price": 14194,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-373643738",
+   "price": 11057,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-541530772",
+   "price": 7632,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-794401646",
+   "price": 5355,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "pdv",
+    "kupac"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-468057842",
+   "price": 25175,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "dolazak",
+    "jamstvo"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-861423770",
+   "price": 26360,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-620801019",
+   "price": 28720,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-137515379",
+   "price": 12705,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-394814632",
+   "price": 7966,
+   "showPriceBadge": false,
+   "registrationUntil": "uskoro",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-576584825",
+   "price": 4840,
+   "showPriceBadge": true,
+   "registrationUntil": null,
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-971761531",
+   "price": 16198,
+   "showPriceBadge": true,
+   "registrationUntil": "05.2027.",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-181839431",
+   "price": 8235,
+   "showPriceBadge": false,
+   "registrationUntil": null,
+   "flags": [
+    "jamstvo",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-422936300",
+   "price": 12925,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "jamstvo",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-353386580",
+   "price": 5142,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-710826064",
+   "price": 3995,
+   "showPriceBadge": false,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-697092176",
+   "price": 13440,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "pdv",
+    "dolazak"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-381774450",
+   "price": 6110,
+   "showPriceBadge": null,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "kupac",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-989187544",
+   "price": 14310,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-132481021",
+   "price": 9733,
+   "showPriceBadge": false,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "jamstvo",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-988999641",
+   "price": 19635,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "pdv",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-647632257",
+   "price": 5593,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-425822489",
+   "price": 6186,
+   "showPriceBadge": true,
+   "registrationUntil": null,
+   "flags": [],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-628062284",
+   "price": 13286,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "jamstvo",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-674940188",
+   "price": 4418,
+   "showPriceBadge": null,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-466768544",
+   "price": 24876,
+   "showPriceBadge": null,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "kupac",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-599919213",
+   "price": 0,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "cvh",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-209017569",
+   "price": 13840,
+   "showPriceBadge": true,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "dolazak"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-529917263",
+   "price": 9282,
+   "showPriceBadge": null,
+   "registrationUntil": "",
+   "flags": [
+    "cvh",
+    "pdv"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-230637156",
+   "price": 44555,
+   "showPriceBadge": null,
+   "registrationUntil": "2027",
+   "flags": [
+    "kupac",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-658214030",
+   "price": 12100,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-345243856",
+   "price": 17010,
+   "showPriceBadge": false,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-539341566",
+   "price": 9306,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-999774928",
+   "price": 14880,
+   "showPriceBadge": true,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "cvh",
+    "jamstvo"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-39304629",
+   "price": 8085,
+   "showPriceBadge": false,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-866900338",
+   "price": 34980,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-983135321",
+   "price": 10080,
+   "showPriceBadge": null,
+   "registrationUntil": "",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-983736495",
+   "price": 11520,
+   "showPriceBadge": false,
+   "registrationUntil": "5/2027",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-583006765",
+   "price": 0,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "dolazak",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-632502301",
+   "price": 9900,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "jamstvo",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-836319582",
+   "price": 8120,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "cvh",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-324114231",
+   "price": 5805,
+   "showPriceBadge": false,
+   "registrationUntil": "uskoro",
+   "flags": [
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-40266861",
+   "price": 7165,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "kupac",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-413855537",
+   "price": 4914,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "cvh",
+    "kupac"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-902708285",
+   "price": 10502,
+   "showPriceBadge": true,
+   "registrationUntil": "",
+   "flags": [
+    "pdv"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "PDV (R1)"
+  },
+  {
+   "id": "badge-263142627",
+   "price": 9408,
+   "showPriceBadge": false,
+   "registrationUntil": "2027",
+   "flags": [
+    "dolazak",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": null
+  },
+  {
+   "id": "badge-725769203",
+   "price": 33920,
+   "showPriceBadge": false,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "pdv",
+    "cvh"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-945945352",
+   "price": 6240,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "pdv"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-525927393",
+   "price": 9790,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-300722462",
+   "price": 34150,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [
+    "jamstvo",
+    "dolazak"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-691945999",
+   "price": 4050,
+   "showPriceBadge": true,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-735253287",
+   "price": 12972,
+   "showPriceBadge": true,
+   "registrationUntil": "",
+   "flags": [],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": null
+  },
+  {
+   "id": "badge-158212687",
+   "price": 7150,
+   "showPriceBadge": true,
+   "registrationUntil": "2027-05-31",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-968128924",
+   "price": 8977,
+   "showPriceBadge": true,
+   "registrationUntil": "5/2027",
+   "flags": [
+    "dolazak",
+    "kupac"
+   ],
+   "deal": {
+    "label": "Dobra cijena",
+    "strong": false
+   },
+   "renderedDeal": "Dobra cijena",
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-766125737",
+   "price": 6673,
+   "showPriceBadge": true,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "cvh",
+    "pdv"
+   ],
+   "deal": {
+    "label": "Odlična cijena",
+    "strong": true
+   },
+   "renderedDeal": "Odlična cijena",
+   "renderedTag": "Reg. 11/2026"
+  },
+  {
+   "id": "badge-145109787",
+   "price": 18383,
+   "showPriceBadge": true,
+   "registrationUntil": "2027-05-31",
+   "flags": [
+    "cvh",
+    "kupac"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-74250868",
+   "price": 4717,
+   "showPriceBadge": null,
+   "registrationUntil": "2027-05",
+   "flags": [
+    "cvh",
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-851090153",
+   "price": 15235,
+   "showPriceBadge": null,
+   "registrationUntil": "05.2027.",
+   "flags": [],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 05/2027"
+  },
+  {
+   "id": "badge-239780487",
+   "price": 7480,
+   "showPriceBadge": null,
+   "registrationUntil": "11.2026",
+   "flags": [
+    "jamstvo"
+   ],
+   "deal": null,
+   "renderedDeal": null,
+   "renderedTag": "Reg. 11/2026"
+  }
+ ]
+}

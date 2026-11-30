@@ -1,7 +1,7 @@
 "use client";
 
 import { Calculator, CreditCard, ExternalLink, Fingerprint } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import { euro, type Vehicle } from "./catalog";
 import { customs, customsTables, estimateTax } from "./tax";
 import { Select } from "./ui";
@@ -12,19 +12,34 @@ export function TaxCalculator({ vehicle, prefillPrice = false }: { vehicle?: Veh
   const [co2, setCo2] = useState(vehicle ? String(vehicle.co2) : "");
   const [fuel, setFuel] = useState(vehicle?.fuel === "Dizel" ? "diesel" : vehicle?.fuel === "Struja" ? "electric" : vehicle?.fuel === "Plug-in hibrid" ? "plugin" : "other");
   const [date, setDate] = useState(vehicle ? vehicle.date + "-01" : "");
+  const formatCroatianDate = (iso: string) => /^\d{4}-\d{2}-\d{2}$/.test(iso)
+    ? `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}.`
+    : iso;
+  const parseCroatianDate = (value: string) => {
+    const match = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(value.trim());
+    return match ? `${match[3]}-${match[2].padStart(2, "0")}-${match[1].padStart(2, "0")}` : value;
+  };
   const [condition, setCondition] = useState("used");
   const [range, setRange] = useState("");
   const [changed, setChanged] = useState(false);
-  const now = new Date();
-  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  // Never read the clock during render: SSR and hydration must produce the same
+  // markup. The real date arrives in an effect; until then a fixed reference
+  // keeps the initial calculation deterministic.
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const now = new Date();
+    setToday([now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-"));
+  }, []);
+  const referenceDate = today ? new Date(today + "T12:00:00") : new Date("2020-01-01T12:00:00");
   const invalidPrice = price !== "" && (!Number.isFinite(Number(price)) || Number(price) < 500);
   const invalidCo2 = co2 !== "" && (!Number.isFinite(Number(co2)) || Number(co2) < 0 || Number(co2) > 500);
   const invalidRange = fuel === "plugin" && range !== "" && (!Number.isFinite(Number(range)) || Number(range) < 0);
-  const invalidInputs = fuel !== "electric" && (invalidPrice || invalidCo2 || invalidRange);
+  const invalidDate = condition === "used" && date !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(date);
+  const invalidInputs = fuel !== "electric" && (invalidPrice || invalidCo2 || invalidRange || invalidDate);
   const estimate = invalidInputs || (!priceConfirmed && fuel !== "electric") || co2 === "" && fuel !== "electric" || fuel === "plugin" && range === "" ? null : estimateTax({
     price: Number(price), co2: Number(co2), registration: condition === "new" ? today : date,
     diesel: fuel === "diesel", used: condition === "used", plugInKm: fuel === "plugin" ? Number(range) : undefined, electric: fuel === "electric",
-  }, now);
+  }, referenceDate);
   return <div className="utility">
     {prefillPrice && <p>Unesena je cijena oglasa kao početna vrijednost. Za procjenu PPMV-a zamijenite je hrvatskom cijenom novog vozila.</p>}
     <p>Unesite hrvatsku cijenu vozila dok je bilo novo, s PDV-om i bez PPMV-a. Za vozila od 2021. unesite WLTP emisiju, a za starija NEDC.</p>
@@ -35,12 +50,14 @@ export function TaxCalculator({ vehicle, prefillPrice = false }: { vehicle?: Veh
         <option value="other">Benzin / ostalo</option><option value="diesel">Dizel</option><option value="plugin">Plug-in hibrid</option><option value="electric">Struja</option>
       </Select>
       <Select label="Stanje" value={condition} onChange={event => setCondition(event.target.value)}><option value="used">Rabljeno</option><option value="new">Novo</option></Select>
-      {condition === "used" && <label className="field"><span>Prva registracija</span><input type="date" className="tabular" max={today} value={date} onChange={event => setDate(event.target.value)} /></label>}
+      {condition === "used" && <label className="field"><span>Prva registracija</span><input type="text" inputMode="numeric" lang="hr" className="tabular" placeholder="dd.mm.yyyy." maxLength={10} pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}" aria-describedby="registration-date-hint" value={formatCroatianDate(date)} onChange={event => setDate(parseCroatianDate(event.target.value))} /><small className="field-hint" id="registration-date-hint">Format: dd.mm.yyyy.</small></label>}
       {fuel === "plugin" && <label className="field"><span>Električni doseg (km)</span><input type="number" min="0" className="tabular" value={range} onChange={event => setRange(event.target.value)} /></label>}
     </div>
-    {invalidInputs && <p className="form-error" role="alert">{invalidRange
-      ? "Unesite ispravan električni doseg (0 km ili više)."
-      : "Unesite ispravnu vrijednost vozila (min. 500 €) i emisiju CO₂ (0–500 g/km)."}</p>}
+    {invalidInputs && <p className="form-error" role="alert">{invalidDate
+      ? "Unesite datum prve registracije u formatu dd.mm.yyyy."
+      : invalidRange
+        ? "Unesite ispravan električni doseg (0 km ili više)."
+        : "Unesite ispravnu vrijednost vozila (min. 500 €) i emisiju CO₂ (0–500 g/km)."}</p>}
     {!invalidInputs && changed && estimate === null && <p className="form-error" role="status">
       {condition === "used" && (!date || date > today)
         ? "Unesite valjan datum prve registracije."
@@ -72,25 +89,42 @@ function Finance({ price }: { price: number }) {
   </div>;
 }
 
+const buyerTabs = [
+  { id: "tax", label: "PPMV uvoza", Icon: Calculator },
+  { id: "vin", label: "Provjera VIN-a", Icon: Fingerprint },
+  { id: "credit", label: "Leasing / Kredit", Icon: CreditCard },
+] as const;
+
 export function BuyerTools({ vehicle }: { vehicle: Vehicle }) {
   const arriving = vehicle.flags.includes("dolazak");
-  const [tab, setTab] = useState(arriving ? "tax" : "credit");
+  const [tab, setTab] = useState<(typeof buyerTabs)[number]["id"]>(arriving ? "tax" : "credit");
   const [showVin, setShowVin] = useState(false);
+  function onTabKeys(event: KeyboardEvent<HTMLDivElement>) {
+    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const index = buyerTabs.findIndex(item => item.id === tab);
+    const next = buyerTabs[(index + step + buyerTabs.length) % buyerTabs.length];
+    setTab(next.id);
+    requestAnimationFrame(() => document.getElementById("buyer-tab-" + next.id)?.focus());
+  }
   return <section className="detail-panel" aria-label="Alati za kupce">
     <h2>Alati za kupce</h2>
-    <div className="utility-tabs">
-      <button type="button" aria-pressed={tab === "tax"} onClick={() => setTab("tax")}><Calculator size={16}/> PPMV uvoza</button>
-      <button type="button" aria-pressed={tab === "vin"} onClick={() => setTab("vin")}><Fingerprint size={16}/> Provjera VIN-a</button>
-      <button type="button" aria-pressed={tab === "credit"} onClick={() => setTab("credit")}><CreditCard size={16}/> Leasing / Kredit</button>
+    <div className="utility-tabs" role="tablist" aria-label="Alati za kupce" onKeyDown={onTabKeys}>
+      {buyerTabs.map(({ id, label, Icon }) => <button key={id} type="button" role="tab" id={"buyer-tab-" + id}
+        aria-selected={tab === id} aria-controls={"buyer-panel-" + id} tabIndex={tab === id ? 0 : -1}
+        onClick={() => setTab(id)}><Icon size={16} /> {label}</button>)}
     </div>
-    {tab === "tax" && <TaxCalculator vehicle={vehicle} prefillPrice={arriving} />}
-    {tab === "credit" && <Finance price={vehicle.price} />}
-    {tab === "vin" && <div className="utility">
-      <div className="calculation"><span>Broj šasije {vehicle.demo && "(demo)"}</span><strong className="tabular">{vehicle.vin ? showVin ? vehicle.vin : vehicle.vin.slice(0, -5) + "•".repeat(Math.min(5, vehicle.vin.length)) : "—"}</strong></div>
-      <div className="flex flex-wrap gap-3">
-        {vehicle.vin && <button className="btn quiet" type="button" onClick={() => setShowVin(!showVin)}>{showVin ? "Sakrij VIN" : "Prikaži cijeli VIN"}</button>}
-        <a className="btn secondary" href="https://www.carvertical.com/hr" target="_blank" rel="noreferrer">Provjeri povijest i kilometre (carVertical) <ExternalLink size={15}/></a>
-      </div>
-    </div>}
+    <div id={"buyer-panel-" + tab} role="tabpanel" aria-labelledby={"buyer-tab-" + tab} tabIndex={0}>
+      {tab === "tax" && <TaxCalculator vehicle={vehicle} prefillPrice={arriving} />}
+      {tab === "credit" && <Finance price={vehicle.price} />}
+      {tab === "vin" && <div className="utility">
+        <div className="calculation"><span>Broj šasije {vehicle.demo && "(demo)"}</span><strong className="tabular">{vehicle.vin ? showVin ? vehicle.vin : vehicle.vin.slice(0, -5) + "•".repeat(Math.min(5, vehicle.vin.length)) : "—"}</strong></div>
+        <div className="flex flex-wrap gap-3">
+          {vehicle.vin && <button className="btn quiet" type="button" onClick={() => setShowVin(!showVin)}>{showVin ? "Sakrij VIN" : "Prikaži cijeli VIN"}</button>}
+          <a className="btn secondary" href="https://www.carvertical.com/hr" target="_blank" rel="noreferrer">Provjeri povijest i kilometre (carVertical) <ExternalLink size={15}/></a>
+        </div>
+      </div>}
+    </div>
   </section>;
 }

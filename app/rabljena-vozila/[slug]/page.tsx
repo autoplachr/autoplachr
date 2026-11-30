@@ -6,8 +6,10 @@ import Marketplace from "../../marketplace";
 import { euro } from "../../catalog";
 import { JsonLd } from "../../../src/components/JsonLd";
 import {
+  DEMO_INVENTORY_ONLY,
   findBrandBySlug,
   popularModelsForBrand,
+  seoRobots,
   SEO_BRANDS,
   SEO_CITIES,
   SITE_NAME,
@@ -27,12 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const brand = findBrandBySlug(slug);
   if (!brand) return { title: "Rabljena vozila" };
 
-  const title = `Rabljena ${brand.name} vozila u Hrvatskoj — Provjerene cijene i ponuda`;
+  const title = `Rabljena ${brand.name} vozila u Hrvatskoj — Ponuda i cijene`;
   const description = `Pregledajte rabljena ${brand.name} vozila u Hrvatskoj, usporedite tržišne cijene, kilometre (CVH) i troškove uvoza na AUTOPLAC.HR.`;
   return {
     title,
     description,
     alternates: { canonical: `/rabljena-vozila/${brand.slug}` },
+    robots: seoRobots(!DEMO_INVENTORY_ONLY),
     openGraph: {
       title: `${title} | ${SITE_NAME}`,
       description,
@@ -50,8 +53,11 @@ export default async function BrandSeoPage({ params }: Props) {
   const brandName = brand?.name ?? slug;
   if (process.env.AUTOPLAC_STATIC_EXPORT !== "1") await connection();
   const matching = await getPublicFacet("make", brandName);
-  const avgPrice = matching.length
-    ? Math.round(matching.reduce((s, v) => s + v.price, 0) / matching.length)
+  // Demo prices and demo listing URLs are never published in structured data. The
+  // visible grid uses this same slice, so its count and the ItemList cannot diverge.
+  const displayed = DEMO_INVENTORY_ONLY ? [] : matching.filter(vehicle => !vehicle.demo).slice(-24);
+  const avgPrice = displayed.length
+    ? Math.round(displayed.reduce((s, v) => s + v.price, 0) / displayed.length)
     : 0;
   const models = popularModelsForBrand(brandName);
 
@@ -69,18 +75,20 @@ export default async function BrandSeoPage({ params }: Props) {
         },
       ],
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      name: `Rabljena ${brandName} vozila u Hrvatskoj`,
-      numberOfItems: matching.length,
-      itemListElement: matching.map((v, idx) => ({
-        "@type": "ListItem",
-        position: idx + 1,
-        url: `${SITE_URL}${vehicleSeoPath(v)}`,
-        name: v.title,
-      })),
-    },
+    ...(displayed.length
+      ? [{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: `Rabljena ${brandName} vozila u Hrvatskoj`,
+          numberOfItems: displayed.length,
+          itemListElement: displayed.map((v, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            url: `${SITE_URL}${vehicleSeoPath(v)}`,
+            name: v.title,
+          })),
+        }]
+      : []),
   ];
 
   const seoBanner = (
@@ -96,11 +104,11 @@ export default async function BrandSeoPage({ params }: Props) {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="!m-0 text-[24px] sm:text-[28px] font-extrabold tracking-tight text-[var(--text)]">
-              Rabljena {brandName} vozila u Hrvatskoj — Provjerene cijene i ponuda
+              Rabljena {brandName} vozila u Hrvatskoj — Ponuda i cijene
             </h1>
             <p className="text-[13.5px] text-[var(--muted)] mt-1 !m-0">
-              {matching.length > 0
-                ? `${matching.length} aktivnih oglasa za marku ${brandName} · Prosječna cijena u ponudi: ${euro(avgPrice)}.`
+              {displayed.length > 0
+                ? `${displayed.length} aktivnih oglasa za marku ${brandName} · Prosječna cijena u ponudi: ${euro(avgPrice)}.`
                 : `Katalog marke ${brandName} i besplatna tržišna procjena vrijednosti za sve modele u RH.`}
             </p>
           </div>
@@ -146,7 +154,7 @@ export default async function BrandSeoPage({ params }: Props) {
       <JsonLd data={jsonLd} />
       <Marketplace
         initialPath={`/rabljena-vozila/${slug}`}
-        initialVehicles={matching.filter(vehicle => !vehicle.demo).slice(-24)}
+        initialVehicles={displayed}
         initialSearchOverride={{ marka: brandName }}
         skipHero
         seoHeader={seoBanner}

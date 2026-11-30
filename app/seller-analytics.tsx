@@ -5,19 +5,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { euro, number } from "./catalog";
 import { api, type Account, type ListingLead, type OwnedListing, type SellerAnalytics } from "./account-api";
 import { VehiclePhoto } from "./ui";
+import { StampTime } from "../src/data/client-labels";
 
 export const emptyAnalytics: SellerAnalytics = { metrics: [], activity: [], inquiries: [], unread: 0 };
 const totals = (data: SellerAnalytics) => data.metrics.reduce((sum, item) => ({
   views: sum.views + item.views, phone: sum.phone + item.phone, whatsapp: sum.whatsapp + item.whatsapp,
   messages: sum.messages + item.messages,
 }), { views: 0, phone: 0, whatsapp: 0, messages: 0 });
-
-function stamp(value: string) {
-  const date = new Date(value);
-  const day = new Intl.DateTimeFormat("hr-HR", { timeZone: "Europe/Zagreb", dateStyle: "medium" });
-  const time = new Intl.DateTimeFormat("hr-HR", { timeZone: "Europe/Zagreb", hour: "2-digit", minute: "2-digit" });
-  return (day.format(date) === day.format(new Date()) ? "Danas" : day.format(date)) + " u " + time.format(date);
-}
 
 export function AnalyticsOverview({ data, account, open, onEdit, onSheet, onPause, onBoost, onDelete, onManage }: {
   data: SellerAnalytics; account: Account; open: (id: string) => void; onEdit: (listing: OwnedListing) => void;
@@ -74,7 +68,7 @@ export function AnalyticsOverview({ data, account, open, onEdit, onSheet, onPaus
         const listing = listings.get(item.listing_id);
         return <li key={item.id}>
           <div><strong>{listing?.title || "Oglas"}</strong><p>{item.event_type === "whatsapp" ? "WhatsApp upit" : "Klik na broj telefona"}</p></div>
-          <time className="tabular" dateTime={item.created_at}>{stamp(item.created_at)}</time>
+          <StampTime value={item.created_at} />
           {listing?.status === "active" && <button className="btn quiet" type="button" onClick={() => open(listing.id)}>Otvori oglas</button>}
         </li>;
       })}</ul> : <p>Još nema klikova na kontakt.</p>}
@@ -118,7 +112,7 @@ export function LeadInbox({ items, listings, reload }: { items: ListingLead[]; l
             {!item.is_read && <span className="seller-unread-dot" aria-label="Nepročitano" role="img" />}
             <strong>{item.buyer_name}</strong>
             <span>{listing?.title || "Oglas"} {listing && <strong className="tabular seller-lead-price">{euro(listing.price)}</strong>}</span>
-            <time className="tabular" dateTime={item.created_at}>{stamp(item.created_at)}</time>
+            <StampTime value={item.created_at} />
           </button>
           {item.buyer_phone && <a className="seller-lead-phone tabular" href={"tel:" + item.buyer_phone.replace(/[^+\d]/g, "")}>{item.buyer_phone}</a>}
         </li>;
@@ -129,13 +123,13 @@ export function LeadInbox({ items, listings, reload }: { items: ListingLead[]; l
             {selected.buyer_email && <a className="btn quiet" href={"mailto:" + selected.buyer_email}>{selected.buyer_email}</a>}
           </div>
           <div className="seller-thread-history" aria-live="polite">
-            <article><time className="tabular" dateTime={selected.created_at}>{stamp(selected.created_at)}</time><p>{selected.message_text}</p></article>
+            <article><StampTime value={selected.created_at} /><p>{selected.message_text}</p></article>
             {selected.replies.map((reply, index) => <article key={reply.created_at + index}>
-              <time className="tabular" dateTime={reply.created_at}>Vi · {stamp(reply.created_at)}</time><p>{reply.text}</p>
+              <StampTime value={reply.created_at} prefix="Vi · " /><p>{reply.text}</p>
             </article>)}
           </div>
           <form onSubmit={send} className="form-stack">
-            <label className="field"><span>Odgovori kupcu</span><textarea rows={3} placeholder="Odgovori kupcu..." maxLength={1200} required disabled={busy} value={draft} onChange={event => setDraft(event.target.value)} /></label>
+            <label className="field"><span>Odgovori kupcu</span><textarea rows={3} placeholder="Odgovori kupcu…" maxLength={1200} required disabled={busy} value={draft} onChange={event => setDraft(event.target.value)} /></label>
             <button type="submit" className="btn primary" disabled={busy || !draft.trim()}>Pošalji odgovor</button>
           </form>
         </> : <p>Odaberite upit za pregled razgovora.</p>}
@@ -159,7 +153,7 @@ export function TrialReport({ data, name, startedAt }: { data: SellerAnalytics; 
   }
   return <section className="seller-panel">
     <h2>Izvještaj za kraj probnog roka</h2>
-    {ends && <p>Kraj probnog roka: <time className="tabular" dateTime={ends.toISOString()}>{stamp(ends.toISOString())}</time></p>}
+    {ends && <p>Kraj probnog roka: <StampTime value={ends.toISOString()} /></p>}
     <p className="tabular">{report}</p>
     <button className="btn secondary" type="button" onClick={() => void copyReport()}>Kopiraj izvještaj</button>
     <p role="status">{copied}</p>

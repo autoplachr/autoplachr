@@ -57,14 +57,14 @@ function LocationPicker({ value, locations, onChange, className = "", align = "r
   const pick = (next: string) => { setOpen(false); onChange(next); };
   const option = (item: string, label = item) => <li key={item || "all"}>
     <button type="button" onClick={() => pick(item)} aria-current={value === item ? "true" : undefined}
-      className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] text-(--ap-ink) hover:bg-(--ap-fill)">
+      className="relative ap-tap flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] text-(--ap-ink) hover:bg-(--ap-fill)">
       <span className="truncate">{label}</span>{value === item && <Check size={14} aria-hidden="true" />}
     </button>
   </li>;
   return <div ref={root} className={"relative " + className}>
     <button type="button" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen(current => !current)}
       aria-label={"Lokacija: " + (value || "Hrvatska")}
-      className="ap-press inline-flex h-9 max-w-[180px] items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold uppercase tracking-wider text-(--ap-text-2) hover:bg-(--ap-fill) hover:text-(--ap-ink)">
+      className="ap-press ap-tap relative inline-flex h-11 max-w-[180px] items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold uppercase tracking-wider text-(--ap-text-2) hover:bg-(--ap-fill) hover:text-(--ap-ink)">
       <MapPin size={13} strokeWidth={2} aria-hidden="true" className="flex-none" />
       <span className="truncate">{value || "Hrvatska"}</span>
     </button>
@@ -122,11 +122,11 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
   function publish() { setOpen(false); onPublish(); }
   function showSaved(enabled: boolean) { setOpen(false); onSaved(enabled); }
 
-  const iconButton = "ap-press flex h-8 w-8 flex-none items-center justify-center rounded-full text-(--ap-ink) hover:bg-(--ap-fill)";
-  const publishClass = "ap-press inline-flex h-9 flex-none items-center rounded-full bg-(--ap-ink) px-4 text-[13px] font-semibold text-(--ap-on-ink) hover:bg-(--ap-ink-hover)";
+  const iconButton = "ap-press ap-tap relative flex h-11 w-11 flex-none items-center justify-center rounded-full text-(--ap-ink) hover:bg-(--ap-fill)";
+  const publishClass = "ap-press ap-tap relative inline-flex h-11 flex-none items-center rounded-full bg-(--ap-ink) px-4 text-[13px] font-semibold text-(--ap-on-ink) hover:bg-(--ap-ink-hover)";
   const savedButton = (compact: boolean) => <button type="button" aria-pressed={savedOnly} onClick={() => showSaved(!savedOnly)}
     aria-label={"Spremljeni oglasi: " + savedCount}
-    className={"ap-press inline-flex h-9 items-center gap-1.5 rounded-full text-[13px] font-medium text-(--ap-ink-2) hover:bg-(--ap-fill) hover:text-(--ap-ink) "
+    className={"ap-press ap-tap relative inline-flex h-11 items-center gap-1.5 rounded-full text-[13px] font-medium text-(--ap-ink-2) hover:bg-(--ap-fill) hover:text-(--ap-ink) "
       + (compact ? "px-2" : "px-3")}>
     <Heart size={15} strokeWidth={2} fill={savedOnly || savedCount > 0 ? "currentColor" : "none"} aria-hidden="true" />
     {!compact && <span>Spremljeno</span>}
@@ -162,17 +162,19 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
         <button type="button" onClick={publish} aria-label="Predaj oglas, 0 eura" className={publishClass + " ml-1"}>Predaj oglas</button>
         <a href={accountHref} onClick={event => follow(event, accountHref)} aria-current={activeRoute === accountHref ? "page" : undefined}
           aria-label={account ? "Moj račun" + (account.unread ? ", nepročitano: " + account.unread : "") : "Prijava"}
-          className="ap-press relative ml-1 flex h-8 w-8 flex-none items-center justify-center overflow-hidden rounded-full bg-(--ap-ink)/10 text-xs font-semibold text-(--ap-ink)">
-          {account?.avatar ? <img src={account.avatar} alt="" className="h-full w-full object-cover" />
-            : account ? initials : <UserRound size={15} aria-hidden="true" />}
+          className="ap-press ap-tap relative ml-1 flex h-11 w-11 flex-none items-center justify-center rounded-full bg-(--ap-ink)/10 text-xs font-semibold text-(--ap-ink)">
+          <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full">
+            {account?.avatar ? <img src={account.avatar} alt="" width={32} height={32} className="h-full w-full object-cover" />
+              : account ? initials : <UserRound size={15} aria-hidden="true" />}
+          </span>
           {Boolean(account?.unread) && <span className="absolute right-0 top-0 h-2 w-2 rounded-full bg-(--ap-focus) ring-2 ring-(--ap-card)" aria-hidden="true" />}
         </a>
       </div>
 
       <div className="ml-auto flex items-center gap-1 lg:hidden">
-        <button type="button" onClick={publish} aria-label="Predaj oglas, 0 eura" className={publishClass + " h-8 px-3 text-[12.5px]"}>Predaj oglas</button>
+        <button type="button" onClick={publish} aria-label="Predaj oglas, 0 eura" className={publishClass + " h-11 px-3 text-[12.5px]"}>Predaj oglas</button>
         {savedButton(true)}
-        <button ref={toggle} type="button" className={iconButton + " h-10 w-10"} aria-label={open ? "Zatvori izbornik" : "Otvori izbornik"}
+        <button ref={toggle} type="button" className={iconButton + " h-11 w-11"} aria-label={open ? "Zatvori izbornik" : "Otvori izbornik"}
           aria-expanded={open} aria-controls="site-mobile-nav" onClick={() => setOpen(value => !value)}>
           {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
         </button>
