@@ -82,7 +82,7 @@ export function CatalogFields({
       <Select
         label="Generacija / Podverzija"
         className="generation-field"
-        required={listing}
+        required={listing && allGenerations.length > 0}
         value={value.generation}
         disabled={!allGenerations.length}
         onChange={event => {
@@ -135,7 +135,7 @@ export function VariantField({
     <Select
       label="Motorizacija / Verzija"
       value={value}
-      required={required}
+      required={required && variants.length > 0}
       disabled={!canSelect}
       onChange={event => onChange(event.target.value)}
     >

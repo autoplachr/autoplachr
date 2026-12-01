@@ -12,6 +12,7 @@ import {
   clampYearToRange,
   effectiveYearRange,
   generationRange,
+  generationsForYear,
   modelsFor,
   OTHER_GENERATION,
   OTHER_MODEL,
@@ -212,12 +213,42 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     const modelMatch = modelName && availableModels.find(model => labelKey(model) === labelKey(modelName));
     const model = modelMatch || (modelName && make ? OTHER_MODEL : make === values.make ? values.model : "");
     const sameVehicle = make === values.make && model === values.model;
-    const generation = facts.generation && validGeneration(make, model, facts.generation) ? facts.generation : sameVehicle ? values.generation : "";
     const year = facts.year && facts.year >= 1955 && facts.year <= new Date().getFullYear() ? facts.year : undefined;
+    // Auto-select the catalog generation for the imported make/model/year (e.g.
+    // a 2023 BMW X1 lands on U11 (2022-), a 2018 one on F48) instead of leaving
+    // "Odaberite generaciju" blank.
+    const explicitGeneration = facts.generation && validGeneration(make, model, facts.generation) ? facts.generation : "";
+    const autoGeneration = !explicitGeneration && model && model !== OTHER_MODEL
+      ? generationsForYear(make, model === OTHER_MODEL ? "" : model, year)
+        .filter(family => !family.codes.includes(OTHER_GENERATION) && family.codes.length)
+        .map(family => family.codes[0])
+        .at(0) ?? ""
+      : "";
+    const generation = explicitGeneration || (sameVehicle && values.generation ? values.generation : autoGeneration);
     const variants = variantsForSelection(make, model, generation, year);
     const variantName = facts.variant || inferred.variant;
+    // Match the imported engine badge against the catalog options: exact first,
+    // then a containment match (sDrive18d vs "sDrive18d (110 kW)"), then the
+    // closest kW in the label; anything else stays a custom entry.
+    const matchVariant = (name: string): string => {
+      if (!name) return "";
+      const key = labelKey(name);
+      const exact = variants.find(item => labelKey(item) === key);
+      if (exact) return exact;
+      const partial = variants.find(item => { const candidate = labelKey(item); return candidate.includes(key) || key.includes(candidate); });
+      if (partial) return partial;
+      if (facts.kw) {
+        const byPower = variants
+          .map(item => ({ item, kw: Number(labelKey(item).match(/(\d{2,3})kw/) ?? "") }))
+          .filter(entry => Number.isFinite(entry.kw))
+          .sort((a, b) => Math.abs(a.kw - facts.kw!) - Math.abs(b.kw - facts.kw!))
+          .at(0);
+        if (byPower && Math.abs(byPower.kw - facts.kw) <= 25) return byPower.item;
+      }
+      return customVariant;
+    };
     const variant = variantName
-      ? variants.find(item => labelKey(item) === labelKey(variantName)) || customVariant
+      ? matchVariant(variantName)
       : sameVehicle ? values.variant : "";
     if (model === OTHER_MODEL && modelName) setCustomModel(modelName);
     if (variant === customVariant && variantName) setCustomVersion(variantName);
@@ -232,13 +263,34 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       : /\bautomat|sekv|steptronic|s.?tronic|dsg|pdk|cvt|edc|tiptronic/i.test(rawGear) ? "Automatski" : rawGear;
     const gear = gears.find(item => labelKey(item) === labelKey(gearName));
     setImportedSpecs(true);
+    // Njuškalo often lists only the year; the month for "Prva registracija" can
+    // still come from the listing text or the "Registriran do" value.
+    const rawFirstRegistration = facts.firstRegistration ? String(facts.firstRegistration) : "";
+    const registrationMonth = /^\d{4}-\d{2}$/.test(rawFirstRegistration) ? undefined
+      : Number((String(facts.registrationUntil ?? "").match(/^(0?[1-9]|1[0-2])\s*[./-]\s*\d{4}$/) ?? [])[1] ?? NaN)
+        || (year ? Number((String(facts.description ?? "").match(new RegExp(`(?:^|\\D)(0?[1-9]|1[0-2])\\s*[./-]\\s*${year}(?:\\D|$)`)) ?? [])[1] ?? NaN) : NaN)
+        || undefined;
+    const dateYear = /^\d{4}/.test(rawFirstRegistration) ? Number(rawFirstRegistration.slice(0, 4)) : year;
+    const date = /^\d{4}-\d{2}$/.test(rawFirstRegistration)
+      ? rawFirstRegistration
+      : dateYear
+        ? `${dateYear}-${registrationMonth ? String(registrationMonth).padStart(2, "0") : ""}`
+        : values.date;
+    const displayModel = model === OTHER_MODEL ? (modelName || customModel) : model;
+    // Keep "Marka Model" at the start of the auto-generated title: cut noisy
+    // dealer prefixes only up to the make name, never past it.
+    const titleBase = (facts.title?.slice(0, 80) || values.title || (make && modelName ? [make, displayModel, variantName].filter(Boolean).join(" ").slice(0, 80) : ""))
+      .replace(/^[#*•·|]+/, "").trim();
+    const makePosition = make ? titleBase.toLowerCase().indexOf(make.toLowerCase()) : -1;
+    const title = make && makePosition > 0 ? titleBase.slice(makePosition)
+      : make && makePosition === 0 ? titleBase
+      : make && titleBase && displayModel ? [make, displayModel, titleBase].filter(Boolean).join(" ").slice(0, 80)
+      : titleBase;
     setValues(old => {
       const next = {
         ...old, make, model, generation, variant,
-        date: facts.firstRegistration ?? (year && Number(old.date.slice(0, 4)) !== year ? String(year) + "-" : old.date),
-        title: (facts.title?.slice(0, 80) || old.title || (make && modelName ? [make, modelName, variantName].filter(Boolean).join(" ").slice(0, 80) : ""))
-          // Njuškalo often prefixes noisy uppercase dealer tags; keep the readable part.
-          .replace(/^[A-Z0-9.,\s/+\-]{4,}(?=[A-Za-zÀ-ž0-9])/, ""),
+        date,
+        title,
         km: facts.km ?? old.km, kw: facts.kw ?? old.kw, cc: facts.cc ?? old.cc, price: facts.price ?? old.price,
         registrationUntil: facts.registrationUntil ?? old.registrationUntil,
         sellerNote: facts.description || old.sellerNote,

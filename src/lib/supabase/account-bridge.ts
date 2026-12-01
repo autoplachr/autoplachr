@@ -417,7 +417,10 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     ].slice(0, 80);
 
     const { error: profileError } = await supabase.rpc("ensure_my_profile");
-    if (profileError) throw listingSaveError("Priprema profila nije uspjela", profileError);
+    if (profileError) {
+      console.error("[publish:auth] ensure_my_profile", profileError);
+      throw listingSaveError("Priprema profila nije uspjela", profileError);
+    }
 
     const { data: existingRow, error: readError } = await supabase
       .from("listings")
@@ -425,7 +428,10 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       .eq("id", vehicle.id)
       .maybeSingle();
 
-    if (readError) throw listingSaveError("Učitavanje oglasa nije uspjelo", readError);
+    if (readError) {
+      console.error("[publish:db] read existing listing", readError);
+      throw listingSaveError("Učitavanje oglasa nije uspjelo", readError);
+    }
 
     const oldPrice = existingRow?.price_eur ? Number(existingRow.price_eur) : 0;
     const newPrice = Math.round(vehicle.price || 0);
@@ -438,7 +444,10 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     // photo upload burst: an expired token mid-burst is what surfaces in the
     // browser as a raw "Failed to fetch".
     const { error: userError } = await supabase.auth.getUser();
-    if (userError) throw listingSaveError("Prijava je istekla, prijavite se ponovno", userError);
+    if (userError) {
+      console.error("[publish:auth] session check", userError);
+      throw listingSaveError("Prijava je istekla, prijavite se ponovno", userError);
+    }
 
     const bucket = supabase.storage.from("vehicle-images");
     const ownerId = user.id;
@@ -463,9 +472,21 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     const UPLOAD_BATCH = 3;
     for (let offset = 0; offset < photoSources.length; offset += UPLOAD_BATCH) {
       await Promise.all(photoSources.slice(offset, offset + UPLOAD_BATCH).map(async (src, index) => {
-        images[offset + index] = src.startsWith("data:image/webp;base64,") ? await uploadPhotoSrc(src) : src;
+        if (!src.startsWith("data:image/webp;base64,")) {
+          images[offset + index] = src;
+          return;
+        }
+        try {
+          images[offset + index] = await uploadPhotoSrc(src);
+        } catch (error) {
+          // A single failed photo must never kill the publish: log it and
+          // continue without that image.
+          console.error("[publish:storage] photo upload failed", src.slice(0, 48) + "…", error);
+          images[offset + index] = "";
+        }
       }));
     }
+    const uploadedImages = images.filter(Boolean);
     const payload = {
       id: vehicle.id,
       user_id: user.id,
@@ -511,11 +532,22 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       county: vehicle.county ?? null,
       description: vehicle.sellerNote ?? null,
       equipment: equipArr,
-      images,
+      images: uploadedImages,
     };
 
-    const { error } = await supabase.from("listings").upsert(payload, { onConflict: "id" });
-    if (error) throw listingSaveError("Spremanje oglasa nije uspjelo", error);
+    let upsertError: { code?: string; message?: string } | undefined;
+    try {
+      const { error } = await supabase.from("listings").upsert(payload, { onConflict: "id" });
+      upsertError = error ?? undefined;
+    } catch (networkError) {
+      // A raw transport failure (TypeError: Failed to fetch) carries no code.
+      console.error("[publish:db] upsert request", networkError);
+      upsertError = networkError instanceof Error ? { message: networkError.message } : { message: String(networkError) };
+    }
+    if (upsertError) {
+      console.error("[publish:db] upsert", upsertError);
+      throw listingSaveError("Spremanje oglasa nije uspjelo", upsertError);
+    }
     // Persist imported dealer attribution (Njuškalo seller metadata) in its own
     // column. Until migration 017 is applied the column does not exist (42703) —
     // the listing itself is already saved, so ignore that specific error.
