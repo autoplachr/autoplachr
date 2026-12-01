@@ -1,8 +1,8 @@
-import { analyzeCarPhotos, UpstreamVisionError, type VisionHint, type VisionPhotoInput } from "../../../lib/car-vision";
-import { getServerEnv, maskSecrets } from "../../../lib/env";
-import { checkGeneralApiLimit, checkVisionApiLimit, rateLimitHeaders } from "../../../lib/rate-limit";
-import { getSupabaseServerClient } from "../../../lib/supabase/server";
-import { isAllowedBase64ImageDataUrl, sanitizeText } from "../../../lib/sanitize";
+import { analyzeCarPhotos, UpstreamVisionError, type VisionHint, type VisionPhotoInput } from "../../../src/lib/car-vision";
+import { getServerEnv, maskSecrets } from "../../../src/lib/env";
+import { checkGeneralApiLimit, checkVisionApiLimit, rateLimitHeaders } from "../../../src/lib/rate-limit";
+import { getSupabaseServerClient } from "../../../src/lib/supabase/server";
+import { isAllowedBase64ImageDataUrl, sanitizeText } from "../../../src/lib/sanitize";
 
 if (typeof window !== "undefined") {
   throw new Error("Server-only module: /api/analyze-car-photos cannot run in browser bundles.");

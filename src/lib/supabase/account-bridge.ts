@@ -17,6 +17,13 @@ import { getSupabaseBrowserClient, isSupabaseConfigured } from "./client";
 import { safeAuthNext } from "../auth-next";
 import { getAuthCallbackUrl } from "../site-origin";
 
+/** Drop the 60 s public-catalogue ISR window (app/api/revalidate-listings) after a
+ * listing changes so the marketplace reflects it on the next request. */
+function revalidatePublicCatalog() {
+  void fetch("/api/revalidate-listings", { method: "POST", headers: { "content-type": "application/json" } })
+    .catch(() => undefined);
+}
+
 function slugifySubdomain(name: string): string {
   return name
     .normalize("NFD")
@@ -489,6 +496,7 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
 
     const { error } = await supabase.from("listings").upsert(payload, { onConflict: "id" });
     if (error) throw listingSaveError("Spremanje oglasa nije uspjelo", error);
+    revalidatePublicCatalog();
     return { ok: true };
   }
 
@@ -498,12 +506,14 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       if (error.code === "PGRST202") throw new Error("Isticanje oglasa trenutačno nije dostupno.");
       throw new Error(safeAuthMessage(error, "Isticanje oglasa nije uspjelo."));
     }
+    revalidatePublicCatalog();
     return { ok: true };
   }
 
   if (endpoint === "listing/delete") {
     const { error } = await supabase.from("listings").delete().eq("id", String(data.id)).eq("user_id", user.id);
     if (error) throw new Error("Brisanje oglasa nije uspjelo.");
+    revalidatePublicCatalog();
     return { ok: true };
   }
 

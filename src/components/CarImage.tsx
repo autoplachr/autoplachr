@@ -98,6 +98,7 @@ function CarImageSource({
               ...(contain ? { objectFit: "contain", objectPosition: "center" } : {}),
             }}
             loading={eager ? undefined : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
             decoding="async"
             draggable={false}
             onLoad={ready}

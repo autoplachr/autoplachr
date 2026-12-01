@@ -631,6 +631,10 @@ html.dark .detail-contact-secondary:hover:not(:disabled) { background: rgb(255 2
   .mobile-detail-price strong { color: var(--text); font-size: clamp(24px, 5vw, 30px); line-height: 1.15; font-weight: 750; }
   .mobile-detail-price > span { color: var(--muted); font-size: 13px; }
   body:has(.mobile-detail-actions) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+  /* The fixed detail CTA bar must stay clickable while the consent banner is
+     visible: lift the banner above the 60px bar instead of covering it (same
+     body:has() guard pattern as .valuation-scroll-top). */
+  body:has(.mobile-detail-actions) .cookie-banner { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .mobile-detail-actions {
     position: fixed;
     z-index: 19;

@@ -10,7 +10,13 @@ function publicDb() {
   if (process.env.AUTOPLAC_STATIC_EXPORT === "1" || !url || !key) return;
   return createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(6000) }) },
+    // ISR instead of no-store: the public catalogue query is cached for 60 s
+    // (tag "listings"), so `/` and `/rabljena-vozila` render from the edge cache
+    // instead of paying a Supabase round trip per request. `revalidateTag("listings")`
+    // (publish/delete/import + /api/revalidate-listings) invalidates early; the
+    // 6 s abort signal still guards fresh (uncached) fetches — Next drops it on
+    // background revalidations.
+    global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 60, tags: ["listings"] }, signal: AbortSignal.timeout(6000) }) },
   });
 }
 

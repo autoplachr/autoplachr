@@ -255,7 +255,7 @@ async function saveListing(env, account, body) {
     Number.isFinite(vehicle.co2) && Number.isFinite(vehicle.cc) && (!vehicle.vin || /^[A-HJ-NPR-Z0-9]{17}$/.test(vehicle.vin)), "Provjerite cijenu, tehničke podatke i VIN.");
   requireValue(Array.isArray(vehicle.photos) && vehicle.photos.length <= 20 && vehicle.photos.every(photo => typeof photo?.src === "string" && photo.src.length <= 550000 &&
     safePhoto(photo.src, profile.type === "dealer", env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL)), "Fotografije nisu valjane.");
-  requireValue(Array.isArray(vehicle.flags) && vehicle.flags.every(flag => ["kupac","pdv","dolazak","cvh"].includes(flag)) &&
+  requireValue(Array.isArray(vehicle.flags) && vehicle.flags.every(flag => ["kupac","pdv","dolazak","cvh","jamstvo"].includes(flag)) &&
     vehicle.equipment && ["Sigurnost","Udobnost","Multimedija","Eksterijer"].every(key => Array.isArray(vehicle.equipment[key]) && vehicle.equipment[key].every(item => typeof item === "string")), "Oprema ili status oglasa nisu valjani.");
   const location = locationFrom({ ...profile, ...Object.fromEntries(["city","postalCode","county"].filter(key => vehicle[key] !== undefined).map(key => [key,vehicle[key]])) });
   const dealerAddress = profile.address && [profile.address, [profile.postalCode, profile.city].filter(Boolean).join(" ")].join(", ");
