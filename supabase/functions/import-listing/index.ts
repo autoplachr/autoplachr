@@ -93,7 +93,7 @@ async function pinnedRequest(url: URL, address: string, signal: AbortSignal, ima
         "Accept-Language": "hr-HR,hr;q=0.9,en;q=0.8",
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
         Accept: image ? "image/avif,image/webp,image/png,image/jpeg,image/*" : "text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.5",
-        Referer: "https://www.google.hr/",
+        Referer: "https://www.njuskalo.hr/",
         "Accept-Encoding": "identity",
       },
     }, response => {
@@ -197,7 +197,7 @@ Deno.serve(async request => {
     const finalUrl = page.url;
     const content = new TextDecoder().decode(page.body);
     const isBlocked = [403, 429].includes(page.status) ||
-      /just a moment|access denied|attention required|captcha/i.test(content.slice(0, 4000));
+      /just a moment|access denied|attention required|captcha|incapsula|perfdrive|__uzm[a-z]/i.test(content.slice(0, 4000));
     if (isBlocked) return json({ blocked: true, message: "Stranica je ograničila preuzimanje. Otvorite oglas, kopirajte cijelu stranicu (Ctrl+A, Ctrl+C) i zalijepite tekst ispod." });
     if (page.status !== 200) return error("Stranica oglasa nije dostupna.", 422);
     if (body.feed) return json({ content, source: finalUrl.href });

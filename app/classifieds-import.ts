@@ -18,6 +18,8 @@ type ImportResult = {
   message?: string;
   content?: string;
   source?: string;
+  /** Tier 3 safety net: only the URL slug was parsed, no ad content was fetched. */
+  slugOnly?: boolean;
 };
 
 /** Supabase-js wraps every non-2xx as this generic string; the real message is in error.context. */
@@ -39,8 +41,9 @@ export async function readImportError(error: unknown): Promise<string> {
 }
 
 /** A URL import must yield a usable title and photos; pasted text yields no photos by design. */
-export function isUsableImport(result: ImportResult, payload: { url?: string; rawContent?: string }): boolean {
+export function isUsableImport(result: ImportResult, payload: { url?: string; rawContent?: string; feed?: boolean }): boolean {
   if (result.blocked) return false;
+  if (payload.feed) return typeof result.content === "string" && result.content.length > 0;
   const vehicle = result.vehicle as unknown as Record<string, unknown> | undefined;
   const identified = Boolean(vehicle?.title || vehicle?.make || vehicle?.model);
   if (!identified) return false;
@@ -59,30 +62,180 @@ async function postImportUrl(payload: { url: string; feed?: boolean } | { rawCon
   return result;
 }
 
+/* ── Tier 2: browser-side reader fallback ──────────────────────────────────
+ * Njuškalo sits behind Imperva/Radware (validate.perfdrive.com): server
+ * fetches — Edge Function, Vercel, any datacenter IP — get a 302 to a JS
+ * challenge and the parser sees an empty page. These public CORS readers
+ * fetch from their own residential-grade infrastructure and are tried from
+ * the visitor's browser, in order, before giving up. */
+
+const CHALLENGE_PAGE = /perfdrive|incapsula|just a moment|attention required|captcha|__uzm[a-z]/i;
+
+async function readViaJina(url: string): Promise<string> {
+  const response = await fetch(`https://r.jina.ai/${url}`, {
+    headers: { "x-return-format": "html" },
+    signal: AbortSignal.timeout(60_000),
+  });
+  return response.ok ? await response.text() : "";
+}
+
+async function readViaAllorigins(url: string): Promise<string> {
+  const response = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`, {
+    signal: AbortSignal.timeout(60_000),
+  });
+  return response.ok ? await response.text() : "";
+}
+
+const READERS: Array<(url: string) => Promise<string>> = [readViaJina, readViaAllorigins];
+
+/** Njuškalo serves several size variants of the same shot; they share `slika-<id>`. */
+function imageKey(url: string): string {
+  return (url.match(/slika-(\d+)/i) ?? url.match(/\/([^/?#]+)\.[a-z]+$/i))?.[1]?.toLowerCase() ?? url;
+}
+
+/** Pull gallery images through a CORS image proxy and convert them to webp data
+ * URLs, so saveListing persists them to Supabase Storage like manual uploads. */
+async function proxyPhotos(images: { url: string }[], limit = 12): Promise<Photo[]> {
+  const { prepareListingPhoto } = await import("./listing-analysis");
+  const unique = [...new Map(images.map(image => [imageKey(image.url), image.url])).values()].slice(0, limit);
+  const prepared = await Promise.all(unique.map(async url => {
+    try {
+      const response = await fetch(`https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}&w=1600`, {
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!response.ok) return undefined;
+      const blob = await response.blob();
+      if (!blob.type.startsWith("image/") || blob.size < 4000) return undefined;
+      const file = new File([blob], "njuskalo " + imageKey(url) + ".jpg", { type: blob.type || "image/jpeg" });
+      const result = await prepareListingPhoto(file);
+      return result.photo.src.startsWith("data:image/webp") ? result.photo : undefined;
+    } catch {
+      return undefined;
+    }
+  }));
+  return prepared.filter((photo): photo is Photo => Boolean(photo));
+}
+
+async function proxyImport(url: string): Promise<ImportResult> {
+  const { parseClassifieds } = await import("../src/lib/classifieds-parse");
+  for (const read of READERS) {
+    const content = await read(url).catch(() => "");
+    if (!content || content.length < 2000 || CHALLENGE_PAGE.test(content.slice(0, 4000))) continue;
+    const parsed = parseClassifieds(content, url);
+    if (!parsed.vehicle.make || !parsed.vehicle.model) continue;
+    const photos = await proxyPhotos(parsed.images);
+    return {
+      vehicle: parsed.vehicle,
+      sellerMeta: parsed.sellerMeta,
+      photos,
+      requestedPhotos: Math.min(12, parsed.images.length),
+      source: url,
+      message: "Njuškalo je blokirao izravno preuzimanje; podaci su dohvaćeni putem javnog proxyja. Provjerite ih prije objave."
+        + (photos.length ? "" : " Fotografije nisu preuzete — dodajte ih ručno."),
+    };
+  }
+  throw new Error("Nisu pronađeni podaci o vozilu.");
+}
+
+/* ── Tier 3: URL slug pre-fill ─────────────────────────────────────────────
+ * Every external fetch can be blocked, but the slug still carries the make,
+ * model, drivetrain and equipment terms. Pre-fill what it yields and prompt
+ * the user to paste the ad text or upload photos. */
+
+export function slugPrefill(url: string): { text: string } | undefined {
+  let slug = "";
+  try {
+    slug = decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).pop() ?? "");
+  } catch {
+    return undefined;
+  }
+  const text = slug
+    .replace(/[-_]\s*(?:oglas|ad)\s*[-_]?\d+.*$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b(?:oglas|ad|pdv|om|novo|rabljeno|kategorija)\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text.replace(/\s/g, "").length >= 6 ? { text } : undefined;
+}
+
+async function slugPrefillImport(url: string): Promise<ImportResult | undefined> {
+  const prefill = slugPrefill(url);
+  if (!prefill) return undefined;
+  const { parseClassifieds } = await import("../src/lib/classifieds-parse");
+  const parsed = parseClassifieds(prefill.text);
+  if (!parsed.vehicle.make || !parsed.vehicle.model) return undefined;
+  return {
+    vehicle: parsed.vehicle,
+    photos: [],
+    requestedPhotos: 0,
+    source: url,
+    slugOnly: true,
+    message: "Njuškalo je ograničio preuzimanje oglasa. Iz poveznice su popunjeni marka, model i dio opreme — zalijepite tekst oglasa ili dodajte fotografije za potpune podatke.",
+  };
+}
+
+/** Parsed text is parsed by the same shared code on the server; if both server
+ * tiers are down the browser can still parse the pasted ad locally. */
+async function localPasteImport(rawContent: string): Promise<ImportResult> {
+  const { parseClassifieds } = await import("../src/lib/classifieds-parse");
+  const parsed = parseClassifieds(rawContent.slice(0, 500_000));
+  return { vehicle: parsed.vehicle, sellerMeta: parsed.sellerMeta, photos: [], requestedPhotos: 0 };
+}
+
+async function fallbackTiers(url: string): Promise<ImportResult> {
+  try {
+    return await proxyImport(url);
+  } catch { /* Tier 3 is the safety net. */ }
+  const prefill = await slugPrefillImport(url);
+  if (prefill) return prefill;
+  throw new Error("Podaci o vozilu nisu pronađeni. Zalijepite tekst oglasa.");
+}
+
 export async function importClassifieds(payload: { url: string; feed?: boolean } | { rawContent: string }): Promise<ImportResult> {
+  const isPaste = "rawContent" in payload;
   if (isSupabaseConfigured) {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) throw new Error("Prijavite se za uvoz oglasa.");
-    let edgeError = "Uvoz trenutno nije dostupan.";
+    let lastMessage = "Uvoz trenutno nije dostupan.";
     try {
       const { data, error } = await supabase.functions.invoke("import-listing", { body: payload });
       const result = (data ?? {}) as ImportResult;
       if (!error && isUsableImport(result, payload)) return result;
-      edgeError = error ? await readImportError(error) : "Nisu pronađeni podaci o vozilu.";
+      lastMessage = error ? await readImportError(error) : result.blocked ? result.message ?? lastMessage : "Nisu pronađeni podaci o vozilu.";
     } catch (problem) {
-      edgeError = problem instanceof Error ? problem.message : "Uvoz trenutno nije dostupan.";
+      lastMessage = problem instanceof Error ? problem.message : lastMessage;
     }
-    // Any Edge failure (auth, HTTP, transport, empty data) falls back before an error is shown.
+    // Any Edge failure (auth, HTTP, transport, bot-block, empty data) falls back
+    // to the Vercel route before the browser tiers run.
     try {
       const fallback = await postImportUrl(payload);
-      if (isUsableImport(fallback, payload) || fallback.blocked) return fallback;
-      throw new Error("Nisu pronađeni podaci o vozilu.");
+      if (isUsableImport(fallback, payload)) return fallback;
+      if (fallback.blocked) lastMessage = fallback.message ?? lastMessage;
     } catch (problem) {
-      const fallbackMessage = problem instanceof Error ? problem.message : "";
-      throw new Error(fallbackMessage || edgeError);
+      if (problem instanceof Error && problem.message && !/dostupan/i.test(problem.message)) lastMessage = problem.message;
     }
+    if (isPaste) {
+      try {
+        return await localPasteImport(payload.rawContent);
+      } catch {
+        throw new Error(lastMessage);
+      }
+    }
+    if (!payload.feed) return await fallbackTiers(payload.url.trim());
+    throw new Error(lastMessage);
   }
-  return postImportUrl(payload);
+  // Demo/local mode without Supabase: server route first, then browser tiers.
+  try {
+    const result = await postImportUrl(payload);
+    if (isUsableImport(result, payload)) return result;
+    if (result.blocked) {
+      if (isPaste) return await localPasteImport(payload.rawContent);
+      if (!payload.feed) return await fallbackTiers(payload.url.trim());
+    }
+  } catch { /* Continue with the browser tiers. */ }
+  if (isPaste) return await localPasteImport(payload.rawContent);
+  if (!payload.feed) return await fallbackTiers(payload.url.trim());
+  throw new Error("Uvoz trenutno nije dostupan. Zalijepite tekst oglasa.");
 }
 
 export async function importedDealerVehicle(result: ImportResult, source: string, dealer: FeedDealer): Promise<FeedVehicle> {
@@ -115,4 +268,3 @@ export async function importedDealerVehicle(result: ImportResult, source: string
     equipment: { Sigurnost: [], Udobnost: [], Multimedija: [], Eksterijer: data.equipment.filter((_, index) => !catalogIds.has(parsedIds[index])).slice(0, 40) },
   };
 }
-

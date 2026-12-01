@@ -52,7 +52,7 @@ export async function importClassifieds(request: Request, env: NodeJS.ProcessEnv
     const signal = AbortSignal.timeout(45000);
     const page = await fetchClassifieds(body.url.trim(), body.feed ? 8 * 1024 * 1024 : 3 * 1024 * 1024, signal);
     const content = page.body.toString("utf8");
-    if ([403, 429].includes(page.status) || /<title>[^<]*(?:just a moment|access denied|attention required)/i.test(content)) {
+    if ([403, 429].includes(page.status) || /(?:just a moment|access denied|attention required|incapsula|perfdrive|captcha|__uzm[a-z])/i.test(content.slice(0, 4000))) {
       return json({ blocked: true, message: "Stranica je ograničila preuzimanje. Otvorite oglas, kopirajte cijelu stranicu (Ctrl+A, Ctrl+C) i zalijepite tekst ispod." });
     }
     if (page.status !== 200 || /^(?:image|video|audio)\//i.test(page.type)) return json({ message: "Stranica oglasa nije dostupna." }, 422);

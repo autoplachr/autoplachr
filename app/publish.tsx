@@ -299,7 +299,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       }
       const importedTitle = (data as unknown as Record<string, unknown>).title;
       if (!importedTitle && !data.make && !data.model) throw new Error("Nisu pronađeni podaci o vozilu.");
-      if (!paste && !(result.photos?.length ?? 0)) throw new Error("Nisu preuzete fotografije oglasa. Provjerite poveznicu i pokušajte ponovno.");
+      if (!paste && !(result.photos?.length ?? 0) && !result.slugOnly && !result.message) throw new Error("Nisu preuzete fotografije oglasa. Provjerite poveznicu i pokušajte ponovno.");
       applyFacts(data);
       importEquipment(data.equipment);
       // Imported dealer attribution (Njuškalo seller block / JSON-LD): show the
@@ -336,13 +336,16 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         });
         set("photos", photos);
       }
-      setImportFallback(false);
+      setImportFallback(Boolean(result.slugOnly));
       setSourceDetails([data.seller, data.city, data.condition].filter(Boolean).join(" · "));
       const count = result.photos?.length ?? 0;
       const expected = result.requestedPhotos ?? 0;
-      setImportStatus((expected ? "Preuzeto " + count + "/" + expected + " slika. " : "") +
-        (data.equipment.length ? "Izvučena oprema i podaci vozila." : "Izvučeni podaci vozila.") +
-        (result.storageMisses ? " Dio slika nije spremljen u Supabase Storage." : ""));
+      setImportStatus([
+        result.message,
+        expected ? "Preuzeto " + count + "/" + expected + " slika." : "",
+        data.equipment.length ? "Izvučena oprema i podaci vozila." : "",
+        result.storageMisses ? "Dio slika nije spremljen u Supabase Storage." : "",
+      ].filter(Boolean).join(" "));
     } catch (problem) {
       setImportFallback(true);
       setImportStatus(problem instanceof Error ? problem.message : "Uvoz nije uspio.");
