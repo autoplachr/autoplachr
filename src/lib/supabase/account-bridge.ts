@@ -434,18 +434,38 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
         ? oldPrice
         : optionalInteger(vehicle.previousPriceEur) ?? optionalInteger(existingRow?.previous_price_eur);
 
+    // Validate the session (and trigger the silent token refresh) before the
+    // photo upload burst: an expired token mid-burst is what surfaces in the
+    // browser as a raw "Failed to fetch".
+    const { error: userError } = await supabase.auth.getUser();
+    if (userError) throw listingSaveError("Prijava je istekla, prijavite se ponovno", userError);
+
     const bucket = supabase.storage.from("vehicle-images");
+    const ownerId = user.id;
     const photoSources = vehicle.photos.flatMap(photo => typeof photo?.src === "string" ? [photo.src] : []);
-    const images = await Promise.all(photoSources.map(async src => {
-      if (typeof src !== "string" || !src.startsWith("data:image/webp;base64,")) return src;
+    // Every data: photo goes to Supabase Storage from the client in small
+    // batches; the listing payload then carries short public HTTPS URLs only
+    // instead of megabytes of base64.
+    const images: string[] = new Array(photoSources.length);
+    async function uploadPhotoSrc(src: string): Promise<string> {
       const image = await (await fetch(src)).blob();
       const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await image.arrayBuffer()));
       const hash = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
-      const filename = user.id + "/manual/" + hash + ".webp";
-      const { error } = await bucket.upload(filename, image, { contentType: "image/webp", upsert: true });
-      if (error) throw listingSaveError("Spremanje fotografije nije uspjelo", error);
-      return bucket.getPublicUrl(filename).data.publicUrl;
-    }));
+      const filename = ownerId + "/manual/" + hash + ".webp";
+      // One retry: storage occasionally rejects a burst request outright.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { error } = await bucket.upload(filename, image, { contentType: "image/webp", upsert: true });
+        if (!error) return bucket.getPublicUrl(filename).data.publicUrl;
+        if (attempt === 1) throw listingSaveError("Spremanje fotografije nije uspjelo", error);
+      }
+      return src;
+    }
+    const UPLOAD_BATCH = 3;
+    for (let offset = 0; offset < photoSources.length; offset += UPLOAD_BATCH) {
+      await Promise.all(photoSources.slice(offset, offset + UPLOAD_BATCH).map(async (src, index) => {
+        images[offset + index] = src.startsWith("data:image/webp;base64,") ? await uploadPhotoSrc(src) : src;
+      }));
+    }
     const payload = {
       id: vehicle.id,
       user_id: user.id,

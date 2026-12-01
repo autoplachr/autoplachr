@@ -106,6 +106,14 @@ export type Report = {
 
 export const leadTrackingAvailable = () => isSupabaseConfigured || localDemo();
 
+/** A browser fetch that never reaches the server surfaces as a raw
+ * "Failed to fetch" TypeError; show the user what actually happened. */
+export function friendlyApiMessage(message: string): string {
+  return /failed to fetch|fetch failed|networkerror|load failed|network request failed/i.test(message)
+    ? "Veza s poslužiteljem je prekinuta. Provjerite internetsku vezu i pokušajte ponovno."
+    : message;
+}
+
 export async function api<T = unknown>(endpoint: string, data?: object): Promise<T> {
   if (isSupabaseConfigured) {
     const handled = await supabaseApi(endpoint, data);

@@ -212,6 +212,30 @@ export async function orderImportedPhotos<T extends { src: string }>(
   return [...order.map(index => photos[index]), ...photos.slice(scan)];
 }
 
+/** Downscale a full-size data URL to a compact webp scan input (max 640 px).
+ * Imported Njuškalo photos carry no recorded thumbnail; sending twelve
+ * 1600 px images to the analysis endpoint blows the request body limit. */
+export async function scanThumbnail(src: string): Promise<string> {
+  if (!src.startsWith("data:image/")) return src;
+  try {
+    const bitmap = await createImageBitmap(await (await fetch(src)).blob());
+    try {
+      const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return src;
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/webp", .68);
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    return src;
+  }
+}
+
 export async function analyzeListingPhotos(photos: { src: string; name?: string }[], description: string, signal: AbortSignal): Promise<ListingAnalysis> {
   const names = photos.map(photo => (photo.name ?? "").replace(/\.[^.]+$/, ""))
     .filter(name => !/^(?:img|dsc|pxl|photo|slika|screenshot|whatsapp)[\d_\s-]*$/i.test(name));

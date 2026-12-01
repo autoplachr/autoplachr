@@ -27,12 +27,12 @@ import { Dialog, ListingOptions, Rating, Select, VehiclePhoto } from "./ui";
 import { selectedMakeOptions } from "./make-equipment";
 import { describeMarketDelta, evaluateMarketPrice, sellerAdvisoryText, timeToSellLine, valuationInputFromVehicle, VALUE_PROOFS } from "../src/lib/price-engine";
 import { calculateCo2, ksToKw, kwToKs, resolveVehicleSpecs, toCatalogFuel, type SpecFuel } from "../src/lib/spec-resolver";
-import { analyzeListingPhotos, orderImportedPhotos, prepareListingPhoto, type ListingAnalysis } from "./listing-analysis";
+import { analyzeListingPhotos, orderImportedPhotos, prepareListingPhoto, scanThumbnail, type ListingAnalysis } from "./listing-analysis";
 import { canonicalEquipmentLabels, equipmentCategoryFor, inferStandardEquipment, parseListingText } from "./search";
 import { importClassifieds, type ImportedFacts } from "./classifieds-import";
 import { croatianLocations, normalizeLocation } from "../src/data/croatia-locations";
 import { sanitizeStringArray, sanitizeText } from "../src/lib/sanitize";
-import type { ListingStatus } from "./account-api";
+import { friendlyApiMessage, type ListingStatus } from "./account-api";
 
 type Publish = Omit<Vehicle, "id" | "generation" | "variant" | "fuel"> & {
   generation: string;
@@ -372,10 +372,12 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     setAnalysis(null);
     setAiSummary("");
     try {
-      const inputs = photos.map(photo => {
+      const inputs = (await Promise.all(photos.map(async photo => {
         const info = photoInfo.current.get(photo);
-        return { photo, src: info?.thumbnail ?? photo.src, name: info?.name };
-      }).filter(input => /^data:image\/(?:jpeg|png|webp);base64,/.test(input.src));
+        // Imported photos have no recorded thumbnail: shrink them so the
+        // analysis request stays kilobytes-small instead of multi-megabyte.
+        return { photo, src: info?.thumbnail ?? await scanThumbnail(photo.src), name: info?.name };
+      }))).filter(input => /^data:image\/(?:jpeg|png|webp);base64,/.test(input.src));
       const result = await analyzeListingPhotos(inputs.map(({ src, name }) => ({ src, name })), description, controller.signal);
       if (controller.signal.aborted) return;
       const { equipment = [], source, bestCoverIndex, ...facts } = result;
@@ -482,7 +484,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         demo: false,
         catalogEquipment: equipmentFor(vehicleForEquip).filter(item => values.catalogEquipment?.includes(item.id)).map(item => item.id),
       }, action, action === "active" && requestBoost);
-    } catch (problem) { setError(problem instanceof Error ? problem.message : "Oglas nije spremljen."); }
+    } catch (problem) {
+      setError(problem instanceof Error ? friendlyApiMessage(problem.message) : "Oglas nije spremljen.");
+    }
     finally { setBusy(false); }
   }
 
