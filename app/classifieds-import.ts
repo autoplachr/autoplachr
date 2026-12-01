@@ -93,20 +93,53 @@ function imageKey(url: string): string {
   return (url.match(/slika-(\d+)/i) ?? url.match(/\/([^/?#]+)\.[a-z]+$/i))?.[1]?.toLowerCase() ?? url;
 }
 
-/** Pull gallery images through a CORS image proxy and convert them to webp data
- * URLs, so saveListing persists them to Supabase Storage like manual uploads. */
-async function proxyPhotos(images: { url: string }[], limit = 12): Promise<Photo[]> {
+/** Public CORS image proxies, tried in order. The plain `?url=` form serves the
+ * original bytes with no transcode, so the only re-encode happens once in
+ * prepareListingPhoto — no double compression. */
+const IMAGE_PROXIES: Array<(url: string) => string> = [
+  url => `https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}`,
+  url => `https://wsrv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}`,
+  url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+];
+
+/** Thumbnails and icons must never reach the gallery: the parser upgrades URLs
+ * to the full-size variant, but any image still narrower than 640 px is a
+ * low-resolution copy and is dropped instead of upscaled. */
+const MIN_GALLERY_WIDTH = 640;
+const MIN_GALLERY_HEIGHT = 420;
+
+async function fetchProxyImage(urls: string[]): Promise<Blob | undefined> {
+  for (const url of urls) {
+    for (const proxy of IMAGE_PROXIES) {
+      try {
+        const response = await fetch(proxy(url), { signal: AbortSignal.timeout(30_000) });
+        if (!response.ok) continue;
+        const blob = await response.blob();
+        if (!blob.type.startsWith("image/") || blob.size < 5000) continue;
+        const bitmap = await createImageBitmap(blob);
+        try {
+          if (bitmap.width >= MIN_GALLERY_WIDTH && bitmap.height >= MIN_GALLERY_HEIGHT) return blob;
+        } finally {
+          bitmap.close();
+        }
+      } catch { /* Try the next proxy. */ }
+    }
+  }
+  return undefined;
+}
+
+/** Pull gallery images through CORS image proxies and convert them to webp data
+ * URLs, so saveListing persists them to Supabase Storage like manual uploads.
+ * Each photo tries the upgraded full-size URL first, then the original variant
+ * (some photos have no `image-xlsize` render). */
+async function proxyPhotos(images: { url: string; fallback?: string }[], limit = 12): Promise<Photo[]> {
   const { prepareListingPhoto } = await import("./listing-analysis");
-  const unique = [...new Map(images.map(image => [imageKey(image.url), image.url])).values()].slice(0, limit);
-  const prepared = await Promise.all(unique.map(async url => {
+  const unique = [...new Map(images.map(image => [imageKey(image.url), image])).values()].slice(0, limit);
+  const prepared = await Promise.all(unique.map(async image => {
     try {
-      const response = await fetch(`https://images.weserv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//, ""))}&w=1600`, {
-        signal: AbortSignal.timeout(30_000),
-      });
-      if (!response.ok) return undefined;
-      const blob = await response.blob();
-      if (!blob.type.startsWith("image/") || blob.size < 4000) return undefined;
-      const file = new File([blob], "njuskalo " + imageKey(url) + ".jpg", { type: blob.type || "image/jpeg" });
+      const blob = await fetchProxyImage([image.url, image.fallback].filter(Boolean) as string[]);
+      if (!blob) return undefined;
+      const file = new File([blob], "njuskalo " + imageKey(image.url) + ".jpg", { type: blob.type || "image/jpeg" });
       const result = await prepareListingPhoto(file);
       return result.photo.src.startsWith("data:image/webp") ? result.photo : undefined;
     } catch {

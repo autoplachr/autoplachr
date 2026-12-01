@@ -47,9 +47,12 @@ export async function prepareListingPhoto(file: File) {
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       return canvas.toDataURL("image/webp", quality);
     };
-    let src = encode(1600, .8);
-    for (const [size, quality] of [[1600, .67], [1600, .54], [1280, .56], [960, .5]]) {
-      if (src.length <= 240000) break;
+    let src = encode(1600, .88);
+    // Imported Njuškalo photos are already full-res: keep the 1600 px max
+    // dimension and start at crisp 0.88 quality, stepping down only for
+    // images whose data URL would otherwise balloon.
+    for (const [size, quality] of [[1600, .8], [1600, .7], [1440, .62], [1200, .55]]) {
+      if (src.length <= 300000) break;
       src = encode(size, quality);
     }
     const photo: Photo = { src };

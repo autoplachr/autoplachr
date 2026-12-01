@@ -382,7 +382,13 @@ function addImage(list: ParsedImage[], source: unknown, caption: string, base?: 
     url.hash = "";
     const original = url.href;
     if (/(?:^|\.)njuskalo\.hr$/i.test(url.hostname)) {
-      url.pathname = url.pathname.replace(/\/image-(?:small|medium|big|large|full|xxlsize|[a-z]size)\//i, "/image-xlsize/");
+      // `image-xlsize` is the full-size Njuškalo render (1600×1200); every
+      // thumbnail prefix (word sizes, /image-w920x690/, /image-80x60/) upgrades
+      // to it before the edge function downloads the gallery.
+      url.pathname = url.pathname
+        .replace(/\/image-[^/]+\//i, "/image-xlsize/")
+        .replace(/[-_](?:thumb|thumbnail|small|medium)(?=\.[a-z]+$)/i, "")
+        .replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+$)/i, "");
     }
     const id = url.hostname + url.pathname;
     if (list.some(image => new URL(image.url).hostname + new URL(image.url).pathname === id)) return;

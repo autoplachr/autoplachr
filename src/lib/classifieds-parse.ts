@@ -39,10 +39,14 @@ export function parseClassifieds(content: string, base?: string) {
       url.hash = "";
       const original = url.href;
       if (/(?:^|\.)njuskalo\.hr$/i.test(url.hostname)) url.pathname = url.pathname
-        // Always request the highest-resolution variant: word-size thumbs and
-        // width-numbered thumbs (/image-w320/, /image-w450/) both upgrade.
-        .replace(/\/image-(?:small|medium|big|large|full|xxlsize|[a-z]+size)\//i, "/image-xlsize/")
-        .replace(/\/image-w\d{2,4}\//i, "/image-w1280/");
+        // Always request the highest-resolution variant: `image-xlsize` is the
+        // real full-size Njuškalo render (1600×1200). Every thumbnail prefix —
+        // word sizes (/image-big/…), width-numbered (/image-w920x690/), and
+        // plain dimension segments (/image-80x60/) — upgrades to it.
+        .replace(/\/image-[^/]+\//i, "/image-xlsize/")
+        // Defensive cleanups for legacy thumbnail filenames.
+        .replace(/[-_](?:thumb|thumbnail|small|medium)(?=\.[a-z]+$)/i, "")
+        .replace(/-\d{2,4}x\d{2,4}(?=\.[a-z]+$)/i, "");
       const id = url.hostname + url.pathname;
       if (seen.has(id)) return;
       seen.add(id);

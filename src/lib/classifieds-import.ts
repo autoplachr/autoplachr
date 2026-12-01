@@ -123,7 +123,7 @@ async function downloadPhoto(image: ReturnType<typeof parseClassifieds>["images"
     const rotated = meta.orientation && meta.orientation >= 5;
     const width = rotated ? meta.height : meta.width, height = rotated ? meta.width : meta.height;
     const aspect = width / height;
-    if (width < 400 || height < 260 || aspect > 2.8) return;
+    if (width < 640 || height < 420 || aspect > 2.8) return;
     const pixels = await pipeline.clone().resize(48, 32, { fit: "fill" }).greyscale().raw().toBuffer();
     let light = 0, edges = 0;
     for (let i = 0; i < pixels.length; i++) {
