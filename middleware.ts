@@ -9,7 +9,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https: wss:",
+  "connect-src 'self' https://*.supabase.co https: wss:",
   "media-src 'self' https:",
   "object-src 'none'",
   "base-uri 'self'",
