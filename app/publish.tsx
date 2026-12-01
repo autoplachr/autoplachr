@@ -297,6 +297,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       if (!data || (!data.make && !data.model && !data.price && !data.year && !data.equipment.length)) {
         throw new Error("Nisu pronađeni podaci o vozilu.");
       }
+      const importedTitle = (data as unknown as Record<string, unknown>).title;
+      if (!importedTitle && !data.make && !data.model) throw new Error("Nisu pronađeni podaci o vozilu.");
+      if (!paste && !(result.photos?.length ?? 0)) throw new Error("Nisu preuzete fotografije oglasa. Provjerite poveznicu i pokušajte ponovno.");
       applyFacts(data);
       importEquipment(data.equipment);
       // Imported dealer attribution (Njuškalo seller block / JSON-LD): show the

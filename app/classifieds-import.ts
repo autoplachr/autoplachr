@@ -20,15 +20,34 @@ type ImportResult = {
   source?: string;
 };
 
-export async function importClassifieds(payload: { url: string; feed?: boolean } | { rawContent: string }): Promise<ImportResult> {
-  if (isSupabaseConfigured) {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) throw new Error("Prijavite se za uvoz oglasa.");
-    const { data, error } = await supabase.functions.invoke("import-listing", { body: payload });
-    const result = (data ?? {}) as ImportResult;
-    if (error && !result.blocked) throw new Error(error.message || "Uvoz trenutno nije dostupan.");
-    return result;
+/** Supabase-js wraps every non-2xx as this generic string; the real message is in error.context. */
+const GENERIC_EDGE_ERROR = /edge function returned a non-2xx status code/i;
+
+export async function readImportError(error: unknown): Promise<string> {
+  const context = (error as { context?: unknown } | null)?.context;
+  if (context instanceof Response) {
+    try {
+      const body = await context.clone().json() as { message?: string; error?: string } | null;
+      if (body?.message) return body.message;
+      if (body?.error) return body.error;
+    } catch { /* A plain-text or empty body is handled below. */ }
+    const text = await context.clone().text().catch(() => "");
+    if (text && !GENERIC_EDGE_ERROR.test(text)) return text.slice(0, 300);
   }
+  const message = error instanceof Error ? error.message : "";
+  return message && !GENERIC_EDGE_ERROR.test(message) ? message : "Uvoz trenutno nije dostupan.";
+}
+
+/** A URL import must yield a usable title and photos; pasted text yields no photos by design. */
+export function isUsableImport(result: ImportResult, payload: { url?: string; rawContent?: string }): boolean {
+  if (result.blocked) return false;
+  const vehicle = result.vehicle as unknown as Record<string, unknown> | undefined;
+  const identified = Boolean(vehicle?.title || vehicle?.make || vehicle?.model);
+  if (!identified) return false;
+  return Boolean(payload.rawContent) || (Array.isArray(result.photos) && result.photos.length > 0);
+}
+
+async function postImportUrl(payload: { url: string; feed?: boolean } | { rawContent: string }): Promise<ImportResult> {
   const response = await fetch("/api/import-url", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -38,6 +57,32 @@ export async function importClassifieds(payload: { url: string; feed?: boolean }
   const result = await response.json().catch(() => ({})) as ImportResult;
   if (!response.ok) throw new Error(result.message || "Uvoz trenutno nije dostupan.");
   return result;
+}
+
+export async function importClassifieds(payload: { url: string; feed?: boolean } | { rawContent: string }): Promise<ImportResult> {
+  if (isSupabaseConfigured) {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) throw new Error("Prijavite se za uvoz oglasa.");
+    let edgeError = "Uvoz trenutno nije dostupan.";
+    try {
+      const { data, error } = await supabase.functions.invoke("import-listing", { body: payload });
+      const result = (data ?? {}) as ImportResult;
+      if (!error && isUsableImport(result, payload)) return result;
+      edgeError = error ? await readImportError(error) : "Nisu pronađeni podaci o vozilu.";
+    } catch (problem) {
+      edgeError = problem instanceof Error ? problem.message : "Uvoz trenutno nije dostupan.";
+    }
+    // Any Edge failure (auth, HTTP, transport, empty data) falls back before an error is shown.
+    try {
+      const fallback = await postImportUrl(payload);
+      if (isUsableImport(fallback, payload) || fallback.blocked) return fallback;
+      throw new Error("Nisu pronađeni podaci o vozilu.");
+    } catch (problem) {
+      const fallbackMessage = problem instanceof Error ? problem.message : "";
+      throw new Error(fallbackMessage || edgeError);
+    }
+  }
+  return postImportUrl(payload);
 }
 
 export async function importedDealerVehicle(result: ImportResult, source: string, dealer: FeedDealer): Promise<FeedVehicle> {
