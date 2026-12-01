@@ -2199,20 +2199,23 @@ body { background: var(--ap-canvas); }
 .ap-auth .form-error { border: 1px solid rgb(248 113 113 / 0.35); background: rgb(248 113 113 / 0.08); }
 .ap-auth .calculation { border-color: rgb(59 130 246 / 0.25); background: rgb(59 130 246 / 0.08); color: #DCE4F2; }
 .ap-auth .calculation strong { color: #F8FAFC; }
-.ap-auth .form-stack { gap: 13px; }
-.ap-auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.ap-auth .form-stack { gap: 12px; }
+.ap-auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 768px) {
+  .ap-auth .field :is(input, select, textarea) { min-height: 40px; }
+  .ap-auth .field input { height: 40px; }
+}
 @media (max-width: 767.98px) { .ap-auth-grid { grid-template-columns: minmax(0, 1fr); } }
 .ap-auth .span-all { grid-column: 1 / -1; }
 @media (min-width: 768px) {
   .ap-auth .location-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); gap: 11px; }
 }
-.subdomain-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 2px 0 0; padding: 5px 11px; border-radius: 9999px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.28); color: #CDD6E4; font-size: 12px; font-weight: 550; }
+.subdomain-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 1px 0 0; padding: 4px 10px; border-radius: 9999px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.28); color: #CDD6E4; font-size: 11.5px; font-weight: 550; }
 .subdomain-pill strong { color: #F8FAFC; font-weight: 680; }
-.auth-or { display: flex; align-items: center; gap: 10px; color: #7A8494; font-size: 12px; }
-.auth-or::before, .auth-or::after { content: ""; height: 1px; flex: 1; background: rgb(255 255 255 / 0.08); }
 .auth-session-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 10px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.30); font-size: 13px; color: #DCE4F2; }
 .auth-session-note strong { color: #F8FAFC; }
-.ap-auth .account-checks { font-size: 12.5px; color: #AAB3C0; }
+.ap-auth .account-checks { font-size: 12px; gap: 5px; color: #AAB3C0; }
+.ap-auth .account-checks label { line-height: 1.4; }
 .ap-auth .account-checks legend { color: #C7CDD8; }
 .ap-auth .account-checks a { color: #60A5FA; text-decoration: underline; text-underline-offset: 2px; }
 .ap-auth .precision-checkbox > input[type="checkbox"] { border-color: #3A4252; background: #181C25; }

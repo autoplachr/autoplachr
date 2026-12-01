@@ -10,6 +10,7 @@ import {
   Check,
   Eye,
   EyeOff,
+  Globe,
   Heart,
   LayoutDashboard,
   MessageSquare,
@@ -188,13 +189,100 @@ function ProfileFields({
   );
 }
 
+function RegistrationFields({
+  type,
+  profile,
+  errors = {},
+}: {
+  type: Profile["type"];
+  profile?: Partial<Profile>;
+  errors?: FieldErrors;
+}) {
+  const [name, setName] = useState(profile?.name ?? "");
+  const subdomain = name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 55);
+  return (
+    <div className="ap-auth-grid">
+      <label className="field span-all">
+        <span>{type === "dealer" ? "Naziv tvrtke / autokuće" : "Ime i prezime"}</span>
+        <input
+          name="name"
+          value={name}
+          onChange={event => setName(event.target.value)}
+          required
+          maxLength={100}
+          placeholder={type === "dealer" ? "npr. Auto Centar Horvat d.o.o." : "npr. Ivan Horvat"}
+          autoComplete={type === "dealer" ? "organization" : "name"}
+        />
+        <FieldIssue message={errors.name} />
+      </label>
+      {type === "dealer" ? (
+        <>
+          <LocationFields initial={profile} errors={errors} />
+          <div className="field">
+            <span>OIB (11 znamenki)</span>
+            <input
+              name="oib"
+              inputMode="numeric"
+              pattern="[0-9]{11}"
+              maxLength={11}
+              required
+              defaultValue={profile?.oib}
+              aria-invalid={!!errors.oib}
+            />
+            <FieldIssue message={errors.oib} />
+          </div>
+          <label className="field">
+            <span>Telefon (+385)</span>
+            <input
+              type="tel"
+              name="phone"
+              defaultValue={profile?.phone ?? "+385 "}
+              required
+              maxLength={24}
+              autoComplete="tel"
+              aria-invalid={!!errors.phone}
+            />
+            <FieldIssue message={errors.phone} />
+          </label>
+          <label className="field span-all">
+            <span>Adresa salona</span>
+            <input
+              name="address"
+              defaultValue={profile?.address}
+              maxLength={200}
+              required
+              autoComplete="street-address"
+              aria-invalid={!!errors.address}
+            />
+            <FieldIssue message={errors.address} />
+          </label>
+          <p className="subdomain-pill span-all" aria-live="polite">
+            <Globe size={13} aria-hidden="true" className="text-[#60A5FA]" />
+            Javna adresa salona: <strong>{subdomain || "vasasalon"}.autoplac.hr</strong>
+          </p>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
 export function AuthPage({
   registration,
   defaultType,
+  account,
+  signOut,
   onDone,
 }: {
   registration: boolean;
   defaultType: Profile["type"];
+  account?: Account | null;
+  signOut?: () => void;
   onDone: () => Promise<void>;
 }) {
   const [mode, setMode] = useState<"login" | "register">(registration ? "register" : "login");
@@ -208,6 +296,7 @@ export function AuthPage({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [demo, setDemo] = useState(false);
   const [sample, setSample] = useState<ReturnType<typeof demoCredentials>>();
+  const [switching, setSwitching] = useState(false);
 
   useEffect(() => {
     setMode(registration ? "register" : "login");
@@ -217,6 +306,10 @@ export function AuthPage({
   }, [registration]);
 
   useEffect(() => setDemo(localDemo()), []);
+
+  useEffect(() => {
+    setSwitching(new URLSearchParams(window.location.search).get("switch") === "1");
+  }, []);
 
   async function quickLogin(nextType: Profile["type"]) {
     setBusy(true);
@@ -271,7 +364,14 @@ export function AuthPage({
     const data = formData(event);
     const isReg = mode === "register";
     const fields = isReg ? profileErrors(data, type === "dealer") : {};
-    if (isReg && !data.postalCode && data.city) delete fields.postalCode;
+    // The private tab is intentionally minimal (ime, e-mail, lozinka): location and
+    // phone are completed later on the account profile, exactly like Google OAuth.
+    if (isReg && type === "private") {
+      delete fields.city;
+      delete fields.county;
+      delete fields.postalCode;
+      delete fields.phone;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email).trim())) fields.email = "Unesite valjanu e-mail adresu.";
     if (String(data.password).length < (isReg ? 8 : 1)) {
       fields.password = isReg ? "Lozinka mora imati najmanje 8 znakova." : "Unesite lozinku.";
@@ -303,55 +403,99 @@ export function AuthPage({
     }
   }
 
-
   const switchMode = (next: "login" | "register") => {
     setMode(next);
     setResetMode(false);
     setError("");
     setErrors({});
   };
-  const pillars = [
-    ["Besplatna objava za privatne prodavače", "Oglas za privatnu osobu stoji 0 €, bez skrivenih naknada."],
-    ["Tržišna procjena cijene temeljena na stvarnim podacima", "Raspon cijene s prikazanim čimbenicima: model, godište, kilometraža i oprema."],
-    ["30 dana besplatne B2B probe za prvih 40 autokuća", "Besplatna migracija lagera i neograničeni A4 cjenici za staklo s QR kodom. Uslugu pruža INO-TEH d.o.o., Orahovica."],
+
+  const sessionLabel = account ? account.profile.name || account.email : "";
+  const privateBenefits = [
+    "Oglas za privatnu osobu stoji 0 € zauvijek.",
+    "Tržišna procjena cijene s prikazanim čimbenicima.",
+    "Spremljena vozila i poruke prodavaču na jednom mjestu.",
+  ] as const;
+  const dealerBenefits = [
+    "Founding Partner: 30 dana besplatne B2B probe za prvih 40 autokuća.",
+    "Neograničen lager i besplatna migracija postojeće ponude.",
+    "A4 cjenici za staklo s QR kodom, generirani u trenu.",
   ] as const;
 
   return (
-    <main className="ap-auth flex min-h-[calc(100dvh-64px)] bg-(--ap-canvas)">
-      <aside className="hidden flex-col justify-between bg-[#111318] p-12 text-white lg:flex lg:w-[46%]" aria-label="O AUTOPLAC.HR">
+    <main className="ap-auth">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:min-h-[calc(100dvh-64px)] lg:flex-row lg:items-stretch lg:gap-7 lg:px-8 lg:py-8">
+      <aside className="ap-auth-aside hidden rounded-2xl p-7 lg:flex lg:w-[42%] lg:flex-col" aria-label="O AUTOPLAC.HR">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-white text-[15px] font-extrabold leading-none text-[#111318]">A</span>
-          <span className="text-[15px] font-extrabold tracking-[0.04em]">AUTOPLAC<span className="text-white/50">.HR</span></span>
+          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-white text-[15px] font-extrabold leading-none text-[#0B0D11]">A</span>
+          <span className="text-[15px] font-extrabold tracking-[0.04em]">AUTOPLAC<span className="text-white/45">.HR</span></span>
         </div>
-        <div className="max-w-[460px]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">Rabljena vozila · Hrvatska</p>
-          <h2 className="mt-4 text-[34px] font-bold leading-[1.15] tracking-[-0.025em]">„Transparentna kupnja i prodaja vozila u Hrvatskoj.“</h2>
-          <ol className="mt-10 grid gap-6">
-            {pillars.map(([title, text], index) => <li key={title} className="flex gap-4">
-              <span aria-hidden="true" className="flex h-7 w-7 flex-none items-center justify-center rounded-full border border-white/20 text-[12px] font-semibold tabular-nums text-white/80">{index + 1}</span>
-              <span>
-                <span className="block text-[15px] font-semibold leading-snug">{title}</span>
-                <span className="mt-1 block text-[13px] leading-relaxed text-white/55">{text}</span>
-              </span>
-            </li>)}
-          </ol>
+        <div className="mt-9">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8B94A4]">Rabljena vozila · Hrvatska</p>
+          <h2 className="mt-3 text-[26px] font-bold leading-[1.2] tracking-[-0.025em] text-[#F8FAFC]">
+            „Transparentna kupnja i prodaja vozila u Hrvatskoj.“
+          </h2>
         </div>
-        <p className="text-[12px] text-white/40">© 2026 INO-TEH d.o.o. · Orahovica · info@autoplac.hr</p>
+        <div className="mt-8 grid gap-6">
+          <section aria-label="Privatni prodavači">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#AEB7C6]">
+              <UserRound size={13} aria-hidden="true" className="text-[#60A5FA]" /> Privatni prodavači
+            </p>
+            <ul className="mt-2.5 grid gap-2">
+              {privateBenefits.map(text => <li key={text} className="flex items-start gap-2 text-[13px] leading-relaxed text-[#C7CDD8]">
+                <Check size={14} aria-hidden="true" className="mt-0.5 flex-none text-[#60A5FA]" /> {text}
+              </li>)}
+            </ul>
+          </section>
+          <section aria-label="Autokuće">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#AEB7C6]">
+              <Building2 size={13} aria-hidden="true" className="text-[#60A5FA]" /> Autokuće · verificirani partneri
+            </p>
+            <ul className="mt-2.5 grid gap-2">
+              {dealerBenefits.map(text => <li key={text} className="flex items-start gap-2 text-[13px] leading-relaxed text-[#C7CDD8]">
+                <Check size={14} aria-hidden="true" className="mt-0.5 flex-none text-[#60A5FA]" /> {text}
+              </li>)}
+            </ul>
+          </section>
+        </div>
+        <p className="mt-auto pt-7 text-[11.5px] leading-relaxed text-[#7A8494]">© 2026 INO-TEH d.o.o. · Orahovica · info@autoplac.hr</p>
       </aside>
-      <div className="flex flex-1 items-start justify-center p-4 pt-8 sm:p-6 lg:items-center lg:p-12">
-      <section className="flex w-full max-w-[420px] flex-col gap-4 rounded-2xl border border-(--ap-line) bg-(--ap-card) p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-8">
+
+      <section className="ap-auth-card flex w-full flex-col gap-3 rounded-2xl p-6 lg:w-[58%] lg:self-center">
+        {account && !switching && (
+          <div className="auth-session-note" role="status">
+            <ShieldCheck size={15} aria-hidden="true" className="flex-none text-[#60A5FA]" />
+            <span className="min-w-0 flex-1">
+              Prijavljeni ste kao <strong>{sessionLabel}</strong> — odjavite se za prijavu ili registraciju drugog računa.
+            </span>
+            <a className="text-[12.5px] font-semibold text-[#60A5FA] hover:underline" href="/racun">Moj račun</a>
+            <button
+              type="button"
+              className="ap-press rounded-full border border-[#2A303D] bg-[#181C25] px-3 py-1.5 text-[12.5px] font-semibold text-[#E6EAF1] hover:bg-[#20252F] disabled:opacity-60"
+              disabled={busy}
+              onClick={() => {
+                setBusy(true);
+                Promise.resolve(signOut?.()).catch(() => undefined).finally(() => setBusy(false));
+              }}
+            >
+              Odjavi se
+            </button>
+          </div>
+        )}
+
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-(--ap-mute)">AUTOPLAC.HR račun</p>
-          <h1 className="!m-0 mt-1.5 text-[24px] font-bold tracking-[-0.02em] text-(--ap-ink)">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8B94A4]">AUTOPLAC.HR račun</p>
+          <h1 className="!m-0 mt-1.5 text-[21px] font-bold tracking-[-0.02em] text-[#F8FAFC]">
             {resetMode ? "Nova lozinka" : mode === "register" ? "Otvorite račun" : "Dobro došli natrag"}
           </h1>
         </div>
-        <div className="ap-segment relative grid grid-cols-2 rounded-[12px] bg-(--ap-fill) p-1" role="tablist" aria-label="Prijava ili registracija">
-          <span aria-hidden="true" className={"ap-segment-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-[9px] bg-(--ap-card) shadow-[0_1px_3px_rgba(16,24,40,0.12)] "
+
+        <div className="ap-segment relative grid grid-cols-2 rounded-[12px] border border-white/5 bg-[#0E1116] p-1" role="tablist" aria-label="Prijava ili registracija">
+          <span aria-hidden="true" className={"ap-segment-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-[9px] bg-[#262B36] shadow-[0_2px_6px_rgba(0,0,0,0.35)] "
             + (mode === "register" ? "translate-x-full" : "translate-x-0")} />
           {(["login", "register"] as const).map(item => <button key={item} type="button" role="tab" aria-selected={mode === item}
             onClick={() => switchMode(item)}
-            className={"relative z-[1] h-9 rounded-[9px] text-[13.5px] font-semibold " + (mode === item ? "text-(--ap-ink)" : "text-(--ap-text-2) hover:text-(--ap-ink)")}>
+            className={"relative z-[1] h-9 rounded-[9px] text-[13.5px] font-semibold " + (mode === item ? "text-[#F8FAFC]" : "text-[#8B94A4] hover:text-[#C7CDD8]")}>
             {item === "login" ? "Prijava" : "Registracija"}
           </button>)}
         </div>
@@ -360,17 +504,11 @@ export function AuthPage({
           type="button"
           disabled={busy}
           onClick={() => void googleSignIn()}
-          className="ap-press inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#D1D5DB] bg-(--ap-card) px-4 text-[14px] font-semibold text-(--ap-ink) hover:bg-(--ap-fill)"
+          className="ap-press inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#2A303D] bg-[#181C25] px-4 text-[14px] font-semibold text-[#F8FAFC] hover:bg-[#20252F]"
         >
           <GoogleIcon />
           <span>Nastavi putem Googlea</span>
         </button>
-
-        <div className="flex items-center gap-3 text-[12px] text-[var(--muted)]">
-          <span className="h-px flex-1 bg-[var(--border)]" />
-          <span>ili putem e-pošte</span>
-          <span className="h-px flex-1 bg-[var(--border)]" />
-        </div>
 
         {demo && mode === "login" && !resetMode && (
           <div className="flex flex-wrap gap-2 pb-1">
@@ -401,7 +539,7 @@ export function AuthPage({
 
         {resetMode ? (
           <form className="form-stack" onSubmit={handleReset} noValidate>
-            <p className="text-[13px] text-[var(--muted)] !m-0">
+            <p className="text-[13px] text-[#AAB3C0] !m-0">
               Unesite e-mail adresu povezanu s vašim računom. Poslat ćemo vam poveznicu za postavljanje nove lozinke.
             </p>
             <label className="field">
@@ -439,110 +577,108 @@ export function AuthPage({
           <form key={`${mode}-${sample?.email ?? "empty"}`} className="form-stack" onSubmit={submit} noValidate>
             {mode === "register" && (
               <>
-                <div className="grid grid-cols-2 gap-2" role="group" aria-label="Vrsta računa">
+                <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Vrsta računa">
                   <button
                     type="button"
                     aria-pressed={type === "private"}
+                    title="Oglasi 0 €, favoriti i poruke"
                     onClick={() => {
                       setType("private");
                       setSample(undefined);
                       setErrors({});
                     }}
-                    className={`ap-press rounded-[12px] border p-3 text-left transition-colors ${
+                    className={`ap-press flex items-center justify-center gap-2 rounded-[10px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                       type === "private"
-                        ? "border-(--ap-accent) bg-(--ap-accent-soft)"
-                        : "border-(--ap-line) bg-(--ap-card) hover:bg-(--ap-fill)"
+                        ? "border-[#3B82F6] bg-[#2563EB]/10 text-[#F8FAFC]"
+                        : "border-white/10 bg-transparent text-[#AAB3C0] hover:bg-white/5 hover:text-[#F8FAFC]"
                     }`}
                   >
-                    <div className="flex items-center gap-2 text-[13.5px] font-semibold text-(--ap-ink)">
-                      <UserRound size={16} className="text-(--ap-accent)" />
-                      <span>Privatni kupac / prodavač</span>
-                    </div>
-                    <p className="text-[12px] text-(--ap-text-2) mt-1 !m-0">Besplatni oglasi, favoriti i poruke</p>
+                    <UserRound size={15} aria-hidden="true" className="flex-none text-[#60A5FA]" />
+                    <span>Privatni kupac / prodavač</span>
                   </button>
                   <button
                     type="button"
                     aria-pressed={type === "dealer"}
+                    title="R1 račun, javna poddomena i značka salona"
                     onClick={() => {
                       setType("dealer");
                       setSample(undefined);
                       setErrors({});
                     }}
-                    className={`ap-press rounded-[12px] border p-3 text-left transition-colors ${
+                    className={`ap-press flex items-center justify-center gap-2 rounded-[10px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                       type === "dealer"
-                        ? "border-(--ap-accent) bg-(--ap-accent-soft)"
-                        : "border-(--ap-line) bg-(--ap-card) hover:bg-(--ap-fill)"
+                        ? "border-[#3B82F6] bg-[#2563EB]/10 text-[#F8FAFC]"
+                        : "border-white/10 bg-transparent text-[#AAB3C0] hover:bg-white/5 hover:text-[#F8FAFC]"
                     }`}
                   >
-                    <div className="flex items-center gap-2 text-[13.5px] font-semibold text-(--ap-ink)">
-                      <Building2 size={16} className="text-(--ap-accent)" />
-                      <span>Autokuća / Salon</span>
-                    </div>
-                    <p className="text-[12px] text-(--ap-text-2) mt-1 !m-0">R1 račun, javna poddomena i značka salona</p>
+                    <Building2 size={15} aria-hidden="true" className="flex-none text-[#60A5FA]" />
+                    <span>Autokuća / Salon</span>
                   </button>
                 </div>
-                <ProfileFields key={type} type={type} profile={sample} errors={errors} registration />
+                <RegistrationFields key={type} type={type} profile={sample} errors={errors} />
               </>
             )}
 
-            <label className="field">
-              <span>E-mail adresa</span>
-              <input
-                type="email"
-                name="email"
-                autoComplete="username"
-                required
-                maxLength={254}
-                defaultValue={sample?.email}
-                aria-invalid={!!errors.email}
-                placeholder="ime@primjer.hr"
-              />
-              <FieldIssue message={errors.email} />
-            </label>
+            <div className={mode === "register" ? "ap-auth-grid" : "contents"}>
+              <label className="field">
+                <span>E-mail adresa</span>
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="username"
+                  required
+                  maxLength={254}
+                  defaultValue={sample?.email}
+                  aria-invalid={!!errors.email}
+                  placeholder="ime@primjer.hr"
+                />
+                <FieldIssue message={errors.email} />
+              </label>
 
-            <div className="field">
-              <div className="flex items-center justify-between">
-                <span>{mode === "register" ? "Lozinka (min. 8 znakova)" : "Lozinka"}</span>
-                {mode === "login" && (
+              <div className="field">
+                <div className="flex items-center justify-between">
+                  <span>{mode === "register" ? "Lozinka (min. 8 znakova)" : "Lozinka"}</span>
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      className="text-[12px] font-semibold text-[#60A5FA] hover:underline"
+                      onClick={() => {
+                        setResetMode(true);
+                        setError("");
+                      }}
+                    >
+                      Zaboravljena lozinka?
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    required
+                    minLength={mode === "register" ? 8 : undefined}
+                    maxLength={128}
+                    autoComplete={mode === "register" ? "new-password" : "current-password"}
+                    defaultValue={sample?.password}
+                    aria-invalid={!!errors.password}
+                    className="!pr-10"
+                  />
                   <button
                     type="button"
-                    className="text-[12px] font-semibold text-(--ap-accent) hover:underline"
-                    onClick={() => {
-                      setResetMode(true);
-                      setError("");
-                    }}
+                    aria-label={showPassword ? "Sakrij lozinku" : "Prikaži lozinku"}
+                    onClick={() => setShowPassword(v => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8B94A4] hover:text-[#E6EAF1]"
                   >
-                    Zaboravljena lozinka?
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
-                )}
+                </div>
+                <FieldIssue message={errors.password} />
               </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  name="password"
-                  required
-                  minLength={mode === "register" ? 8 : undefined}
-                  maxLength={128}
-                  autoComplete={mode === "register" ? "new-password" : "current-password"}
-                  defaultValue={sample?.password}
-                  aria-invalid={!!errors.password}
-                  className="!pr-10"
-                />
-                <button
-                  type="button"
-                  aria-label={showPassword ? "Sakrij lozinku" : "Prikaži lozinku"}
-                  onClick={() => setShowPassword(v => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--text)]"
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-              <FieldIssue message={errors.password} />
             </div>
 
             {mode === "register" && (
               <fieldset className="account-checks">
-                <legend>Uvjeti registracije</legend>
+                <legend className="sr-only">Uvjeti registracije</legend>
                 <label>
                   <Checkbox name="terms" required defaultChecked={Boolean(sample)} />
                   <span>
@@ -577,12 +713,12 @@ export function AuthPage({
               </p>
             )}
 
-            <button className="ap-press mt-1 h-11 w-full rounded-[10px] bg-(--ap-ink) text-[14.5px] font-semibold text-(--ap-on-ink) hover:bg-(--ap-ink-hover) disabled:opacity-60" disabled={busy}>
+            <button className="ap-press h-11 w-full rounded-[10px] bg-[#F8FAFC] text-[14.5px] font-semibold text-[#0B0D11] hover:bg-[#E8ECF3] disabled:opacity-60" disabled={busy}>
               {busy ? "Pričekajte…" : mode === "register" ? "Otvori račun" : "Prijavi se"}
             </button>
-            <p className="text-center text-[12.5px] text-(--ap-text-2)">
+            <p className="text-center text-[12.5px] text-[#AAB3C0]">
               {mode === "register" ? "Već imate račun? " : "Nemate račun? "}
-              <button type="button" className="font-semibold text-(--ap-accent) hover:underline" onClick={() => switchMode(mode === "register" ? "login" : "register")}>
+              <button type="button" className="font-semibold text-[#60A5FA] hover:underline" onClick={() => switchMode(mode === "register" ? "login" : "register")}>
                 {mode === "register" ? "Prijavite se" : "Registrirajte se besplatno"}
               </button>
             </p>
@@ -593,7 +729,6 @@ export function AuthPage({
     </main>
   );
 }
-
 type Confirm = { kind: "delete-account" } | { kind: "delete-listing" | "boost"; listing: OwnedListing };
 
 function PrivateListingValuation({ vehicle }: { vehicle: Vehicle }) {
