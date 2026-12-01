@@ -13,6 +13,8 @@ type ListingPhotoProps = {
   vehicle: Vehicle;
   saved: boolean;
   onSave: () => void;
+  /** Changing key from the shared save pulse restarts the spring pop. */
+  pulse?: number;
   eager?: boolean;
   status?: string | null;
   compact?: boolean;
@@ -27,6 +29,7 @@ function ListingGallery({
   vehicle,
   saved,
   onSave,
+  pulse = 0,
   eager,
   status,
   compact = false,
@@ -170,7 +173,7 @@ function ListingGallery({
         aria-label={(saved ? "Ukloni spremljeno vozilo " : "Spremi ") + vehicle.title}
         onClick={onSave}
       >
-        <Heart size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+        <Heart key={pulse} className={"ap-heart-fill" + (pulse ? " ap-heart-pop" : "")} size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
       </button>
 
       {hasGallery && (

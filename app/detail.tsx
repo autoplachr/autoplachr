@@ -17,6 +17,7 @@ import { normalizePhone } from "../src/data/profile-validation";
 import { A4WindowSheet } from "../src/components/A4WindowSheet";
 import { appointmentLabel } from "../src/data/working-hours";
 import { TodayHours } from "../src/data/client-labels";
+import { useSavePulse } from "./saved-pulse";
 
 const equipmentHeadings = ["Sigurnost i asistencije", "Udobnost i interijer", "Multimedija i navigacija", "Eksterijer i ovjes"];
 const questions = ["Je li vozilo još dostupno?", "Je li moguća zamjena?", "Možete li poslati broj šasije?"];
@@ -48,6 +49,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   // `?a4=1` opens the A4 sheet preview directly (used by scripts/visual-check.mjs print verification).
   useEffect(() => { if (new URLSearchParams(location.search).get("a4") === "1") setWindshield(true); }, []);
   const [sendingInquiry, setSendingInquiry] = useState(false);
+  const pulse = useSavePulse(vehicle.id);
   const [thread, setThread] = useState<{ id: string; session: string }>();
   const [replies, setReplies] = useState<LeadReply[]>([]);
   useEffect(() => {
@@ -279,7 +281,9 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         </nav>
       </div>
       <div className="detail-actions">
-        <button type="button" aria-pressed={saved} onClick={onSave}><Heart size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true"/> {saved ? "Spremljeno" : "Spremi"}</button>
+        <button type="button" className="ap-heart" aria-pressed={saved} onClick={onSave}>
+          <Heart key={pulse} className={"ap-heart-fill" + (pulse ? " ap-heart-pop" : "")} size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true"/> {saved ? "Spremljeno" : "Spremi"}
+        </button>
         <button type="button" onClick={share}><Share2 size={14} aria-hidden="true"/> Podijeli</button>
         {/* Sellers print the windshield price sheet; buyers print the listing dossier. */}
         {sellerTools

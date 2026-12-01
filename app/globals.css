@@ -463,6 +463,8 @@ html.dark .precision-checkbox > input[type="checkbox"]:checked { border-color: #
 .upload-item button { position: absolute; top: 2px; right: 2px; width: 23px; height: 23px; }
 .toast { z-index: 25; position: fixed; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 32px); padding: 7px 8px 7px 11px; border: 1px solid var(--border-hover); border-radius: var(--radius); background: var(--hover); font-size: 13px; }
 .toast > svg { color: var(--accent); }
+.toast.error { border-color: var(--border-hover); background: var(--hover); color: var(--error); }
+.toast.error > svg { color: var(--error); }
 .toast button { width: 28px; height: 28px; }
 
 .detail-seller-note { color: var(--spec); margin-bottom: 8px; overflow-wrap: break-word; }
@@ -2003,7 +2005,34 @@ html.dark :is(.ap-medallion, .ap-brand-badge) .brand-logo-emblem[data-contrast="
 .ap-press { transition: transform 200ms var(--ease-ios); }
 .ap-press:active:not(:disabled) { transform: scale(.97); }
 .ap-heart svg { transition: transform 260ms var(--ease-spring); }
-.ap-heart[aria-pressed="true"] svg { transform: scale(1.08); }
+.ap-heart[aria-pressed="true"] svg:not(.ap-heart-pop) { transform: scale(1.08); }
+
+/* Save confirmation: one crisp spring pop on the heart, one pulse on the navbar badge. */
+@keyframes ap-heart-pop {
+  0% { transform: scale(1); }
+  32% { transform: scale(1.28); }
+  64% { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+@keyframes ap-heart-ring {
+  0% { opacity: .55; transform: scale(.82); }
+  100% { opacity: 0; transform: scale(1.34); }
+}
+@keyframes ap-badge-pop {
+  0% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.ap-heart-fill { transition: color 180ms ease-out, fill 180ms ease-out; }
+.ap-heart-pop { animation: ap-heart-pop 280ms var(--ease-ios); }
+/* Circular ring pulse uses only opacity + transform, so no coloured/glowing shadow is introduced. */
+.ap-heart:has(.ap-heart-pop)::before, .heart-button:has(.ap-heart-pop)::before {
+  content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 1px solid var(--ap-accent);
+  opacity: 0; pointer-events: none; animation: ap-heart-ring 280ms var(--ease-spring);
+}
+.ap-heart:has(.ap-heart-pop) { position: relative; }
+.ap-heart:active:not(:disabled), .heart-button:active:not(:disabled) { transform: scale(.9); }
+.ap-badge-pop { animation: ap-badge-pop 280ms var(--ease-spring); transform-origin: center; }
+
 .ap-switch { transition: background-color 200ms var(--ease-ios); }
 .ap-switch-knob { transition: transform 260ms var(--ease-spring); }
 .ap-chevron { transition: transform 200ms var(--ease-ios); }
@@ -2060,6 +2089,7 @@ body { background: var(--ap-canvas); }
 .vehicle-detail .detail-actions button:hover { color: var(--ap-ink); background: var(--ap-fill); }
 .vehicle-detail .detail-actions button[aria-pressed="true"] { border-color: var(--ap-accent); background: var(--ap-accent-soft); color: var(--ap-accent); }
 .vehicle-detail .detail-actions button:active { transform: scale(.97); }
+.vehicle-detail .detail-actions button.ap-heart:active:not(:disabled) { transform: scale(.9); }
 .vehicle-detail .detail-actions button[aria-pressed="true"] svg { fill: currentColor; }
 .vehicle-detail .detail-title h1 { color: var(--ap-ink); font-size: 28px; font-weight: 700; letter-spacing: -.025em; }
 @media (min-width: 1024px) { .vehicle-detail .detail-title h1 { font-size: 32px; } }
@@ -2136,17 +2166,60 @@ body { background: var(--ap-canvas); }
 .ap-verified { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; background: var(--ap-accent-soft); color: var(--ap-accent); font-size: 11.5px; font-weight: 650; }
 .ap-listing-row + .ap-listing-row { border-top: 1px solid var(--ap-divider); }
 
-/* Auth (DESIGN.md §4c) */
-.ap-auth .field > span, .ap-auth .field > div > span { color: var(--ap-ink-2); font-size: 12.5px; font-weight: 600; }
-.ap-auth .field :is(input, select, textarea) { min-height: 44px; border: 1px solid #D1D5DB; border-radius: 10px; background: var(--ap-card); color: var(--ap-ink); font-size: 14px; transition: border-color 160ms var(--ease-ios), box-shadow 160ms var(--ease-ios); }
+/* Auth — unified dark editorial surface on /prijava and /registracija.
+   Explicit user override of DESIGN.md §4c: the auth routes ship a fixed dark-slate
+   theme in both light and dark modes, scoped entirely under .ap-auth. */
+.ap-auth {
+  position: relative;
+  min-height: calc(100dvh - 64px);
+  background-color: #0B0D11;
+  color: #F8FAFC;
+  background-image:
+    radial-gradient(1100px 480px at 16% -12%, rgb(29 78 216 / 0.16), transparent 62%),
+    linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px;
+}
+.ap-auth-aside, .ap-auth-card {
+  background: #12151C;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+}
+.ap-auth .field > span, .ap-auth .field > div > span { color: #AAB3C0; font-size: 12.5px; font-weight: 600; }
+.ap-auth .field :is(input, select, textarea) { min-height: 44px; border: 1px solid #2A303D; border-radius: 10px; background: #181C25; color: #F8FAFC; font-size: 14px; transition: border-color 160ms var(--ease-ios), box-shadow 160ms var(--ease-ios); }
 .ap-auth .field input { height: 44px; }
-html.dark .ap-auth .field :is(input, select, textarea) { border-color: var(--ap-line); }
-.ap-auth .field :is(input, select, textarea):focus { border-color: var(--ap-accent); box-shadow: 0 0 0 3px rgb(29 78 216 / .15); outline: none; }
-.ap-auth .field [aria-invalid="true"] { border-color: #DC2626; }
-.ap-auth .form-stack { gap: 14px; }
-.ap-auth .account-checks { font-size: 12.5px; color: var(--ap-text-2); }
-.ap-auth .account-checks a { color: var(--ap-accent); text-decoration: underline; text-underline-offset: 2px; }
-.ap-auth :is(.form-grid, .profile-fields) { grid-template-columns: minmax(0, 1fr); }
+.ap-auth .field :is(input, select, textarea)::placeholder { color: #5A6373; }
+.ap-auth .field :is(input, select, textarea):hover { border-color: #39414F; }
+.ap-auth .field :is(input, select, textarea):focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgb(59 130 246 / 0.22); outline: none; }
+.ap-auth .field [aria-invalid="true"] { border-color: #F87171; }
+.ap-auth .select-shell > svg { color: #8B94A4; }
+.ap-auth .location-suggestions { background: #181C25; border-color: #2A303D; color: #F8FAFC; }
+.ap-auth .location-suggestions button:hover, .ap-auth .location-suggestions button:focus-visible { background: #232936; color: #F8FAFC; }
+.ap-auth .field-issue, .ap-auth .form-error { color: #F87171; }
+.ap-auth .form-error { border: 1px solid rgb(248 113 113 / 0.35); background: rgb(248 113 113 / 0.08); }
+.ap-auth .calculation { border-color: rgb(59 130 246 / 0.25); background: rgb(59 130 246 / 0.08); color: #DCE4F2; }
+.ap-auth .calculation strong { color: #F8FAFC; }
+.ap-auth .form-stack { gap: 13px; }
+.ap-auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+@media (max-width: 767.98px) { .ap-auth-grid { grid-template-columns: minmax(0, 1fr); } }
+.ap-auth .span-all { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .ap-auth .location-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); gap: 11px; }
+}
+.subdomain-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 2px 0 0; padding: 5px 11px; border-radius: 9999px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.28); color: #CDD6E4; font-size: 12px; font-weight: 550; }
+.subdomain-pill strong { color: #F8FAFC; font-weight: 680; }
+.auth-or { display: flex; align-items: center; gap: 10px; color: #7A8494; font-size: 12px; }
+.auth-or::before, .auth-or::after { content: ""; height: 1px; flex: 1; background: rgb(255 255 255 / 0.08); }
+.auth-session-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 10px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.30); font-size: 13px; color: #DCE4F2; }
+.auth-session-note strong { color: #F8FAFC; }
+.ap-auth .account-checks { font-size: 12.5px; color: #AAB3C0; }
+.ap-auth .account-checks legend { color: #C7CDD8; }
+.ap-auth .account-checks a { color: #60A5FA; text-decoration: underline; text-underline-offset: 2px; }
+.ap-auth .precision-checkbox > input[type="checkbox"] { border-color: #3A4252; background: #181C25; }
+.ap-auth .btn.secondary { background: #181C25; border-color: #2A303D; color: #E6EAF1; }
+.ap-auth .btn.secondary:hover { background: #20252F; }
+.ap-auth .btn.quiet { color: #AAB3C0; }
+.ap-auth .btn.quiet:hover { background: rgb(255 255 255 / 0.06); color: #F8FAFC; }
 .ap-segment-thumb { transition: transform 260ms var(--ease-ios); }
 @media (prefers-reduced-motion: reduce) { .ap-segment-thumb { transition: none; } }
 
@@ -2154,13 +2227,15 @@ html.dark .ap-auth .field :is(input, select, textarea) { border-color: var(--ap-
 .brand-mark { display: block; overflow: visible; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ap-card, .ap-card .vehicle-photo img, .ap-press, .ap-heart svg, .ap-switch, .ap-switch-knob, .ap-chevron, .ap-bar, .ap-thumb-dot,
+  .ap-card, .ap-card .vehicle-photo img, .ap-press, .ap-heart svg, .ap-heart-fill, .ap-switch, .ap-switch-knob, .ap-chevron, .ap-bar, .ap-thumb-dot,
   .btn, .icon-btn, .dealer-card, .account-tabs button::after, .seller-action-chip, .seller-action-link, .account-primary,
   .vehicle-detail :is(.detail-actions button, .thumbnails button, .detail-contact-primary, .detail-contact-secondary) { transition: none !important; }
   .ap-card:hover .vehicle-photo img { transform: translateZ(0) !important; }
-  .ap-press:active, .btn:active, .icon-btn:active { transform: none; }
-  /* Explicit coverage for dialog entry, loading shimmer and FAQ/tab chevrons. */
+  .ap-press:active, .btn:active, .icon-btn:active, .ap-heart:active, .heart-button:active { transform: none !important; }
+  /* Explicit coverage for dialog entry, loading shimmer, save feedback and FAQ/tab chevrons. */
   .dialog[open], .dialog[open]::backdrop, .ap-sheet[open], .ap-menu:not([hidden]),
+  .ap-heart-pop, .ap-badge-pop,
+  .ap-heart:has(.ap-heart-pop)::before, .heart-button:has(.ap-heart-pop)::before,
   .car-image-shimmer, .animate-pulse, [class~="animate-pulse"] { animation: none !important; }
   [aria-expanded] svg, [aria-pressed] svg, [aria-selected] svg, .ap-chevron { transition: none !important; }
 }

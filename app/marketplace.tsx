@@ -6,7 +6,7 @@ import { Navbar } from "../src/components/Navbar";
 import { CatalogCard } from "./vehicle-card";
 import { CatalogSearch, FilterRail, FilterSheet } from "./filter-rail";
 import { BrandMark } from "../src/components/BrandMark";
-import { ArrowRight, Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { SEO_CITIES, TOP_FOOTER_BRANDS, isShortIdMatch, slugifyHr, vehicleIdFromPath, vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
@@ -31,7 +31,8 @@ import { getSiteOrigin } from "../src/lib/site-origin";
 
 import { AccountPage, AuthPage, type AccountTabKey } from "./account";
 import { api, type Account, type ListingStatus, type OwnedListing } from "./account-api";
-import { refreshSession, toggleSavedVehicle } from "./session-sync";
+import { nextSavedIds, refreshSession, toggleSavedVehicle } from "./session-sync";
+import { SavePulseProvider } from "./saved-pulse";
 import { CookieConsent, LegalPage, ReportDialog, legalLinks, type LegalPath } from "./legal";
 import { TodayHours } from "../src/data/client-labels";
 import { croatianCounties } from "../src/data/croatia-locations";
@@ -457,7 +458,7 @@ export default function Marketplace({
       await refresh();
       navigate(`/racun?tab=poruke&razgovor=${encodeURIComponent(res.conversationId)}`);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Razgovor nije moguće pokrenuti.");
+      notify(error instanceof Error ? error.message : "Razgovor nije moguće pokrenuti.", true);
     }
   }
   async function signedIn() {
@@ -489,7 +490,7 @@ export default function Marketplace({
   }
   async function signOut() {
     try { await api("auth/logout",{});await refresh();navigate("/",true); }
-    catch (error) {setNotice(error instanceof Error ? error.message : "Odjava nije uspjela.");}
+    catch (error) {notify(error instanceof Error ? error.message : "Odjava nije uspjela.", true);}
   }
   const [savedOnly, setSavedOnly] = useState(false);
   const [dealerOnly, setDealerOnly] = useState(initialDealerOnly);
@@ -505,6 +506,20 @@ export default function Marketplace({
   const didMount = useRef(false);
   const router = useRouter();
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
+  const [savePulse, setSavePulse] = useState(0);
+  const pulseId = useRef<string | null>(null);
+  const saveSeq = useRef(new Map<string, number>());
+  const sessionSeq = useRef(0);
+  const optimisticIdsRef = useRef<string[]>([]);
+  const optimisticReady = useRef(false);
+  const accountRef = useRef<Account | null | undefined>(undefined);
+  const lastSavedIds = useRef<string[]>([]);
+
+  function notify(message: string, error = false) {
+    setNoticeError(error);
+    setNotice(message);
+  }
 
 
   // Skip programmatic scroll on first paint: on iOS it fights the native
@@ -574,7 +589,8 @@ export default function Marketplace({
     };
     const sync = (event?:StorageEvent) => {
       if (event?.key === "autoplac.local-demo.v1") void refresh().catch(() => undefined);
-      setSaved(readStored<string>(storageKeys.saved));
+      // Only a real saved-list change from another tab may replace local optimism.
+      if (!event || event.key === storageKeys.saved) setSaved(readStored<string>(storageKeys.saved));
       setPublished(readStored<Vehicle>(storageKeys.inventory).map(restoreListingPhotos));
 
     };
@@ -587,7 +603,7 @@ export default function Marketplace({
   }, []);
   useEffect(() => {
     if (!notice) return;
-    const timeout = window.setTimeout(() => setNotice(""), 3800);
+    const timeout = window.setTimeout(() => { setNotice(""); setNoticeError(false); }, 3800);
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
@@ -614,7 +630,15 @@ export default function Marketplace({
     const timeout = window.setTimeout(() => setBoostClock(Date.now()), Math.max(0, Math.min(expiry - now, 2147483647)));
     return () => window.clearTimeout(timeout);
   }, [allVehicles, boostClock]);
-  const savedIds = account ? account.favorites.map(item => item.id) : saved;
+  const derivedSavedIds = nextSavedIds(lastSavedIds.current, account?.favorites, saved);
+  lastSavedIds.current = derivedSavedIds;
+  const savedIds = derivedSavedIds;
+  // Commit-safe mirrors: a discarded render must not expose uncommitted ids to a rollback.
+  useEffect(() => {
+    optimisticIdsRef.current = savedIds;
+    optimisticReady.current = true;
+    accountRef.current = account;
+  }, [savedIds, account]);
   const dealerProfile = dealerId && allVehicles.find(vehicle => vehicle.dealershipId === dealerId);
   const dealerMakes = dealerId ? [...new Set(allVehicles.filter(vehicle => vehicle.dealershipId === dealerId).map(vehicle => vehicle.make))] : [];
   const detail = allVehicles.find(vehicle => vehicle.id === detailId)
@@ -714,10 +738,31 @@ export default function Marketplace({
     } else finish();
   };
   async function toggleSaved(id: string) {
+    // One isolated sequence per listing, plus one global sequence for account reads.
+    const seq = (saveSeq.current.get(id) ?? 0) + 1;
+    saveSeq.current.set(id, seq);
+    const globalSeq = ++sessionSeq.current;
+    if (!optimisticReady.current) optimisticIdsRef.current = savedIds;
+    const base = optimisticIdsRef.current;
+    const wasSaved = base.includes(id);
+    optimisticIdsRef.current = wasSaved ? base.filter(item => item !== id) : [...base, id];
+    const originalFavorite = accountRef.current?.favorites.find(item => item.id === id);
+    pulseId.current = id;
+    setSavePulse(value => value + 1);
     await toggleSavedVehicle({
-      api, account, savedIds, saved,
+      api, account, savedIds: base, saved,
       priceOf: vehicleId => allVehicles.find(item => item.id === vehicleId)?.price ?? 0,
-      refresh, setAccount, setSaved, setNotice,
+      refresh, setAccount, setSaved,
+      setNotice: message => notify(
+        message === "Promjena nije spremljena."
+          ? "Spremanje nije uspjelo. Provjerite vezu i pokušajte ponovno."
+          : message,
+        true,
+      ),
+      isCurrent: () => saveSeq.current.get(id) === seq,
+      isSessionCurrent: () => sessionSeq.current === globalSeq,
+      current: () => ({ ids: optimisticIdsRef.current, account: accountRef.current }),
+      originalFavorite,
       writeGuestIds: ids => localStorage.setItem(storageKeys.saved, JSON.stringify(ids)),
     }, id);
   }
@@ -753,7 +798,7 @@ export default function Marketplace({
       message += " Osvježite stranicu za prikaz najnovijeg statusa.";
     }
     setPanel(null);setEditing(undefined);setPublishAfterLogin(false);
-    setNotice(message);
+    notify(message);
     if (status === "active") {
       navigate(vehicleSeoPath(vehicle));
       return;
@@ -809,7 +854,8 @@ export default function Marketplace({
   const isDealershipPath = typeof path === "string" && path.startsWith("/autokuce/");
   const activeHeaderRoute = isDealershipPath ? "/autokuce"
     : path === "/" && (dealerOnly || savedOnly || detailId || dealerId) ? "" : path;
-  return <div className="min-h-screen flex flex-col overflow-x-clip">
+  return <SavePulseProvider revision={savePulse} id={pulseId.current}>
+  <div className="min-h-screen flex flex-col overflow-x-clip">
     <a className="skip-link" href="#glavni-sadrzaj">Preskoči na glavni sadržaj</a>
     <Navbar
       activeRoute={activeHeaderRoute}
@@ -869,11 +915,11 @@ export default function Marketplace({
       ) :
       path === "/racun" ? account ? <AccountPage key={account.id} account={account} inventory={allVehicles} refresh={refresh} onPublish={startPublish} signOut={() => void signOut()} openPrivacySettings={() => setCookieSettings(true)} onOpenListing={id => navigate(vehicleListingPath(id))} initialTab={accountTab} initialConversationId={accountConvId}/> :
         <main className="shell account-shell"><div className="empty-state auth-gate"><h1>{account === undefined && !accountError ? "Učitavanje računa…" : accountError || "Prijavite se za pristup računu"}</h1><p>Vaši oglasi, poruke i analitika dostupni su nakon prijave.</p><a className="btn primary" href={"/prijava?next=" + encodeURIComponent(typeof location === "undefined" ? "/racun" : location.pathname + location.search)}>Prijava</a><a className="text-link" href="/">Pogledaj ponudu</a></div></main> :
-      path === "/prijava" || path === "/registracija" ? <AuthPage key={path + (path === "/registracija" ? ":" + (dealerRegistration ? "dealer" : "private") : "")} registration={path === "/registracija"} defaultType={dealerRegistration ? "dealer" : "private"} onDone={signedIn}/> :
+      path === "/prijava" || path === "/registracija" ? <AuthPage key={path + (path === "/registracija" ? ":" + (dealerRegistration ? "dealer" : "private") : "")} registration={path === "/registracija"} defaultType={dealerRegistration ? "dealer" : "private"} account={account ?? null} signOut={() => void signOut()} onDone={signedIn}/> :
       detailId ? detail ? <Detail key={detail.id} vehicle={detail} inventory={allVehicles}
       sellerTools={account?.listings.some(item => item.id === detail.id) ? { phone: account.profile.phone } : undefined}
       saved={savedIds.includes(detail.id)} onSave={() => toggleSaved(detail.id)} savedIds={savedIds} onSaveVehicle={id => void toggleSaved(id)} onBack={backToResults}
-      onOpen={openListing} onNotice={setNotice} onReport={() => setReport({id:detail.id})} onStartChat={startChat}
+      onOpen={openListing} onNotice={notify} onReport={() => setReport({id:detail.id})} onStartChat={startChat}
       onOpenValuation={(e, url) => {
         if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
           e.preventDefault();
@@ -1019,6 +1065,11 @@ export default function Marketplace({
     {panel === "publish" && account && <PublishForm onClose={() => setPanel(null)} onPublish={publish} existing={editing} contact={{...account.profile,email:account.email}}/>}
     {report && <ReportDialog listing={report.id} onClose={() => setReport(undefined)}/>}
     <CookieConsent settings={cookieSettings} close={() => setCookieSettings(false)}/>
-    {notice && <div className="toast" role="status"><Check size={17}/>{notice}<button type="button" className="icon-btn ap-tap relative" aria-label="Zatvori obavijest" onClick={() => setNotice("")}><X size={15}/></button></div>}
-  </div>;
+    {notice && <div className={"toast" + (noticeError ? " error" : "")} role={noticeError ? "alert" : "status"}>
+      {noticeError ? <AlertCircle size={17} aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
+      <span>{notice}</span>
+      <button type="button" className="icon-btn ap-tap relative" aria-label="Zatvori obavijest" onClick={() => { setNotice(""); setNoticeError(false); }}><X size={15}/></button>
+    </div>}
+  </div>
+  </SavePulseProvider>;
 }

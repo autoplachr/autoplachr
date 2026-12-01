@@ -2,6 +2,7 @@
 
 import { Check, Heart, MapPin, Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useSavePulse } from "../../app/saved-pulse";
 
 const links = [
   { href: "/", label: "Rabljena vozila" },
@@ -87,6 +88,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
   const toggle = useRef<HTMLButtonElement>(null);
   const accountHref = account ? "/racun" : "/prijava";
   const initials = account?.name.trim().split(/\s+/).slice(0, 2).map(name => name[0]?.toUpperCase()).join("") || "AP";
+  const pulse = useSavePulse();
 
   useEffect(() => setOpen(false), [routeKey]);
   useEffect(() => {
@@ -128,9 +130,11 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
     aria-label={"Spremljeni oglasi: " + savedCount}
     className={"ap-press ap-tap relative inline-flex h-11 items-center gap-1.5 rounded-full text-[13px] font-medium text-(--ap-ink-2) hover:bg-(--ap-fill) hover:text-(--ap-ink) "
       + (compact ? "px-2" : "px-3")}>
-    <Heart size={15} strokeWidth={2} fill={savedOnly || savedCount > 0 ? "currentColor" : "none"} aria-hidden="true" />
+    <span key={pulse} className={pulse ? "ap-badge-pop" : ""} aria-hidden="true">
+      <Heart size={15} strokeWidth={2} fill={savedOnly || savedCount > 0 ? "currentColor" : "none"} aria-hidden="true" />
+    </span>
     {!compact && <span>Spremljeno</span>}
-    {savedCount > 0 && <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--ap-accent) px-1 text-[10.5px] font-bold text-(--ap-on-accent) tabular-nums">{savedCount}</span>}
+    {savedCount > 0 && <span key={pulse} className={"ap-saved-badge inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--ap-accent) px-1 text-[10.5px] font-bold text-(--ap-on-accent) tabular-nums" + (pulse ? " ap-badge-pop" : "")}>{savedCount}</span>}
   </button>;
   const themeButton = <button type="button" onClick={toggleTheme} className={iconButton}
     aria-label={dark ? "Uključi svijetlu temu" : "Uključi tamnu temu"} aria-pressed={dark}>
@@ -194,7 +198,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
         <li>
           <button type="button" aria-pressed={savedOnly} onClick={() => showSaved(true)}
             className="ap-press flex min-h-[52px] w-full items-center justify-between border-b border-(--ap-divider) text-left text-[17px] font-medium tracking-[-0.01em] text-(--ap-ink-2)">
-            Spremljeni oglasi {savedCount > 0 && <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--ap-accent) px-1.5 text-[11px] font-bold text-(--ap-on-accent) tabular-nums">{savedCount}</span>}
+            Spremljeni oglasi {savedCount > 0 && <span key={pulse} className={"ap-saved-badge inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--ap-accent) px-1.5 text-[11px] font-bold text-(--ap-on-accent) tabular-nums" + (pulse ? " ap-badge-pop" : "")}>{savedCount}</span>}
           </button>
         </li>
       </ul>
