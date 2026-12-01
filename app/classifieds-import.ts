@@ -1,12 +1,14 @@
 import type { Photo, Vehicle } from "./catalog";
 import { equipmentFor, equipmentId } from "../src/data/equipment-catalog";
 import type { normalizeImportedVehicle } from "./search";
+import type { ImportedSellerMeta } from "../src/lib/classifieds-parse";
 import type { FeedDealer, FeedVehicle } from "../src/lib/dealership-feed";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "../src/lib/supabase/client";
 
 export type ImportedFacts = ReturnType<typeof normalizeImportedVehicle>;
 type ImportResult = {
   vehicle?: ImportedFacts;
+  sellerMeta?: ImportedSellerMeta;
   photos?: Photo[];
   requestedPhotos?: number;
   storageMisses?: number;

@@ -42,8 +42,8 @@ export async function importClassifieds(request: Request, env: NodeJS.ProcessEnv
   const user = sessionClient ? (await sessionClient.auth.getUser()).data.user : null;
   if (project && !user) return json({ message: "Prijavite se za uvoz oglasa." }, 401);
   if (typeof body.rawContent === "string" && body.rawContent.trim()) {
-    const { vehicle } = parseClassifieds(body.rawContent.slice(0, 500_000));
-    return json({ vehicle, photos: [], requestedPhotos: 0 });
+    const { vehicle, sellerMeta } = parseClassifieds(body.rawContent.slice(0, 500_000));
+    return json({ vehicle, sellerMeta, photos: [], requestedPhotos: 0 });
   }
   if (typeof body.url !== "string" || !body.url.trim()) return json({ message: "Unesite poveznicu oglasa." }, 400);
   if (activeImports >= 2) return json({ message: "Uvoz je zauzet. Pokušajte ponovno." }, 429);
@@ -103,7 +103,7 @@ export async function importClassifieds(request: Request, env: NodeJS.ProcessEnv
       }
       return { src: env.VERCEL ? "" : "/uploads/imported/" + slug + "/" + file, stored: false };
     }));
-    return json({ vehicle: parsed.vehicle, photos: photos.filter(photo => photo.src).map(({ src }) => ({ src })),
+    return json({ vehicle: parsed.vehicle, sellerMeta: parsed.sellerMeta, photos: photos.filter(photo => photo.src).map(({ src }) => ({ src })),
       source: page.url, requestedPhotos: Math.min(maxPhotos, parsed.images.length), storageMisses: storage ? photos.filter(photo => !photo.stored).length : 0 });
   } catch {
     return json({ message: "Uvoz nije uspio. Provjerite javnu HTTPS poveznicu ili zalijepite tekst oglasa." }, 422);

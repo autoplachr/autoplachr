@@ -93,6 +93,8 @@ export type Vehicle = {
   doors?: number; seats?: number; cylinders?: number; color?: string; colorFinish?: string; registrationUntil?: string; ownership?: string;
   postalCode?: string; county?: string; sellerWorkingHours?: WorkingHours; dealershipId?: string; sellerAddress?: string; sellerHours?: string; sellerRating?: { score: number; reviews: number };
   photos: Photo[]; photoCount?: number; previousPriceEur?: number; isFeatured?: boolean; isBoosted?: boolean; boostTier?: BoostTier; boostExpiresAt?: string | null; equipment: Equipment; makeEquipment?: string[]; catalogEquipment?: string[]; contactAvailable?: boolean; boostedUntil?: number | null; range?: [number, number]; demo?: boolean; history?: string[]; sellerNote?: string;
+  /** Dealer attribution scraped from the source listing (Njuškalo seller block / JSON-LD) on import. */
+  importedSeller?: { name: string; phone?: string; city?: string };
 };
 
 const photos = photoData as Record<string, Photo[]>;

@@ -496,6 +496,19 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
 
     const { error } = await supabase.from("listings").upsert(payload, { onConflict: "id" });
     if (error) throw listingSaveError("Spremanje oglasa nije uspjelo", error);
+    // Persist imported dealer attribution (Njuškalo seller metadata) in its own
+    // column. Until migration 017 is applied the column does not exist (42703) —
+    // the listing itself is already saved, so ignore that specific error.
+    if (vehicle.importedSeller?.name) {
+      const meta = {
+        name: vehicle.importedSeller.name.slice(0, 100),
+        phone: vehicle.importedSeller.phone?.slice(0, 40) ?? null,
+        city: vehicle.importedSeller.city?.slice(0, 100) ?? null,
+      };
+      const { error: metaError } = await supabase.from("listings")
+        .update({ imported_seller: meta }).eq("id", vehicle.id).eq("user_id", user.id);
+      if (metaError && metaError.code !== "42703") throw listingSaveError("Spremanje oglasa nije uspjelo", metaError);
+    }
     revalidatePublicCatalog();
     return { ok: true };
   }

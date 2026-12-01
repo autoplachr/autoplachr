@@ -3,7 +3,9 @@
 import { deterministicAnalysis } from "./analyze.ts";
 
 export type ParsedImage = { url: string; fallback?: string; caption: string };
-export type ParsedListing = { vehicle: Record<string, unknown>; images: ParsedImage[]; fields: Record<string, string> };
+/** Dealer attribution scraped from the source listing (JSON-LD seller / seller block). */
+export type ImportedSellerMeta = { name: string; phone?: string; city?: string; isDealer: boolean };
+export type ParsedListing = { vehicle: Record<string, unknown>; images: ParsedImage[]; fields: Record<string, string>; sellerMeta?: ImportedSellerMeta };
 
 const decodeEntities = (value: string) => value
   .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
@@ -553,5 +555,20 @@ export function parseListing(content: string, base?: string): ParsedListing {
     equipment: [...new Set([...(analysis.equipment ?? []).map(canonicalEquipmentLabel), ...equipmentFlat])],
     equipmentByCategory,
   };
-  return { vehicle, images: imageSources(isHtml ? content : "", base), fields };
+  // Dealer attribution: JSON-LD seller first, then "Prodavatelj" row / tel: link /
+  // a number near telefon/kontakt copy (Njuškalo hides most numbers behind
+  // click-to-reveal, so phone extraction is best-effort by design).
+  const sellerType = [seller["@type"]].flat().map(type => String(type)).join(" ");
+  const telLink = isHtml ? (content.match(/<a\b[^>]*href\s*=\s*["']tel:([^"']+)["']/i)?.[1] ?? "").trim() : "";
+  const phoneNearContact = (body.match(/(?:telefon|kontakt|nazovite)[^\n]{0,80}?((?:\+385|00385|0)\d{1,2}[\s./-]?\d{3}[\s./-]?\d{3,4})/i) ?? [])[1] ?? "";
+  const sellerName = scalar(seller.name) || field("Prodavatelj") || field("Prodavač")
+    || (isHtml ? stripTags(content.match(/<[^>]*class\s*=\s*["'][^"']*(?:SellerInfo|seller-name)[^"']*["'][^>]*>([\s\S]{0,200}?)<\/(?:div|span|p|a)>/i)?.[1] ?? "") : "");
+  const sellerPhone = scalar(seller.telephone) || telLink || phoneNearContact;
+  const sellerCity = scalar((seller.address as Record<string, unknown> | undefined)?.addressLocality) || field("Lokacija vozila") || "";
+  const isDealer = /AutoDealer|CarDealer|Organization|Corporation|LocalBusiness|Store/i.test(sellerType)
+    || /trgovina|salon|auto[\s-]?centar|autokuć|vozila|d\.o\.o|obrt/i.test(sellerName);
+  const sellerMeta: ImportedSellerMeta | undefined = sellerName || sellerPhone
+    ? { name: sellerName.slice(0, 100), ...(sellerPhone ? { phone: sellerPhone.slice(0, 40) } : {}), ...(sellerCity ? { city: sellerCity.slice(0, 100) } : {}), isDealer: Boolean(sellerName) && isDealer }
+    : undefined;
+  return { vehicle, images: imageSources(isHtml ? content : "", base), fields, sellerMeta };
 }

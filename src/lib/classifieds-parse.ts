@@ -1,6 +1,9 @@
 import { load } from "cheerio/slim";
 import { normalizeImportedVehicle } from "../../app/search";
 
+/** Dealer attribution scraped from the source listing (Njuškalo seller block / JSON-LD). */
+export type ImportedSellerMeta = { name: string; phone?: string; city?: string; isDealer: boolean };
+
 const labels = ["Lokacija vozila", "Marka automobila", "Model automobila", "Tip automobila", "Marka", "Model",
   "Godina proizvodnje", "Godište", "Registriran do", "Prva registracija", "Prijeđeni kilometri", "Kilometraža",
   "Motor", "Gorivo", "Snaga motora", "Radni obujam", "Mjenjač", "Pogon", "Karoserija", "Stanje", "Cijena", "Boja", "Prodavatelj", "VIN"];
@@ -48,6 +51,8 @@ export function parseClassifieds(content: string, base?: string) {
   };
   let title = "", description = "", pageText = content;
   const equipment: string[] = [];
+  const seller: Data = {};
+  let telLink = "", htmlSellerName = "";
   if (/<(?:!doctype|html|head|body|meta|script|div|article|main|section|table|dl|p|h1|ul)\b/i.test(content)) {
     const $ = load(content);
     const candidates: Data[] = [];
@@ -65,7 +70,9 @@ export function parseClassifieds(content: string, base?: string) {
     });
     const data = candidates.find(row => [row["@type"]].flat().some(type => /(?:Car|Vehicle)$/i.test(String(type)))) ?? candidates[0] ?? {};
     const offer = object([data.offers].flat()[0]);
-    const seller = object(offer.seller ?? data.seller);
+    Object.assign(seller, object(offer.seller ?? data.seller));
+    telLink = $("a[href^='tel:']").first().attr("href")?.replace(/^tel:/i, "").trim() || "";
+    htmlSellerName = $(".SellerInfo, [class*='SellerInfo' i], [class*='seller-name' i]").first().text().trim().split("\n")[0]?.trim() || "";
     const engine = object(data.vehicleEngine);
     const condition = scalar(offer.itemCondition ?? data.itemCondition).split("/").at(-1)?.replace(/Condition$/, "");
     const unitValue = (value: unknown) => [scalar(value), scalar(object(value).unitText) || ({ KMT: "km", KWT: "kW", CMQ: "cm3" } as Record<string, string>)[scalar(object(value).unitCode)]].filter(Boolean).join(" ");
@@ -124,6 +131,20 @@ export function parseClassifieds(content: string, base?: string) {
     if (visible && (!description || description.length < 160)) description = visible;
   }
   if (!description && !/<[a-z][^>]*>/i.test(content)) description = lines.join("\n");
-  return { vehicle: normalizeImportedVehicle({ title, description, fields, equipment }), images };
+  // Dealer attribution: JSON-LD seller first, then the rendered seller block /
+  // "Prodavatelj" table row. Phone comes from JSON-LD telephone, a tel: link or
+  // a number near "telefon/kontakt" copy — Njuškalo hides most numbers behind
+  // click-to-reveal, so this is best-effort by design.
+  const sellerType = [seller["@type"]].flat().map(type => String(type)).join(" ");
+  const sellerName = scalar(seller.name) || fields["Prodavatelj"] || fields["Prodavač"] || fields["seller"] || htmlSellerName;
+  const phoneNearContact = (pageText.match(/(?:telefon|kontakt|nazovite)[^\n]{0,80}?((?:\+385|00385|0)\d{1,2}[\s./-]?\d{3}[\s./-]?\d{3,4})/i) ?? [])[1] ?? "";
+  const sellerPhone = scalar(seller.telephone) || telLink || phoneNearContact;
+  const sellerCity = scalar(object(seller.address).addressLocality) || fields["Lokacija vozila"] || fields["Grad"] || fields["city"] || "";
+  const isDealer = /AutoDealer|CarDealer|Organization|Corporation|LocalBusiness|Store/i.test(sellerType)
+    || /trgovina|salon|auto[\s-]?centar|autokuć|vozila|d\.o\.o|obrt/i.test(sellerName);
+  const sellerMeta: ImportedSellerMeta | undefined = sellerName || sellerPhone
+    ? { name: sellerName.slice(0, 100), ...(sellerPhone ? { phone: sellerPhone.slice(0, 40) } : {}), ...(sellerCity ? { city: sellerCity.slice(0, 100) } : {}), isDealer: Boolean(sellerName) && isDealer }
+    : undefined;
+  return { vehicle: normalizeImportedVehicle({ title, description, fields, equipment }), images, sellerMeta };
 }
 

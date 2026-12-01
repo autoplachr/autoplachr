@@ -299,6 +299,18 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       }
       applyFacts(data);
       importEquipment(data.equipment);
+      // Imported dealer attribution (Njuškalo seller block / JSON-LD): show the
+      // source dealership's name and phone instead of the importing account's.
+      const meta = result.sellerMeta;
+      if (meta?.name) {
+        setValues(old => ({
+          ...old,
+          importedSeller: { name: meta.name, ...(meta.phone ? { phone: meta.phone } : {}), ...(meta.city ? { city: meta.city } : {}) },
+          seller: meta.isDealer ? meta.name : old.seller,
+          dealer: old.dealer || meta.isDealer,
+          phone: meta.phone || old.phone,
+        }));
+      }
       const grouped = (data as ImportedFacts & { equipmentByCategory?: Record<string, string[]> }).equipmentByCategory;
       if (grouped) {
         const keys = [
@@ -454,6 +466,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         valueProofs,
         variant: finalVariant,
         seller: sanitizeText(values.seller, 100),
+        importedSeller: values.importedSeller?.name
+          ? { name: sanitizeText(values.importedSeller.name, 100), phone: values.importedSeller.phone ? sanitizeText(values.importedSeller.phone, 40) : undefined, city: values.importedSeller.city ? sanitizeText(values.importedSeller.city, 100) : undefined }
+          : undefined,
         email: sanitizeText(values.email, 254),
         phone: sanitizeText(values.phone, 40),
         equipment: sanitizedEquipment,

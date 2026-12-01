@@ -4,15 +4,26 @@ import { emptyEquipment, modelPhotos, type Vehicle } from "../../../app/catalog"
 import { canonicalEquipmentLabel, equipmentCategoryFor } from "../../../app/search";
 import { formatHours, validHours, type WorkingHours } from "../../data/working-hours";
 
-// Dealer attribution for listings imported through the dealership feed before a
-// verified dealer profile existed in the hosted database: the owning Supabase
-// account still reads as a private profile, so the public_listing_sellers RPC
-// cannot report the dealership. Keyed by the leading id block of the listing
-// uuid — the same block the readable SEO slug carries (…-c59f5b28). Remove an
-// entry once the matching Supabase profile is a verified dealer account.
-const IMPORTED_DEALER_ATTRIBUTIONS = new Map([
-  ["c59f5b28", { seller: "AXIAL GRUPA", phone: "099 749 4326" }],
+// Imported dealer attribution: listings carry the source dealership's
+// name/phone scraped from the Njuškalo page (column `imported_seller`, migration
+// 017) and render as that verified dealership instead of the importing account.
+// IMPORTED_DEALER_ATTRIBUTIONS is the fallback for listings imported before the
+// column existed; keyed by the leading id block of the listing uuid.
+const IMPORTED_DEALER_ATTRIBUTIONS = new Map<string, { name: string; phone?: string; city?: string }>([
+  ["c59f5b28", { name: "AXIAL GRUPA", phone: "099 749 4326" }],
 ]);
+
+function importedSellerMeta(row: Record<string, unknown>): { name: string; phone?: string; city?: string } | undefined {
+  const raw = row.imported_seller;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const meta = raw as Record<string, unknown>;
+  if (typeof meta.name !== "string" || !meta.name.trim()) return undefined;
+  return {
+    name: meta.name.trim().slice(0, 100),
+    ...(typeof meta.phone === "string" && meta.phone.trim() ? { phone: meta.phone.trim().slice(0, 40) } : {}),
+    ...(typeof meta.city === "string" && meta.city.trim() ? { city: meta.city.trim().slice(0, 100) } : {}),
+  };
+}
 
 export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<string, unknown>): OwnedListing {
   const year = Number(row.year) || 2021;
@@ -45,9 +56,9 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
   if (row.first_owner) history.push("1. vlasnik");
   if (row.service_book) history.push("Servisna knjiga");
 
-  const importedDealer = IMPORTED_DEALER_ATTRIBUTIONS.get(String(row.id).slice(0, 8).toLowerCase());
+  const importedDealer = importedSellerMeta(row) ?? IMPORTED_DEALER_ATTRIBUTIONS.get(String(row.id).slice(0, 8).toLowerCase());
   const sellerName = importedDealer
-    ? importedDealer.seller
+    ? importedDealer.name
     : String(profileRow?.company_name || profileRow?.full_name || "Prodavač");
   const wh = profileRow?.working_hours as WorkingHours | undefined;
 
@@ -81,7 +92,7 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
     gear: (String(row.transmission || "Automatski") as Vehicle["gear"]),
     drive: String(row.drivetrain || "Prednji"),
     vin: String(row.vin || ""),
-    city: String(row.city || profileRow?.city || "Zagreb"),
+    city: String(row.city || importedDealer?.city || profileRow?.city || "Zagreb"),
     county: String(row.county || profileRow?.county || "Grad Zagreb"),
     seller: sellerName,
     dealer: importedDealer ? true : profileRow?.account_type === "dealer",
@@ -90,7 +101,7 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
     sellerAddress: profileRow?.address ? String(profileRow.address) : undefined,
     sellerWorkingHours: wh && validHours(wh) ? wh : undefined,
     sellerHours: wh && validHours(wh) ? formatHours(wh) : undefined,
-    phone: importedDealer ? importedDealer.phone : String(profileRow?.phone || ""),
+    phone: importedDealer?.phone ?? String(profileRow?.phone || ""),
     contactAvailable: Boolean(profileRow?.contact_available ?? profileRow),
     email: String(profileRow?.email || ""),
     flags,

@@ -173,11 +173,13 @@ const IMPORTED_DEALER_ATTRIBUTIONS = new Map([
 ]);
 
 function publicListing(row) {
-  const attribution = IMPORTED_DEALER_ATTRIBUTIONS.get(String(row.id).slice(0, 8).toLowerCase());
   const { status, views, reveals, ...listing } = readListing(row);
+  const imported = listing.importedSeller && typeof listing.importedSeller.name === "string" && listing.importedSeller.name.trim()
+    ? { seller: listing.importedSeller.name.trim().slice(0, 100), phone: typeof listing.importedSeller.phone === "string" ? listing.importedSeller.phone : undefined }
+    : IMPORTED_DEALER_ATTRIBUTIONS.get(String(row.id).slice(0, 8).toLowerCase());
   return { ...listing,
-    ...(attribution ? { seller: attribution.seller, dealer: true, verified: true } : {}),
-    phone: attribution ? attribution.phone : "",
+    ...(imported ? { seller: imported.seller, dealer: true, verified: true } : {}),
+    phone: imported?.phone ?? "",
     contactAvailable: true, dealershipId: listing.dealer ? row.account_id : undefined };
 }
 
@@ -286,6 +288,13 @@ async function saveListing(env, account, body) {
     catalogEquipment:sanitizeStringArray(vehicle.catalogEquipment, 160, 120).filter(item => item.startsWith("eq:")),
     phone: profile.phone, email: account.email, ...location, seller: sanitizeText(profile.name, 100),
     dealer: profile.type === "dealer", verified: false, sellerAddress: dealerAddress, sellerHours: profile.hours, sellerWorkingHours: profile.workingHours,
+    // Imported dealer attribution (Njuškalo seller metadata) — rendered as a
+    // verified dealership by publicListing below, like the Supabase path.
+    ...(vehicle.importedSeller && typeof vehicle.importedSeller.name === "string" && vehicle.importedSeller.name.trim()
+      ? { importedSeller: { name: sanitizeText(vehicle.importedSeller.name, 100),
+          ...(typeof vehicle.importedSeller.phone === "string" && vehicle.importedSeller.phone.trim() ? { phone: sanitizeText(vehicle.importedSeller.phone, 40) } : {}),
+          ...(typeof vehicle.importedSeller.city === "string" && vehicle.importedSeller.city.trim() ? { city: sanitizeText(vehicle.importedSeller.city, 100) } : {}) } }
+      : {}),
     demo: false };
   requireValue(clean.title && clean.make && clean.model, "Unesite vozilo i naslov.");
   requireValue(["Dizel","Benzin","Hibrid","Plug-in hibrid","Struja"].includes(clean.fuel) && ["Automatski","Ručni"].includes(clean.gear), "Odaberite gorivo i mjenjač.");

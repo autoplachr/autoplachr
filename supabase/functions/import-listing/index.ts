@@ -188,8 +188,8 @@ Deno.serve(async request => {
   const signal = AbortSignal.timeout(50_000);
   try {
     if (typeof body.rawContent === "string" && body.rawContent.trim()) {
-      const { vehicle } = parseListing(body.rawContent.slice(0, 500_000));
-      return json({ vehicle, photos: [], requestedPhotos: 0 });
+      const { vehicle, sellerMeta } = parseListing(body.rawContent.slice(0, 500_000));
+      return json({ vehicle, sellerMeta, photos: [], requestedPhotos: 0 });
     }
     if (typeof body.url !== "string" || !body.url.trim()) return error("Unesite poveznicu oglasa.", 400);
     const url = validateUrl(body.url.trim());
@@ -280,7 +280,7 @@ Deno.serve(async request => {
       } catch { /* Keep the locally ranked cover. */ }
     }
 
-    return json({ vehicle: parsed.vehicle, photos, source: finalUrl.href, requestedPhotos: Math.min(MAX_PHOTOS, candidates.length), storageMisses, bannerOnFirst, bestCoverIndex });
+    return json({ vehicle: parsed.vehicle, sellerMeta: parsed.sellerMeta, photos, source: finalUrl.href, requestedPhotos: Math.min(MAX_PHOTOS, candidates.length), storageMisses, bannerOnFirst, bestCoverIndex });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : "Uvoz nije uspio.";
     return /javnu HTTPS|prevelika/i.test(message) ? error(message, 400) : json({ blocked: true, message: "Uvoz nije uspio. Provjerite javnu HTTPS poveznicu ili zalijepite tekst oglasa." }, 422);
