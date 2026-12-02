@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { CAR_MAKES, modelFor, modelsFor } from "../data/car-catalog";
-import { buildMockVehicles } from "../data/mock-vehicles";
 import importedListings from "../../data/imported-listings.json";
-import type { Photo, Vehicle } from "../../app/catalog";
-import photoData from "../../app/photos.json";
+import type { Vehicle } from "../../app/catalog";
 import { DEMO_INVENTORY_ONLY, PRODUCTION_SITE_URL } from "./site-origin";
 import { buildVehicleSlug, extractVehicleIdFromParam, isShortIdMatch } from "./vehicle-slug";
 
@@ -99,8 +97,7 @@ export function findCityBySlug(slug: string): SeoCity | undefined {
 }
 
 export function staticCatalogVehicles(): Vehicle[] {
-  const photos = photoData as Record<string, Photo[]>;
-  return [...buildMockVehicles(key => photos[key] ?? []), ...(importedListings as Vehicle[])];
+  return [...(importedListings as Vehicle[])];
 }
 
 /** Descriptive, human-readable slug for every listing (seed and Supabase), ending in an 8-char id suffix. */

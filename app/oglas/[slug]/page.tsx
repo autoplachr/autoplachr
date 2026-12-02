@@ -31,8 +31,10 @@ export async function generateStaticParams() {
     [...new Set(live.filter(vehicle => isListingUuid(vehicle.id)).map(vehicle => vehicle.id))]
       .map(id => getPublicListing(id).catch(() => null)),
   )).filter((vehicle): vehicle is OwnedListing => Boolean(vehicle));
-  return [...new Set([...staticCatalogVehicles(), ...liveListings].map(vehicle => vehicleSeoSlug(vehicle)))]
-    .map(slug => ({ slug }));
+  const slugs = [...new Set([...staticCatalogVehicles(), ...liveListings].map(vehicle => vehicleSeoSlug(vehicle)))];
+  // Next 15 static export needs at least one param for a dynamic route. With an empty
+  // catalogue this placeholder renders the honest "Oglas nije dostupan" 404 page.
+  return (slugs.length ? slugs : ["nema-oglasa"]).map(slug => ({ slug }));
 }
 
 /** Resolve any accepted URL form (seed slug, readable short-id slug, full UUID) to a listing. */

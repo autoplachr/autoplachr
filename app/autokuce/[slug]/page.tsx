@@ -9,7 +9,9 @@ import { DEMO_INVENTORY_ONLY, seoRobots, SITE_NAME, SITE_URL } from "../../../sr
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return DEALERSHIP_DIRECTORY.map(d => ({ slug: d.slug }));
+  const slugs = DEALERSHIP_DIRECTORY.map(d => ({ slug: d.slug }));
+  // Static export needs at least one param; with no verified dealers this renders a 404.
+  return slugs.length ? slugs : [{ slug: "nema-autokuca" }];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

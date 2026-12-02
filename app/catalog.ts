@@ -2,7 +2,6 @@ import type { CategoryId } from "./vehicle-category";
 import type { BoostTier } from "./listing-boost";
 import { evaluateVehiclePrice, type MarketValuationResult, type PriceRatingTier } from "../src/lib/price-engine";
 import type { WorkingHours } from "../src/data/working-hours";
-import { buildMockVehicles } from "../src/data/mock-vehicles";
 import photoData from "./photos.json";
 import importedListings from "../data/imported-listings.json";
 
@@ -130,7 +129,8 @@ export function rating(vehicle: Vehicle): PriceRatingTier {
   return evaluateVehiclePrice(vehicle).rating;
 }
 
-export const vehicles: Vehicle[] = [...buildMockVehicles(modelPhotos), ...(importedListings as Vehicle[])];
+/** Production catalogue contains only real sourced listings — no seeded demo inventory. */
+export const vehicles: Vehicle[] = [...(importedListings as Vehicle[])];
 
 export function taxStatus(vehicle: Vehicle) {
   return [vehicle.flags.includes("kupac") && quick.kupac, vehicle.flags.includes("pdv") && quick.pdv].filter(Boolean).join(" · ") || "Prema dokumentaciji";

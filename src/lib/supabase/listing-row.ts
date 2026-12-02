@@ -1,6 +1,6 @@
 import { normalizeVehicleCategory } from "../../../app/vehicle-category";
 import type { ListingStatus, OwnedListing } from "../../../app/account-api";
-import { emptyEquipment, modelPhotos, type Vehicle } from "../../../app/catalog";
+import { emptyEquipment, type Vehicle } from "../../../app/catalog";
 import { canonicalEquipmentLabel, equipmentCategoryFor } from "../../../app/search";
 import { formatHours, validHours, type WorkingHours } from "../../data/working-hours";
 
@@ -114,7 +114,8 @@ export function mapListingRow(row: Record<string, unknown>, profileRow?: Record<
     makeEquipment: Array.isArray(row.make_equipment) ? row.make_equipment.filter(item => typeof item === "string") : undefined,
     sellerNote: row.description ? String(row.description) : undefined,
     color: row.color ? String(row.color) : undefined,
-    photos: rawImages.length ? rawImages : modelPhotos("bmw-g20").slice(0, 1),
+    // Never substitute a demo car photo for a listing without images.
+    photos: rawImages,
     equipment: eq,
     catalogEquipment: rawEquip.filter(x => typeof x === "string" && x.startsWith("eq:")),
     status: (String(row.status || "active") as ListingStatus),
