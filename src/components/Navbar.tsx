@@ -4,6 +4,7 @@ import { Check, Heart, MapPin, Menu, Moon, Sun, UserRound, X } from "lucide-reac
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Wordmark } from "./Wordmark";
+import { dealerSubdomainSlug, SITE_URL } from "../lib/seo";
 
 const links = [
   { href: "/", label: "Rabljena vozila" },
@@ -85,6 +86,13 @@ function LocationPicker({ value, locations, onChange, className = "", align = "r
 export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, location, locations, onLocation, onSaved, onNavigate, onPublish }: Props) {
   const [open, setOpen] = useState(false);
   const [dark, toggleTheme] = useTheme();
+  // On a vanity showroom host (<slug>.autoplac.hr) every portal link must leave
+  // for the main domain; the SPA stays on the salon's own page.
+  const [showroomOrigin, setShowroomOrigin] = useState<string | null>(null);
+  useEffect(() => {
+    if (dealerSubdomainSlug(window.location.hostname)) setShowroomOrigin(SITE_URL);
+  }, []);
+  const mainHref = (href: string) => (showroomOrigin ? new URL(href, showroomOrigin).href : href);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const accountHref = account ? "/racun" : "/prijava";
@@ -116,12 +124,17 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
   }, [open]);
 
   function follow(event: MouseEvent<HTMLAnchorElement>, href: string) {
+    if (showroomOrigin) return; // Full navigation to the main domain.
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     setOpen(false);
     onNavigate(href);
   }
-  function publish() { setOpen(false); onPublish(); }
+  function publish() {
+    setOpen(false);
+    if (showroomOrigin) { window.location.assign(mainHref("/predaj-oglas")); return; }
+    onPublish();
+  }
   function showSaved(enabled: boolean) { setOpen(false); onSaved(enabled); }
 
   const iconButton = "ap-press ap-tap relative flex h-11 w-11 flex-none items-center justify-center rounded-full text-(--ap-ink) hover:bg-(--ap-fill)";
@@ -143,13 +156,13 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
 
   return <header ref={header} className="ap-blur sticky top-0 z-40 h-16 border-b border-(--ap-line-strong) bg-(--ap-card)/85">
     <div className="mx-auto flex h-full w-full max-w-[1440px] items-center gap-3 px-4 sm:px-5 lg:px-6">
-      <Link href="/" prefetch aria-label="AUTOPLAC.HR, početna" onClick={event => { if (window.location.pathname === "/") { event.preventDefault(); onNavigate("/"); } }} className="flex flex-none items-center gap-2.5">
+      <Link href={mainHref("/")} prefetch aria-label="AUTOPLAC.HR, početna" onClick={event => { if (!showroomOrigin && window.location.pathname === "/") { event.preventDefault(); onNavigate("/"); } }} className="flex flex-none items-center gap-2.5">
         <Wordmark height={26} />
       </Link>
       <nav aria-label="Glavna navigacija" className="ml-8 hidden h-full items-center gap-7 lg:flex">
         {links.map(({ href, label }) => {
           const active = activeRoute === href;
-          return <a key={href} href={href} aria-current={active ? "page" : undefined} onClick={event => follow(event, href)}
+          return <a key={href} href={mainHref(href)} aria-current={active ? "page" : undefined} onClick={event => follow(event, href)}
             className={"relative flex h-full items-center whitespace-nowrap text-[13.5px] hover:text-(--ap-ink) " + (active ? "font-semibold text-(--ap-ink)" : "font-medium text-(--ap-text-2)")}>
             {label}
             <span aria-hidden="true" className={"absolute inset-x-0 -bottom-px h-0.5 origin-center rounded-full bg-(--ap-accent) transition-transform duration-300 ease-(--ease-ios) "
@@ -163,7 +176,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
         {savedButton(false)}
         {themeButton}
         <button type="button" onClick={publish} aria-label="Predaj oglas, 0 eura" className={publishClass + " ml-1"}>Predaj oglas</button>
-        <a href={accountHref} onClick={event => follow(event, accountHref)} aria-current={activeRoute === accountHref ? "page" : undefined}
+        <a href={mainHref(accountHref)} onClick={event => follow(event, accountHref)} aria-current={activeRoute === accountHref ? "page" : undefined}
           aria-label={account ? "Moj račun" + (account.unread ? ", nepročitano: " + account.unread : "") : "Prijava"}
           className="ap-press ap-tap relative ml-1 flex h-11 w-11 flex-none items-center justify-center rounded-full bg-(--ap-ink)/10 text-xs font-semibold text-(--ap-ink)">
           <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full">
@@ -188,7 +201,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
       className="ap-menu ap-safe-bottom fixed inset-x-0 top-16 flex flex-col overflow-y-auto overscroll-contain bg-(--ap-card) px-5 pt-3 lg:hidden">
       <ul className="grid">
         {links.map(({ href, label }) => <li key={href}>
-          <a href={href} aria-current={activeRoute === href ? "page" : undefined} onClick={event => follow(event, href)}
+          <a href={mainHref(href)} aria-current={activeRoute === href ? "page" : undefined} onClick={event => follow(event, href)}
             className={"ap-press flex min-h-[52px] items-center justify-between border-b border-(--ap-divider) text-[17px] tracking-[-0.01em] " + (activeRoute === href ? "font-semibold text-(--ap-ink)" : "font-medium text-(--ap-ink-2)")}>
             {label}
             {activeRoute === href && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-(--ap-accent)" />}
@@ -205,7 +218,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
         <LocationPicker align="left" value={location} locations={locations} onChange={value => { setOpen(false); onLocation(value); }} />
         {themeButton}
       </div>
-      <a href={accountHref} onClick={event => follow(event, accountHref)}
+      <a href={mainHref(accountHref)} onClick={event => follow(event, accountHref)}
         className="ap-press mt-auto flex h-12 flex-none items-center justify-center rounded-full bg-(--ap-fill) text-[15px] font-semibold text-(--ap-ink)">
         {account ? "Moj račun" : "Prijava / Registracija"}
       </a>

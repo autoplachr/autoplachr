@@ -10,7 +10,7 @@ import { Wordmark } from "../src/components/Wordmark";
 import { AlertCircle, ArrowRight, Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { SEO_CITIES, TOP_FOOTER_BRANDS, isShortIdMatch, slugifyHr, vehicleIdFromPath, vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
+import { SEO_CITIES, TOP_FOOTER_BRANDS, dealerSubdomainSlug, isShortIdMatch, slugifyHr, vehicleIdFromPath, vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
 import { BrandSelect } from "../src/components/BrandSelect";
 import { matchesModelSearch } from "../src/lib/model-search";
 import { FaqAccordion } from "./faq-accordion";
@@ -424,6 +424,13 @@ export default function Marketplace({
       setAccount, setRemote, setLoadedInventory, setAccountError,
     });
   }
+  /** On a vanity showroom host (<slug>.autoplac.hr) the root path IS the salon profile. */
+  function showroomLocationPath(): string {
+    const raw = window.location.pathname;
+    const slug = dealerSubdomainSlug(window.location.hostname);
+    if (slug && (raw === "/" || raw === "")) return `/autokuce/${slug}`;
+    return raw.replace(/\/$/, "") || "/";
+  }
   function navigate(target: string, replace = false, keepClient = false) {
     cancelResultScroll.current?.();
     const targetPath = new URL(target, location.origin).pathname;
@@ -432,13 +439,14 @@ export default function Marketplace({
       return;
     }
     if (location.pathname + location.search !== target) history[replace ? "replaceState" : "pushState"](null,"",target);
-    setPath(location.pathname.replace(/\/$/,"") || "/");
+    const effectivePath = showroomLocationPath();
+    setPath(effectivePath);
     const params = new URLSearchParams(location.search);
     const id = resolveLoadedVehicleId(params.get("oglas") ?? vehicleIdFromPath(location.pathname), initialVehicles);
     const rawTab = params.get("tab") as AccountTabKey | null;
     setAccountTab(rawTab && ["pregled", "oglasi", "poruke", "favoriti", "b2b", "postavke", "moderiranje"].includes(rawTab) ? rawTab : "pregled");
     setAccountConvId(params.get("razgovor") || undefined);
-    setDealerId(params.get("salon") ?? (window.location.pathname.startsWith("/autokuce/") ? initialDealerId : null));
+    setDealerId(params.get("salon") ?? (effectivePath.startsWith("/autokuce/") ? initialDealerId : null));
     setDetailId(id);activeDetail.current=id;
     setSearch(readSearch(location.search));
     scrollToTop();
@@ -502,6 +510,7 @@ export default function Marketplace({
   const [panel, setPanel] = useState<Panel>(null);
   const [sheet, setSheet] = useState(false);
   const [dealerId,setDealerId] = useState<string | null>(null);
+  const [showroomProfile, setShowroomProfile] = useState<PublicDealerProfile | null>(initialDealerProfile ?? null);
   const [detailId, setDetailId] = useState<string | null>(initialDetailId);
   const resultsScroll = useRef(0);
   const resetOnPop = useRef(false);
@@ -562,11 +571,30 @@ export default function Marketplace({
     })();
   }, []);
 
+  // Vanity showroom host without an SSR-rendered salon (static export shell):
+  // resolve the public profile client-side, then the directory view filters the
+  // inventory to that salon's vehicles. A missing salon renders the empty state.
+  useEffect(() => {
+    const slug = dealerSubdomainSlug(window.location.hostname);
+    if (!slug || initialDealerProfile || initialDealerId) return;
+    let cancelled = false;
+    void api<PublicDealerProfile | undefined>("dealer/showroom", { slug })
+      .then(profile => {
+        if (cancelled || !profile?.userId) return;
+        setShowroomProfile(profile);
+        setDealerId(profile.userId);
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only, initial props are stable
+  }, []);
+
   useEffect(() => {
     const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = "manual";
     const locationChanged = (event?: PopStateEvent) => {
-      setPath(location.pathname.replace(/\/$/,"") || "/");
+      const effectivePath = showroomLocationPath();
+      setPath(effectivePath);
       const params = new URLSearchParams(window.location.search);
       const pathId = params.get("oglas") ?? vehicleIdFromPath(location.pathname);
       const id = resolveLoadedVehicleId(pathId ?? (event ? null : initialDetailId), initialVehicles)
@@ -575,7 +603,7 @@ export default function Marketplace({
       setAccountTab(rawTab && ["pregled", "oglasi", "poruke", "favoriti", "b2b", "postavke", "moderiranje"].includes(rawTab) ? rawTab : "pregled");
       setAccountConvId(params.get("razgovor") || undefined);
       setDealerRegistration(params.get("tip") === "dealer");
-      setDealerId(params.get("salon") ?? (window.location.pathname.startsWith("/autokuce/") ? initialDealerId : null));
+      setDealerId(params.get("salon") ?? (effectivePath.startsWith("/autokuce/") ? initialDealerId : null));
       const urlSearch = readSearch(window.location.search);
       const hasUrlFilter = Boolean(window.location.search);
       setSearch(hasUrlFilter ? urlSearch : { ...urlSearch, ...initialSearchOverride });
@@ -911,7 +939,7 @@ export default function Marketplace({
           vehicles={allVehicles}
           selectedSlug={isDealershipPath ? decodeURIComponent(path.slice("/autokuce/".length)) : null}
           selectedDealerId={dealerId}
-          dealerProfile={initialDealerProfile}
+          dealerProfile={showroomProfile}
           savedIds={savedIds}
           onSave={id => void toggleSaved(id)}
           onOpenListing={openListing}

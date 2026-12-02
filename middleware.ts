@@ -25,13 +25,23 @@ function secure(response: NextResponse): NextResponse {
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams, search } = request.nextUrl;
   // Vanity showroom domain: <slug>.autoplac.hr serves the same page as /autokuce/<slug>.
+  // Only the showroom root rewrites; every other path (assets, /_next, /api, deep
+  // links) must resolve on its own so logos and static files never break.
   const host = (request.headers.get("host") || request.nextUrl.hostname).split(":")[0].toLowerCase();
   if (host.endsWith(".autoplac.hr") && host !== "www.autoplac.hr" && host !== "autoplac.hr") {
     const slug = host.slice(0, -".autoplac.hr".length);
-    if (/^[a-z0-9-]{2,48}$/.test(slug)) {
-      const target = new URL(`/autokuce/${slug}${pathname === "/" ? "" : pathname}${search}`, request.url);
+    // Legacy slugs kept the legal form: 308 to the clean showroom subdomain.
+    const legacyMatch = /^([a-z0-9-]{2,48})-(?:d-o-o|j-d-o-o|obrt|vl)$/.exec(slug);
+    if (legacyMatch) {
+      const clean = new URL(request.url);
+      clean.hostname = `${legacyMatch[1]}.autoplac.hr`;
+      return secure(NextResponse.redirect(clean, 308));
+    }
+    if (/^[a-z0-9-]{2,48}$/.test(slug) && (pathname === "/" || pathname === "")) {
+      const target = new URL(`/autokuce/${slug}${search}`, request.url);
       return secure(NextResponse.rewrite(target));
     }
+    return secure(NextResponse.next());
   }
   const legacy = pathname === "/" ? searchParams.get("oglas") : null;
   if (legacy && /^[a-z\d][a-z\d-]{0,299}$/i.test(legacy)) {

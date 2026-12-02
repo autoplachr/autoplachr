@@ -50,6 +50,38 @@ export function slugifyHr(input: string): string {
     .replace(/^-|-$/g, "");
 }
 
+/** Croatian legal-entity forms never belong in a public showroom slug/subdomain. */
+const LEGAL_FORM_RE = /(?:^|[\s,.·])+(?:d\.?\s*o\.?\s*o\.?|j\.?\s*d\.?\s*o\.?\s*o\.?|obrt(?:[a-zčćšžđ]*)?|vl\.?)(?=$|[\s,.·])/gi;
+
+export function stripLegalForms(input: string): string {
+  return input.replace(LEGAL_FORM_RE, " ").replace(/\s+/g, " ").trim();
+}
+
+/** Clean showroom slug: "Axial grupa d.o.o." -> "axial-grupa". */
+export function slugifyDealerName(input: string): string {
+  return slugifyHr(stripLegalForms(input));
+}
+
+/** Trailing slugified legal forms ("axial-grupa-d-o-o") that old URLs may carry. */
+const LEGAL_SLUG_SUFFIX_RE = /-(?:d-o-o|j-d-o-o|obrt|vl)$/;
+
+export function stripLegalSlugSuffix(slug: string): string {
+  return slug.replace(LEGAL_SLUG_SUFFIX_RE, "");
+}
+
+/**
+ * Vanity showroom host: <slug>.autoplac.hr. Returns the slug when the hostname
+ * is a dealer subdomain of the live apex, else null (apex, www, preview hosts).
+ */
+export function dealerSubdomainSlug(hostname: string): string | null {
+  const host = hostname.toLowerCase().replace(/:\d+$/, "").replace(/\.$/, "");
+  const apex = new URL(SITE_URL).hostname.replace(/^www\./, "");
+  if (!apex.includes(".") || !host.endsWith("." + apex)) return null;
+  if (host === apex || host === "www." + apex) return null;
+  const slug = host.slice(0, -apex.length - 1);
+  return /^[a-z0-9-]{2,48}$/.test(slug) ? slug : null;
+}
+
 export type SeoBrand = {
   name: string;
   slug: string;

@@ -3,6 +3,7 @@ import { formatHours, presetHours, validHours } from "../src/data/working-hours"
 import type { Account, Conversation, LeadEvent, ListingLead, OwnedListing, Profile, SellerAnalytics } from "./account-api";
 import { modelPhotos, vehicles, type Vehicle } from "./catalog";
 import { boostPriority, hasActiveBoost } from "./listing-boost";
+import { slugifyDealerName } from "../src/lib/seo";
 
 type LocalAccount = Account & {
   salt: string;
@@ -77,13 +78,7 @@ export const localDemo = () =>
     window.location.hostname.endsWith(".trycloudflare.com"));
 
 function slugifySubdomain(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 55);
+  return slugifyDealerName(name).slice(0, 55);
 }
 
 export function demoCredentials(type: Profile["type"], unique = false) {

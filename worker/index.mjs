@@ -215,16 +215,27 @@ export default {
         }
       }
     }
-    // Vanity subdomain: <slug>.autoplac.hr -> the prerendered /autokuce/<slug> page.
+    // Vanity subdomain: <slug>.autoplac.hr -> the dealer showroom. Only the root
+    // rewrites; assets, /_next, /api and deep links resolve on their own so the
+    // logo and static files never break on a showroom host.
     const host = url.hostname.toLowerCase();
     if (host.endsWith(".autoplac.hr") && host !== "www.autoplac.hr" && host !== "autoplac.hr"
         && ["GET","HEAD"].includes(request.method)) {
       const slug = host.slice(0, -".autoplac.hr".length);
-      if (/^[a-z0-9-]{2,48}$/.test(slug)) {
-        const target = new URL(`/autokuce/${slug}${url.pathname === "/" ? "" : url.pathname}` + url.search, url);
+      // Legacy slugs kept the slugified legal form: permanent redirect to the clean host.
+      const legacy = /^([a-z0-9-]{2,48})-(?:d-o-o|j-d-o-o|obrt|vl)$/.exec(slug);
+      if (legacy) {
+        const clean = new URL(url.toString());
+        clean.hostname = `${legacy[1]}.autoplac.hr`;
+        return withSecurityHeaders(new Response(null, { status: 308, headers: { Location: clean.toString() } }));
+      }
+      if (/^[a-z0-9-]{2,48}$/.test(slug) && (url.pathname === "/" || url.pathname === "")) {
+        const target = new URL(`/autokuce/${slug}` + url.search, url);
         const showroom = await env.ASSETS.fetch(new Request(target, request));
-        return withSecurityHeaders(showroom.status !== 404 ? showroom
-          : await env.ASSETS.fetch(new Request(new URL("/autokuce/", url), request)));
+        if (showroom.status !== 404) return withSecurityHeaders(showroom);
+        // No prerendered showroom page: the SPA shell hydrates and routes the
+        // subdomain to the live salon client-side (or renders "Salon nije pronađen").
+        return withSecurityHeaders(await env.ASSETS.fetch(new Request(new URL("/", url), request)));
       }
     }
     const response = await env.ASSETS.fetch(request);

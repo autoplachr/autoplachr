@@ -16,6 +16,7 @@ import { normalizePhone, profileErrors } from "../../data/profile-validation";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "./client";
 import { safeAuthNext } from "../auth-next";
 import { getAuthCallbackUrl } from "../site-origin";
+import { slugifyDealerName } from "../seo";
 
 /** Drop the 60 s public-catalogue ISR window (app/api/revalidate-listings) after a
  * listing changes so the marketplace reflects it on the next request. */
@@ -25,13 +26,7 @@ function revalidatePublicCatalog() {
 }
 
 function slugifySubdomain(name: string): string {
-  return name
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 55);
+  return slugifyDealerName(name).slice(0, 55);
 }
 
 export function safeAuthMessage(value: unknown, fallback = "Greška pri prijavi."): string {
@@ -132,6 +127,29 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     const { data: result, error } = await rpc();
     if (error) throw new Error(safeAuthMessage(error, "Usluga nije dostupna."));
     return result;
+  }
+
+  if (endpoint === "dealer/showroom") {
+    // Public salon profile for a vanity showroom host (<slug>.autoplac.hr).
+    // The RPC publishes only showroom fields; profiles stay private under RLS.
+    const { data: rows, error } = await supabase
+      .rpc("public_dealer_by_subdomain", { p_slug: String(data.slug ?? "").toLowerCase().trim() });
+    if (error || !Array.isArray(rows) || !rows.length) return undefined;
+    const row = rows[0] as Record<string, unknown>;
+    return {
+      userId: String(row.user_id),
+      slug: String(row.slug ?? data.slug ?? ""),
+      name: String(row.name ?? "Autokuća"),
+      city: row.city ? String(row.city) : null,
+      address: row.address ? String(row.address) : null,
+      phone: row.phone ? String(row.phone) : null,
+      email: row.email ? String(row.email) : null,
+      description: row.description ? String(row.description) : null,
+      logoUrl: row.logo_url ? String(row.logo_url) : null,
+      bannerUrl: row.banner_url ? String(row.banner_url) : null,
+      verified: row.verified === true,
+      workingHours: row.working_hours ?? null,
+    };
   }
 
   if (endpoint === "inventory") {
