@@ -129,7 +129,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
     aria-label={"Spremljeni oglasi: " + savedCount}
     className={"ap-press ap-tap relative inline-flex h-11 items-center gap-1.5 rounded-full text-[13px] font-medium text-(--ap-ink-2) hover:bg-(--ap-fill) hover:text-(--ap-ink) "
       + (compact ? "px-2" : "px-3")}>
-    <span aria-hidden="true">
+    <span aria-hidden="true" className="flex items-center justify-center">
       <Heart size={15} strokeWidth={2} fill={savedOnly || savedCount > 0 ? "currentColor" : "none"} aria-hidden="true" />
     </span>
     {!compact && <span>Spremljeno</span>}

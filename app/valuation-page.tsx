@@ -35,34 +35,31 @@ export function ValuationPage({
   onOpenListing: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
   onOpenTax: () => void;
 }) {
-  const [make, setMake] = useState("BMW");
-  const [model, setModel] = useState("Serija 3");
+  // Empty by default: the calculator must never present seeded values as a real estimate.
+  const [make, setMake] = useState("");
+  const [model, setModel] = useState("");
   const [customModel, setCustomModel] = useState("");
-  const [generation, setGeneration] = useState("G20");
-  const [variant, setVariant] = useState("320d xDrive");
+  const [generation, setGeneration] = useState("");
+  const [variant, setVariant] = useState("");
   const [customVersion, setCustomVersion] = useState("");
-  const [bodyType, setBodyType] = useState<string>("Limuzina");
-  const [year, setYear] = useState(2021);
-  const [km, setKm] = useState(115000);
-  const [kw, setKw] = useState(140);
+  const [bodyType, setBodyType] = useState<string>("");
+  const [year, setYear] = useState(0);
+  const [km, setKm] = useState(0);
+  const [kw, setKw] = useState(0);
   const [co2, setCo2] = useState<string>("");
   const [fuel, setFuel] = useState<SpecFuel>("Dizel");
   const [gear, setGear] = useState<(typeof gears)[number]>("Automatski");
   const [drive, setDrive] = useState("4×4");
   const [askingPrice, setAskingPrice] = useState("");
-  const [catalogEquipment, setCatalogEquipment] = useState<string[]>([
-    "eq:adaptivna led svjetla",
-    "eq:bmw live cockpit professional",
-    "eq:adaptivni tempomat",
-  ]);
+  const [catalogEquipment, setCatalogEquipment] = useState<string[]>([]);
   const [linked, setLinked] = useState<ReturnType<typeof readListingValuationParams>>();
   const [edited, setEdited] = useState(false);
   const [warranty, setWarranty] = useState(false);
-  const [cvh, setCvh] = useState(true);
-  const [firstOwner, setFirstOwner] = useState(true);
-  const [serviceBook, setServiceBook] = useState(true);
+  const [cvh, setCvh] = useState(false);
+  const [firstOwner, setFirstOwner] = useState(false);
+  const [serviceBook, setServiceBook] = useState(false);
   const [pdv, setPdv] = useState(false);
-  const [dealer, setDealer] = useState(true);
+  const [dealer, setDealer] = useState(false);
   const [showAllParameters, setShowAllParameters] = useState(false);
 
   useEffect(() => {
@@ -227,6 +224,8 @@ export function ValuationPage({
     make, effectiveModel, generation, activeVariant, bodyType, effectiveYear, km, kw, co2, autoCo2, fuel, gear, drive,
     parsedAsking, catalogEquipment, cvh, pdv, firstOwner, serviceBook, dealer, warranty, linked, edited,
   ]);
+  // No price, sample count or import comparison until the user supplies the core facts.
+  const hasInput = Boolean(make && effectiveModel && year > 0 && km > 0 && kw > 0);
 
   const markerTarget = parsedAsking > 0 ? parsedAsking : result.medianMarketPrice;
   const priceScaleMin = Math.round(result.excellentMax * 0.88);
@@ -369,6 +368,7 @@ export function ValuationPage({
                   }
                 }}
               >
+                <option value="0">Odaberite godište</option>
                 {availableYears.map(y => <option key={y} value={y}>{y}.</option>)}
               </Select>
               {activeGenSpan && (
@@ -406,8 +406,8 @@ export function ValuationPage({
               <option>4×4</option>
             </Select>
             <label className="field">
-              <span>CO₂ g/km (automatski: {autoCo2})</span>
-              <input className="tabular" type="number" min={0} max={600} value={co2} onChange={e => setCo2(e.target.value)} placeholder={`Auto (${autoCo2} g/km)`} />
+              <span>CO₂ g/km (opcionalno)</span>
+              <input className="tabular" type="number" min={0} max={600} value={co2} onChange={e => setCo2(e.target.value)} placeholder="npr. 126" />
             </label>
             <label className="field">
               <span>Tražena cijena oglasa (€, neobavezno)</span>
@@ -445,6 +445,12 @@ export function ValuationPage({
         </section>
 
         <aside className="valuation-results-col min-w-0">
+          {!hasInput && <section className="detail-panel valuation-empty" aria-live="polite">
+            <span className="eyebrow">HRVATSKI TRŽIŠNI KALKULATOR</span>
+            <h2>Procjena čim unesete podatke</h2>
+            <p>Unesite marku, model, godište, kilometražu i snagu vozila — prikazat ćemo tržišni raspon, uzorak oglasa i sve čimbenike izračuna.</p>
+          </section>}
+          <div hidden={!hasInput}>
           <section className="detail-panel valuation-summary-card min-w-0" aria-live="polite">
             <div className="valuation-head">
               <div>
@@ -589,6 +595,7 @@ export function ValuationPage({
               <p className="fine-print">Trenutačno nema aktivnih oglasa u rasponu {euro(result.fairMin)} – {euro(result.fairMax)}.</p>
             )}
           </section>
+          </div>
         </aside>
       </div>
 

@@ -52,9 +52,10 @@ import { A4WindowSheet } from "../src/components/A4WindowSheet";
 import { ValuationAuditPanel } from "./valuation-audit";
 import { Dialog, Rating, VehiclePhoto } from "./ui";
 import { ComparisonModal } from "./comparison-modal";
+import { OnboardingModal } from "./onboarding";
 import { isSupabaseConfigured } from "../src/lib/supabase/client";
 import { subscribeSupabaseMessages } from "../src/lib/supabase/account-bridge";
-import { vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
+import { dealerShowroomUrl, vehicleListingPath, vehicleSeoPath } from "../src/lib/seo";
 
 export type AccountTabKey = "pregled" | "oglasi" | "poruke" | "favoriti" | "b2b" | "postavke" | "moderiranje";
 
@@ -240,7 +241,7 @@ function ProfileFields({
           </label>
           {!registration && <HoursFields initial={profile?.workingHours} legacy={profile?.hours} />}
           <p className="fine-print span-all">
-            Javna stranica salona: <strong>autoplac.hr/autokuce/{subdomain || "vasasalon"}</strong>
+            Javna stranica salona: <strong>{subdomain || "vasasalon"}.autoplac.hr</strong>
           </p>
         </>
       )}
@@ -323,7 +324,7 @@ function RegistrationFields({
           </label>
           <p className="subdomain-pill span-all" aria-live="polite">
             <Globe size={13} aria-hidden="true" className="text-(--ap-accent)" />
-            Javna stranica salona: <strong>autoplac.hr/autokuce/{subdomain || "vasasalon"}</strong>
+            Javna stranica salona: <strong>{subdomain || "vasasalon"}.autoplac.hr</strong>
           </p>
         </>
       ) : null}
@@ -827,6 +828,15 @@ export function AccountPage({
   initialConversationId?: string;
 }) {
   const [tab, setTab] = useState<AccountTabKey>(initialTab);
+  const [onboarding, setOnboarding] = useState(false);
+  useEffect(() => {
+    try { setOnboarding(!localStorage.getItem("autoplac.onboarding.v1." + account.id)); }
+    catch { setOnboarding(false); }
+  }, [account.id]);
+  const closeOnboarding = useCallback(() => {
+    try { localStorage.setItem("autoplac.onboarding.v1." + account.id, "1"); } catch { /* Private mode: skip only this visit. */ }
+    setOnboarding(false);
+  }, [account.id]);
   const [analytics, setAnalytics] = useState(emptyAnalytics);
   const [analyticsError, setAnalyticsError] = useState("");
   const [sheet, setSheet] = useState<OwnedListing>();
@@ -1146,7 +1156,7 @@ export function AccountPage({
                     : null}
               <span aria-hidden="true">·</span><span className="truncate">{account.email}</span>
               {account.profile.city && <><span aria-hidden="true">·</span><span>{account.profile.city}</span></>}
-              {account.profile.type === "dealer" && account.profile.subdomain && <><span aria-hidden="true">·</span><a href={"/autokuce/" + account.profile.subdomain} className="truncate hover:underline">autoplac.hr/autokuce/{account.profile.subdomain}</a></>}
+              {account.profile.type === "dealer" && account.profile.subdomain && <><span aria-hidden="true">·</span><a href={dealerShowroomUrl(account.profile.subdomain)} className="truncate hover:underline">{dealerShowroomUrl(account.profile.subdomain).replace(/^https:\/\//, "")}</a></>}
             </p>
           </div>
         </div>
@@ -1793,10 +1803,10 @@ export function AccountPage({
               <h2 className="!m-0 text-[17px] font-bold">Podaci profila i salona</h2>
               {account.profile.type === "dealer" && (
                 <a
-                  href={account.profile.subdomain ? "/autokuce/" + account.profile.subdomain : "/?salon=" + encodeURIComponent(account.id)}
+                  href={account.profile.subdomain ? dealerShowroomUrl(account.profile.subdomain) : "/?salon=" + encodeURIComponent(account.id)}
                   className="btn secondary text-[12.5px]"
                 >
-                  Pregledaj javni profil (autoplac.hr/autokuce/{account.profile.subdomain || account.id.slice(0, 8)})
+                  Pregledaj javni profil ({account.profile.subdomain ? dealerShowroomUrl(account.profile.subdomain).replace(/^https:\/\//, "") : "autoplac.hr"})
                 </a>
               )}
             </div>
@@ -2111,6 +2121,13 @@ export function AccountPage({
           </form>
         </Dialog>
       )}
+      {onboarding && <OnboardingModal
+        dealer={account.profile.type === "dealer"}
+        onClose={closeOnboarding}
+        onPublish={() => onPublish()}
+        onMessages={() => setTab("poruke")}
+        onSettings={() => setTab("postavke")}
+      />}
     </main>
   );
 }

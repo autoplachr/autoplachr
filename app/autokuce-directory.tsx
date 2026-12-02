@@ -16,6 +16,8 @@ import { contactMetadata } from "./lead-session";
 import { api, leadTrackingAvailable } from "./account-api";
 import { euro, number, type Vehicle } from "./catalog";
 import { B2B_FOUNDING_PRICE, B2B_SYNC_PRICE, B2B_TRIAL_OFFER } from "./listing-boost";
+import { dealerShowroomPath, slugifyHr } from "../src/lib/seo";
+import type { PublicDealerProfile } from "../src/lib/public-catalog";
 
 function DealerPhone({ vehicle }: { vehicle: Vehicle }) {
   const [phone, setPhone] = useState("");
@@ -45,6 +47,8 @@ function DealerPhone({ vehicle }: { vehicle: Vehicle }) {
 export function DealershipDirectoryView({
   vehicles,
   selectedSlug,
+  selectedDealerId = null,
+  dealerProfile = null,
   savedIds,
   onSave,
   onOpenListing,
@@ -53,6 +57,8 @@ export function DealershipDirectoryView({
 }: {
   vehicles: Vehicle[];
   selectedSlug?: string | null;
+  selectedDealerId?: string | null;
+  dealerProfile?: PublicDealerProfile | null;
   savedIds: string[];
   onSave: (id: string) => void;
   onOpenListing: (event: MouseEvent<HTMLAnchorElement>, id: string) => void;
@@ -91,27 +97,47 @@ export function DealershipDirectoryView({
 
   if (selectedSlug) {
     if (!activeDealer) {
-      const stock = vehicles.filter(item => item.dealer && item.dealershipId === selectedSlug);
+      const stock = vehicles.filter(item => item.dealer
+        && (selectedDealerId ? item.dealershipId === selectedDealerId : item.dealershipId === selectedSlug));
       const [dealer] = stock;
-      if (dealer) return <main className="shell py-6">
-        <a className="btn quiet min-h-11" href="/autokuce"><ArrowLeft size={15} aria-hidden="true" /> Sve autokuće</a>
-        <section className="detail-panel form-stack mb-4 overflow-hidden !p-0" aria-label="Profil autokuće">
-          {dealer.sellerBanner && <img src={dealer.sellerBanner} alt="" className="dealer-showcase-banner" loading="lazy" decoding="async" />}
-          <div className="form-stack p-4">
-            <div className="flex items-start gap-3">
-              {dealer.sellerLogo && <img src={dealer.sellerLogo} alt="" className="dealer-showcase-logo" loading="lazy" decoding="async" />}
-              <h1 className="font-bold text-xl">{dealer.seller}</h1>
+      if (dealer || dealerProfile) {
+        const name = dealerProfile?.name || dealer?.seller || "Autokuća";
+        const city = dealerProfile?.city || dealer?.city || "";
+        const address = dealerProfile?.address || dealer?.sellerAddress || "";
+        const description = dealerProfile?.description || dealer?.sellerDescription || "";
+        const logo = dealerProfile?.logoUrl || dealer?.sellerLogo || "";
+        const banner = dealerProfile?.bannerUrl || dealer?.sellerBanner || "";
+        const verified = dealerProfile?.verified || dealer?.verified;
+        const makes = [...new Set(stock.map(item => item.make))].length;
+        return <main className="shell py-6 dealer-showroom">
+          <a className="btn quiet min-h-11" href="/autokuce"><ArrowLeft size={15} aria-hidden="true" /> Sve autokuće</a>
+          <section className="dealer-showroom-hero" aria-label={"Profil autokuće " + name}>
+            {banner && <img src={banner} alt="" className="dealer-showroom-banner" loading="lazy" decoding="async" />}
+            <div className="dealer-showroom-identity">
+              <div className="dealer-showroom-mark">
+                {logo ? <img src={logo} alt={name} /> : <span>{name.slice(0, 2).toUpperCase()}</span>}
+              </div>
+              <div className="dealer-showroom-heading">
+                <h1>{name}{verified && <span className="ap-verified"><Check size={12} strokeWidth={2.5} aria-hidden="true" /> Verificirana autokuća</span>}</h1>
+                <p className="dealer-showroom-meta">{[city, address].filter(Boolean).join(" · ")}</p>
+              </div>
+              <div className="dealer-showroom-cta">
+                {dealer ? <DealerPhone key={dealer.id} vehicle={dealer} />
+                  : dealerProfile?.phone ? <a className="btn primary min-h-11 tabular" href={`tel:${dealerProfile.phone.replace(/[^+\d]/g, "")}`}><Phone size={15} aria-hidden="true" />{dealerProfile.phone}</a> : null}
+              </div>
             </div>
-            <p>{dealer.city}{dealer.sellerAddress ? " · " + dealer.sellerAddress : ""}</p>
-            {dealer.sellerDescription && <p className="text-[13.5px] leading-relaxed text-[var(--spec)]">{dealer.sellerDescription}</p>}
-            {(dealer.phone || dealer.contactAvailable) && <DealerPhone key={dealer.id} vehicle={dealer} />}
+            {description && <p className="dealer-showroom-description">{description}</p>}
+            <dl className="dealer-showroom-stats">
+              <div><dt>Aktivnih oglasa</dt><dd className="tabular-nums">{stock.length}</dd></div>
+              <div><dt>Zastupljenih marki</dt><dd className="tabular-nums">{makes}</dd></div>
+            </dl>
+          </section>
+          <div className="dealer-showroom-grid">
+            {stock.map(vehicle => <CatalogCard key={vehicle.id} vehicle={vehicle} saved={savedIds.includes(vehicle.id)}
+              onSave={() => onSave(vehicle.id)} eager={false} onOpen={event => onOpenListing(event, vehicle.id)} />)}
           </div>
-        </section>
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {stock.map(vehicle => <CatalogCard key={vehicle.id} vehicle={vehicle} saved={savedIds.includes(vehicle.id)}
-            onSave={() => onSave(vehicle.id)} eager={false} onOpen={event => onOpenListing(event, vehicle.id)} />)}
-        </div>
-      </main>;
+        </main>;
+      }
 
       return (
         <main className="shell max-w-[1380px] mx-auto px-4 sm:px-6 py-8">
@@ -383,7 +409,7 @@ export function DealershipDirectoryView({
             );
           })}
           {filteredOtherDealers.map(({ vehicle, stock }) => {
-            const href = "/autokuce/" + encodeURIComponent(vehicle.dealershipId ?? "");
+            const href = dealerShowroomPath(slugifyHr(vehicle.seller || vehicle.dealershipId || "salon"));
             const makes = [...new Set(stock.map(item => item.make))].slice(0, 5);
             return <article key={vehicle.dealershipId} className="dealer-card">
               <div className="dealer-card-body">

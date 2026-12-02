@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { DEALERSHIP_DIRECTORY } from "../src/data/dealerships";
-import { DEMO_INVENTORY_ONLY, SEO_BRANDS, SEO_CITIES, SITE_URL, slugifyHr, vehicleSeoPath } from "../src/lib/seo";
+import { dealerShowroomUrl, DEMO_INVENTORY_ONLY, SEO_BRANDS, SEO_CITIES, SITE_URL, slugifyHr, vehicleSeoPath } from "../src/lib/seo";
 
 import { getPublicCatalog } from "../src/lib/public-catalog";
 
@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const dealershipRoutes: MetadataRoute.Sitemap = [...dealers].map(slug => ({
-    url: `${SITE_URL}/autokuce/${slug}`,
+    url: dealerShowroomUrl(slug),
     lastModified: CONTENT_UPDATED_AT,
     changeFrequency: "weekly",
     priority: 0.8,

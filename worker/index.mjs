@@ -215,6 +215,18 @@ export default {
         }
       }
     }
+    // Vanity subdomain: <slug>.autoplac.hr -> the prerendered /autokuce/<slug> page.
+    const host = url.hostname.toLowerCase();
+    if (host.endsWith(".autoplac.hr") && host !== "www.autoplac.hr" && host !== "autoplac.hr"
+        && ["GET","HEAD"].includes(request.method)) {
+      const slug = host.slice(0, -".autoplac.hr".length);
+      if (/^[a-z0-9-]{2,48}$/.test(slug)) {
+        const target = new URL(`/autokuce/${slug}${url.pathname === "/" ? "" : url.pathname}` + url.search, url);
+        const showroom = await env.ASSETS.fetch(new Request(target, request));
+        return withSecurityHeaders(showroom.status !== 404 ? showroom
+          : await env.ASSETS.fetch(new Request(new URL("/autokuce/", url), request)));
+      }
+    }
     const response = await env.ASSETS.fetch(request);
     if (response.status !== 404 || !["GET","HEAD"].includes(request.method)) {
       return withSecurityHeaders(response);

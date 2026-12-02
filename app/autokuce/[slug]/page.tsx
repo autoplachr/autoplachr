@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
-import { getPublicDealer } from "../../../src/lib/public-catalog";
+import { getPublicDealer, getPublicDealerProfile } from "../../../src/lib/public-catalog";
 import type { Metadata } from "next";
 import Marketplace from "../../marketplace";
 import { JsonLd } from "../../../src/components/JsonLd";
 import { DEALERSHIP_DIRECTORY, findDealershipBySlug } from "../../../src/data/dealerships";
-import { DEMO_INVENTORY_ONLY, seoRobots, SITE_NAME, SITE_URL } from "../../../src/lib/seo";
+import { dealerShowroomUrl, DEMO_INVENTORY_ONLY, seoRobots, SITE_NAME, SITE_URL } from "../../../src/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,35 +17,41 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const dealer = findDealershipBySlug(slug);
-  if (!dealer) {
+  const profile = dealer ? undefined : await getPublicDealerProfile(slug);
+  if (!dealer && !profile) {
     const [vehicle] = await getPublicDealer(slug);
     if (!vehicle) return { title: "Autokuća nije pronađena" };
     const title = vehicle.seller;
     const description = `Aktivni oglasi i kontakt autokuće ${vehicle.seller} u gradu ${vehicle.city}.`;
-    const canonical = `/autokuce/${slug}`;
+    const canonical = dealerShowroomUrl(slug);
     return {
       title,
       description,
       alternates: { canonical },
       robots: seoRobots(!DEMO_INVENTORY_ONLY),
-      openGraph: { title, description, url: canonical, images: ["/hero-twilight.webp"] },
+      openGraph: { title, description, url: canonical, images: [] },
     };
   }
 
-  const title = `${dealer.name} (${dealer.city}) — Ponuda vozila i kontakt`;
-  const description = `${dealer.name}, ${dealer.address}. ${dealer.description}`;
+  const name = dealer?.name ?? profile?.name ?? "Autokuća";
+  const city = dealer?.city ?? profile?.city ?? "";
+  const description = dealer
+    ? `${dealer.name}, ${dealer.address}. ${dealer.description}`
+    : `${name}${city ? `, ${city}` : ""}. Pregledajte aktivnu ponudu vozila i kontaktirajte salon.`;
+  const title = `${name}${city ? ` (${city})` : ""} — Ponuda vozila i kontakt`;
+  const canonical = dealerShowroomUrl(dealer?.slug ?? profile?.slug ?? slug);
   return {
     title,
     description,
-    alternates: { canonical: `/autokuce/${dealer.slug}` },
+    alternates: { canonical },
     robots: seoRobots(!DEMO_INVENTORY_ONLY),
     openGraph: {
       title: `${title} | ${SITE_NAME}`,
       description,
-      url: `${SITE_URL}/autokuce/${dealer.slug}`,
+      url: canonical,
       locale: "hr_HR",
       type: "website",
-      images: ["/hero-twilight.webp"],
+      images: [dealer?.bannerImage ?? profile?.bannerUrl ?? undefined].filter(Boolean) as string[],
     },
   };
 }
@@ -53,37 +59,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DealershipShowroomPage({ params }: Props) {
   const { slug } = await params;
   const dealer = findDealershipBySlug(slug);
-
+  const profile = dealer ? undefined : await getPublicDealerProfile(slug);
   const stock = dealer ? [] : await getPublicDealer(slug);
-  if (!dealer && !stock.length) notFound();
-  const jsonLd = dealer
-    ? {
-        "@context": "https://schema.org",
-        "@type": "AutoDealer",
-        name: dealer.name,
-        url: `${SITE_URL}/autokuce/${dealer.slug}`,
-        // Phone/email are demo placeholders and are blanked at the source while the
-        // gate is on; never emit unsourced contact fields in structured data.
-        ...(DEMO_INVENTORY_ONLY ? {} : { telephone: dealer.phone, email: dealer.email }),
-        address: {
-          "@type": "PostalAddress",
-          streetAddress: dealer.address,
-          addressLocality: dealer.city,
-          addressCountry: "HR",
-        },
-      }
-    : null;
+  if (!dealer && !profile && !stock.length) notFound();
+  const name = dealer?.name ?? profile?.name ?? stock[0]?.seller ?? "Autokuća";
+  const canonical = dealerShowroomUrl(dealer?.slug ?? profile?.slug ?? slug);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "AutoDealer",
+    name,
+    url: canonical,
+    image: profile?.bannerUrl ?? dealer?.bannerImage ?? undefined,
+    ...(profile?.verified && profile.phone ? { telephone: profile.phone } : {}),
+    ...(profile?.verified && profile.email ? { email: profile.email } : {}),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: dealer?.address ?? profile?.address ?? stock[0]?.sellerAddress ?? undefined,
+      addressLocality: dealer?.city ?? profile?.city ?? stock[0]?.city ?? undefined,
+      addressCountry: "HR",
+    },
+  };
 
-  return (
-    <>
-      <JsonLd data={jsonLd ?? {
-        "@context": "https://schema.org",
-        "@type": "AutoDealer",
-        name: stock[0]?.seller,
-        url: `${SITE_URL}/autokuce/${slug}`,
-        address: { "@type": "PostalAddress", addressLocality: stock[0]?.city, streetAddress: stock[0]?.sellerAddress, addressCountry: "HR" },
-      }} />
-      <Marketplace initialPath={`/autokuce/${slug}`} initialVehicles={stock.slice(0, 24)} />
-    </>
-  );
+  return <>
+    <JsonLd data={jsonLd} />
+    <Marketplace
+      initialPath={`/autokuce/${slug}`}
+      initialVehicles={stock.slice(0, 24)}
+      initialDealerId={profile?.userId ?? stock[0]?.dealershipId ?? null}
+      initialDealerProfile={profile ?? null}
+    />
+  </>;
 }

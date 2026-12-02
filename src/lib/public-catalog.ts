@@ -85,21 +85,51 @@ export const getPublicCatalog = cache(async () => {
   return [...combined.values()];
 });
 
+export type PublicDealerProfile = {
+  userId: string; slug: string; name: string; city: string | null; address: string | null;
+  phone: string | null; email: string | null; description: string | null;
+  logoUrl: string | null; bannerUrl: string | null; verified: boolean; workingHours: unknown;
+};
+
+/** Profiles stay private under RLS; the narrow RPC publishes only showroom fields. */
+export const getPublicDealerProfile = cache(async (slug: string): Promise<PublicDealerProfile | undefined> => {
+  const db = publicDb();
+  if (!db) return undefined;
+  try {
+    const { data, error } = await db.rpc("public_dealer_by_subdomain", { p_slug: slug });
+    if (error || !Array.isArray(data) || !data.length) return undefined;
+    const row = data[0] as Record<string, unknown>;
+    return {
+      userId: String(row.user_id), slug: String(row.slug ?? slug), name: String(row.name ?? "Autokuća"),
+      city: row.city ? String(row.city) : null, address: row.address ? String(row.address) : null,
+      phone: row.phone ? String(row.phone) : null, email: row.email ? String(row.email) : null,
+      description: row.description ? String(row.description) : null,
+      logoUrl: row.logo_url ? String(row.logo_url) : null,
+      bannerUrl: row.banner_url ? String(row.banner_url) : null,
+      verified: row.verified === true, workingHours: row.working_hours,
+    };
+  } catch {
+    return undefined;
+  }
+});
+
 export const getPublicDealer = cache(async (id: string) => {
   const db = publicDb();
   if (!db) return [];
-  // The public showroom URL is autoplac.hr/autokuce/<slug>: dealer profiles are
-  // public (RLS), so a clean salon slug resolves to the owning account; a raw
-  // user id keeps working as a fallback.
   let userId = id;
   if (!isListingUuid(id)) {
-    try {
-      const { data: profile, error: profileError } = await db.from("profiles")
-        .select("id").eq("subdomain", id).eq("account_type", "dealer").maybeSingle();
-      if (profileError || !profile) return [];
-      userId = String(profile.id);
-    } catch {
-      return [];
+    const profile = await getPublicDealerProfile(id);
+    if (profile) userId = profile.userId;
+    else {
+      // Backwards compatibility while 019 is not applied: owner-only read may still work.
+      try {
+        const { data: legacy, error: legacyError } = await db.from("profiles")
+          .select("id").eq("subdomain", id).eq("account_type", "dealer").maybeSingle();
+        if (legacyError || !legacy) return [];
+        userId = String(legacy.id);
+      } catch {
+        return [];
+      }
     }
   }
   try {

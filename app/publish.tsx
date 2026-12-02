@@ -526,6 +526,10 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // A background AI scan must not keep the publish dialog busy or re-render mid-submit.
+    pendingScan.current?.abort();
+    pendingScan.current = null;
+    setScanning(false);
     // React nulls event.currentTarget once dispatch ends. Capture the dialog now and never
     // build FormData from a live event target after an await (it throws a TypeError).
     const dialog = event.currentTarget instanceof HTMLFormElement ? event.currentTarget.closest("dialog") : null;
@@ -565,8 +569,11 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       setStepIssues({});
     }
     try {
-      if (!values.demo) await api("profile", { phone: contactPhone });
-      const storedPhotos = await persistImportedPhotos(values.photos);
+      // Independent writes run together instead of adding two round trips to every publish.
+      const [, storedPhotos] = await Promise.all([
+        values.demo ? Promise.resolve(null) : api("profile", { phone: contactPhone }),
+        persistImportedPhotos(values.photos),
+      ]);
       const title = sanitizeText(values.title, 100);
       // LocationFields already mirrors its inputs into React state; never read the live
       // form element here (React clears event.currentTarget after the first await).

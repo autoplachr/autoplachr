@@ -817,6 +817,9 @@ html.dark .valuation-factors li strong.neg, html.dark .valuation-factors-static 
 .valuation-checks { margin-top: 0; padding-top: 10px; }
 .valuation-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 4px 10px; }
 .valuation-results-col { display: grid; gap: 12px; align-content: start; min-width: 0; width: 100%; }
+.valuation-empty { display: grid; gap: 8px; padding: 24px 20px; }
+.valuation-empty h2 { font-size: 17px; font-weight: 750; letter-spacing: -.01em; }
+.valuation-empty p { color: var(--ap-text-2); font-size: 13px; line-height: 1.55; }
 .valuation-summary-card { display: grid; gap: 12px; min-width: 0; }
 .valuation-summary-card h2 { margin-bottom: 0; }
 .valuation-median { display: grid; gap: 3px; min-width: 0; }
@@ -1980,8 +1983,6 @@ html.dark .dealer-card:hover { border-color: rgb(255 255 255 / .18); }
 .dealer-card:has(a:focus-visible) { outline: 2px solid #2563EB; outline-offset: 2px; }
 .dealer-card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--hover); }
 .dealer-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.dealer-card-rating { position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 4px; background: rgb(11 13 17 / .78); color: #fff; font-size: 12px; font-weight: 650; }
-.dealer-card-rating svg { color: #FBBF24; }
 .dealer-card-body { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; padding: 16px; }
 .dealer-card-name { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text); font-size: 16px; font-weight: 700; line-height: 1.3; }
 .dealer-card-name a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -2111,6 +2112,11 @@ body { background: var(--ap-canvas); }
 .vehicle-detail .key-specs > div { padding: 16px 18px; background: var(--ap-card); }
 .vehicle-detail .key-specs dt { color: var(--ap-faint); font-size: 11.5px; }
 .vehicle-detail .key-specs dd { color: var(--ap-ink); font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+/* On phones only two 140px columns fit; stretch an odd last spec instead of leaving a hole. */
+@media (max-width: 639.98px) {
+  .vehicle-detail .key-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vehicle-detail .key-specs > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .vehicle-detail .detail-section:not(.similar-section) { padding: 20px; border: 1px solid var(--ap-line); border-radius: 16px; background: var(--ap-card); box-shadow: var(--ap-shadow-rest); }
 @media (min-width: 768px) { .vehicle-detail .detail-section:not(.similar-section) { padding: 24px; } }
 .vehicle-detail .detail-section > h2 { border-bottom-color: var(--ap-divider); color: var(--ap-ink); font-size: 16px; font-weight: 750; letter-spacing: -.01em; }
@@ -2165,6 +2171,23 @@ body { background: var(--ap-canvas); }
 /* Public salon identity (banner + logo + description) on the showroom. */
 .dealer-showcase-banner { display: block; width: 100%; height: clamp(140px, 26vw, 230px); object-fit: cover; }
 .dealer-showcase-logo { flex: none; width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--ap-line); background: #fff; object-fit: cover; }
+/* Showroom: one white card on the light canvas, banner + identity + real counters. */
+.dealer-showroom { display: flex; flex-direction: column; gap: 16px; }
+.dealer-showroom-hero { overflow: hidden; border: 1px solid var(--ap-line); border-radius: 16px; background: var(--ap-card); box-shadow: var(--ap-shadow-rest); }
+.dealer-showroom-banner { display: block; width: 100%; height: clamp(140px, 22vw, 230px); object-fit: cover; background: var(--ap-fill); }
+.dealer-showroom-identity { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px 20px 12px; }
+.dealer-showroom-mark { display: grid; place-items: center; flex: none; width: 64px; height: 64px; overflow: hidden; border: 1px solid var(--ap-line); border-radius: 16px; background: var(--ap-fill); color: var(--ap-ink); font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.dealer-showroom-mark img { width: 100%; height: 100%; object-fit: cover; }
+.dealer-showroom-heading { flex: 1 1 200px; min-width: 0; }
+.dealer-showroom-heading h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; letter-spacing: -.025em; }
+.dealer-showroom-meta { margin: 4px 0 0; color: var(--ap-text-2); font-size: 13px; }
+.dealer-showroom-description { margin: 0; padding: 0 20px 14px; max-width: 68ch; color: var(--ap-text-2); font-size: 13.5px; line-height: 1.6; }
+.dealer-showroom-stats { display: flex; gap: 28px; margin: 0; padding: 12px 20px 16px; border-top: 1px solid var(--ap-divider); }
+.dealer-showroom-stats dt { color: var(--ap-mute); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.dealer-showroom-stats dd { margin: 3px 0 0; color: var(--ap-ink); font-size: 18px; font-weight: 800; }
+.dealer-showroom-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 16px; }
+@media (min-width: 768px) { .dealer-showroom-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .dealer-showroom-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Settings: salon logo/banner upload rows. */
 .dealer-image-field { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .dealer-image-preview { border: 1px solid var(--ap-line); border-radius: 10px; background: #fff; object-fit: cover; }
@@ -2222,6 +2245,18 @@ body { background: var(--ap-canvas); }
    this, the white check mark is drawn on a white background and looks unchecked. */
 .ap-auth .precision-checkbox > input[type="checkbox"]:checked,
 html.dark .ap-auth .precision-checkbox > input[type="checkbox"]:checked { border-color: #2563EB; background: #2563EB; }
+/* First-login onboarding: three calm steps, no decoration competing with the copy. */
+.onboarding-dialog { width: min(94vw, 440px); }
+.onboarding-body { display: grid; gap: 16px; padding: 18px 20px 20px; }
+.onboarding-progress { display: flex; gap: 6px; }
+.onboarding-progress span { flex: 1; height: 3px; border-radius: 999px; background: var(--ap-line); transition: background 200ms var(--ease-ios); }
+.onboarding-progress span.active { background: var(--ap-accent); }
+.onboarding-step { display: grid; gap: 8px; min-height: 148px; }
+.onboarding-step h2 { font-size: 17px; font-weight: 750; letter-spacing: -.01em; color: var(--ap-ink); }
+.onboarding-step p { font-size: 13px; line-height: 1.5; color: var(--ap-text-2); }
+.onboarding-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--ap-accent-soft); color: var(--ap-accent); }
+.onboarding-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .onboarding-progress span { transition: none; } }
 .ap-auth .btn.secondary { background: var(--ap-card); border-color: var(--ap-line); color: var(--ap-ink); }
 .ap-auth .btn.secondary:hover { background: var(--ap-fill); }
 .ap-auth .btn.quiet { color: var(--ap-text-2); }
@@ -2295,4 +2330,18 @@ html.dark .ap-auth .precision-checkbox > input[type="checkbox"]:checked { border
     min-height: 44px;
   }
   .site-footer .footer-directory-cols a { min-height: 44px; }
+}
+/* Saved count: the glyph must sit dead-centre in its circle. */
+.ap-saved-badge { display: inline-grid; place-items: center; width: 18px; height: 18px; min-width: 18px; padding: 0; line-height: 1; }
+@media (max-width: 639.98px) {
+  /* Compact footer: hairline groups, wrap legal links instead of a tall one-link-per-row stack. */
+  .footer-inner { gap: 14px; padding-top: 16px; padding-bottom: 20px; }
+  .footer-directory { gap: 8px; padding-bottom: 12px; }
+  .footer-directory-cols { gap: 8px; }
+  .footer-cols { gap: 16px; }
+  .footer-col { gap: 3px; }
+  .footer-heading { margin-bottom: 6px; }
+  .footer-col .footer-legal { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; }
+  .footer-pricing li { padding: 3px 0; }
+  .footer-bottom { padding-top: 12px; }
 }

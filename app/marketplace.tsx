@@ -28,6 +28,7 @@ import { describeFamily, modelFor, modelsFor } from "../src/data/car-catalog";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "../src/lib/supabase/client";
 import { safeAuthNext } from "../src/lib/auth-next";
 import { getSiteOrigin } from "../src/lib/site-origin";
+import type { PublicDealerProfile } from "../src/lib/public-catalog";
 
 import { AccountPage, AuthPage, type AccountTabKey } from "./account";
 import { api, type Account, type ListingStatus, type OwnedListing } from "./account-api";
@@ -380,6 +381,8 @@ export default function Marketplace({
   initialDealerOnly = false,
   initialDetailId = null,
   initialVehicles = [],
+  initialDealerId = null,
+  initialDealerProfile = null,
   seoHeader,
   skipHero = false,
 }: {
@@ -388,6 +391,8 @@ export default function Marketplace({
   initialDealerOnly?: boolean;
   initialDetailId?: string | null;
   initialVehicles?: Vehicle[];
+  initialDealerId?: string | null;
+  initialDealerProfile?: PublicDealerProfile | null;
   seoHeader?: ReactNode;
   skipHero?: boolean;
 }) {
@@ -432,7 +437,7 @@ export default function Marketplace({
     const rawTab = params.get("tab") as AccountTabKey | null;
     setAccountTab(rawTab && ["pregled", "oglasi", "poruke", "favoriti", "b2b", "postavke", "moderiranje"].includes(rawTab) ? rawTab : "pregled");
     setAccountConvId(params.get("razgovor") || undefined);
-    setDealerId(params.get("salon"));
+    setDealerId(params.get("salon") ?? (window.location.pathname.startsWith("/autokuce/") ? initialDealerId : null));
     setDetailId(id);activeDetail.current=id;
     setSearch(readSearch(location.search));
     scrollToTop();
@@ -569,7 +574,7 @@ export default function Marketplace({
       setAccountTab(rawTab && ["pregled", "oglasi", "poruke", "favoriti", "b2b", "postavke", "moderiranje"].includes(rawTab) ? rawTab : "pregled");
       setAccountConvId(params.get("razgovor") || undefined);
       setDealerRegistration(params.get("tip") === "dealer");
-      setDealerId(params.get("salon"));
+      setDealerId(params.get("salon") ?? (window.location.pathname.startsWith("/autokuce/") ? initialDealerId : null));
       const urlSearch = readSearch(window.location.search);
       const hasUrlFilter = Boolean(window.location.search);
       setSearch(hasUrlFilter ? urlSearch : { ...urlSearch, ...initialSearchOverride });
@@ -811,13 +816,11 @@ export default function Marketplace({
         message = "Oglas je objavljen. Isticanje nije aktivirano. Pokušajte ponovno u Mojem računu.";
       }
     }
-    try {
-      await refresh();
-    } catch {
-      message += " Osvježite stranicu za prikaz najnovijeg statusa.";
-    }
+    // Show the result immediately; refreshing the whole account is background work.
+    setPublished(old => [vehicle, ...old.filter(item => item.id !== vehicle.id)]);
     setPanel(null);setEditing(undefined);setPublishAfterLogin(false);
     notify(message);
+    void refresh().catch(() => notify("Oglas je spremljen. Osvježite stranicu za najnoviji status."));
     if (status === "active") {
       navigate(vehicleSeoPath(vehicle));
       return;
@@ -906,6 +909,8 @@ export default function Marketplace({
         <DealershipDirectoryView
           vehicles={allVehicles}
           selectedSlug={isDealershipPath ? decodeURIComponent(path.slice("/autokuce/".length)) : null}
+          selectedDealerId={dealerId}
+          dealerProfile={initialDealerProfile}
           savedIds={savedIds}
           onSave={id => void toggleSaved(id)}
           onOpenListing={openListing}

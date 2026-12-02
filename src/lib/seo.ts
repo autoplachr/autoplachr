@@ -14,6 +14,18 @@ export { extractVehicleIdFromParam, isShortIdMatch } from "./vehicle-slug";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_SITE_URL).replace(/\/$/, "");
 export const SITE_NAME = "AUTOPLAC.HR";
 
+/** Canonical public showroom URL: each verified salon gets its own subdomain. */
+export function dealerShowroomUrl(slug: string): string {
+  const clean = slugifyHr(slug);
+  const host = new URL(SITE_URL).hostname.replace(/^www\./, "");
+  return `https://${clean}.${host}`;
+}
+
+/** Path form stays available for redirects and local preview. */
+export function dealerShowroomPath(slug: string): string {
+  return `/autokuce/${slugifyHr(slug)}`;
+}
+
 /**
  * Robots policy shared by every listing/dealer/brand/city page. Demo-dependent pages
  * remain followable so crawlers can reach stable editorial pages, but are not indexed.

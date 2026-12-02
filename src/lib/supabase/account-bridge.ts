@@ -509,22 +509,23 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       }
       return src;
     }
-    const UPLOAD_BATCH = 3;
-    for (let offset = 0; offset < photoSources.length; offset += UPLOAD_BATCH) {
-      await Promise.all(photoSources.slice(offset, offset + UPLOAD_BATCH).map(async (src, index) => {
+    // Upload in one parallel burst; the old 3-at-a-time loop made a 12-photo listing take
+    // several seconds before the listing row was even written.
+    {
+      await Promise.all(photoSources.map(async (src, index) => {
         if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/vehicle-images\//i.test(src) || /^\/uploads\/imported\//.test(src)) {
-          images[offset + index] = src;
+          images[index] = src;
           return;
         }
         if (!/^data:image\/[a-z0-9.+-]+;base64,/i.test(src)) {
-          throw new Error(`Fotografija ${offset + index + 1}/${photoSources.length} nije na Supabase Storageu. Oglas nije objavljen.`);
+          throw new Error(`Fotografija ${index + 1}/${photoSources.length} nije na Supabase Storageu. Oglas nije objavljen.`);
         }
         try {
-          images[offset + index] = await uploadPhotoSrc(src);
+          images[index] = await uploadPhotoSrc(src);
         } catch (error) {
           console.error("[publish:storage] photo upload failed", src.slice(0, 48) + "…", error);
           const detail = error instanceof Error ? error.message : String(error);
-          throw new Error(`Spremanje fotografije ${offset + index + 1}/${photoSources.length} nije uspjelo (${detail}). Oglas nije objavljen.`);
+          throw new Error(`Spremanje fotografije ${index + 1}/${photoSources.length} nije uspjelo (${detail}). Oglas nije objavljen.`);
         }
       }));
     }

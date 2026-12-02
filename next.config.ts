@@ -4,7 +4,7 @@ const staticExport = process.env.AUTOPLAC_STATIC_EXPORT === "1";
 const config: NextConfig = {
   ...(staticExport ? { output: "export" as const } : {}),
   ...(staticExport ? { pageExtensions: ["export.tsx", "tsx", "jsx", "js"] } : {}),
-  allowedDevOrigins: ["*.trycloudflare.com", "*.loca.lt", "*.ngrok-free.app", "localhost", "127.0.0.1"],
+  allowedDevOrigins: ["*.trycloudflare.com", "*.loca.lt", "*.ngrok-free.app", "*.autoplac.hr", "localhost", "127.0.0.1"],
   poweredByHeader: false,
   // Report-only bundle analysis (scripts/perf-report.mjs --modules); normal builds ship no source maps.
   ...(process.env.AUTOPLAC_ANALYZE === "1" ? { productionBrowserSourceMaps: true } : {}),

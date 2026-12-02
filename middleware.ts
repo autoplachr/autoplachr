@@ -24,6 +24,15 @@ function secure(response: NextResponse): NextResponse {
 
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams, search } = request.nextUrl;
+  // Vanity showroom domain: <slug>.autoplac.hr serves the same page as /autokuce/<slug>.
+  const host = (request.headers.get("host") || request.nextUrl.hostname).split(":")[0].toLowerCase();
+  if (host.endsWith(".autoplac.hr") && host !== "www.autoplac.hr" && host !== "autoplac.hr") {
+    const slug = host.slice(0, -".autoplac.hr".length);
+    if (/^[a-z0-9-]{2,48}$/.test(slug)) {
+      const target = new URL(`/autokuce/${slug}${pathname === "/" ? "" : pathname}${search}`, request.url);
+      return secure(NextResponse.rewrite(target));
+    }
+  }
   const legacy = pathname === "/" ? searchParams.get("oglas") : null;
   if (legacy && /^[a-z\d][a-z\d-]{0,299}$/i.test(legacy)) {
     const target = new URL("/api/legacy-listing", request.url);
@@ -79,5 +88,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/racun", "/predaj-oglas", "/oglasi/:slug", "/rabljena-vozila/grad/:city", "/uvjeti-koristenja", "/privatnost", "/rabljeni-auti", "/uvjeti-poslovanja", "/kontakt"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|api/).*)"],
 };
