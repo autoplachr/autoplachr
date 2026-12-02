@@ -33,7 +33,7 @@ begin
     trial_started_at
   ) values (
     new.id, new.email,
-    left(coalesce(nullif(btrim(meta->>'full_name'), ''), nullif(btrim(meta->>'name'), ''),,
+    left(coalesce(nullif(btrim(meta->>'full_name'), ''), nullif(btrim(meta->>'name'), ''),
       split_part(coalesce(new.email,''),'@',1)),100),
     left(meta->>'avatar_url',500), kind, kind, company, company,
     case when kind = 'dealer' and meta->>'oib' ~ '^[0-9]{11}$' then meta->>'oib' end,
