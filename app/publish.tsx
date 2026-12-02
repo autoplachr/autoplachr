@@ -509,6 +509,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // React nulls event.currentTarget once dispatch ends; capture the form before any await.
+    const form = event.currentTarget;
     setError("");
     if (step < 2) {
       const gateIssues = validateStep(step);
@@ -517,7 +519,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         setError("Popunite označena polja prije nastavka.");
         return;
       }
-      event.currentTarget.closest("dialog")?.scrollTo(0, 0);
+      form.closest("dialog")?.scrollTo(0, 0);
       setStep(step + 1);
       return;
     }
@@ -538,7 +540,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         const firstBadStep = gateIssues.photos ? 0
           : gateIssues.make || gateIssues.model || gateIssues.date || gateIssues.km ? 1 : 2;
         setError("Za objavu su obvezni: fotografija, marka, model, godište, kilometraža i cijena veća od 100 €.");
-        if (firstBadStep < step) { setStep(firstBadStep); event.currentTarget.closest("dialog")?.scrollTo(0, 0); }
+        if (firstBadStep < step) { setStep(firstBadStep); form.closest("dialog")?.scrollTo(0, 0); }
         return;
       }
     } else {
@@ -548,7 +550,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       if (!values.demo) await api("profile", { phone: contactPhone });
       const storedPhotos = await persistImportedPhotos(values.photos);
       const title = sanitizeText(values.title, 100);
-      const location = Object.fromEntries(new FormData(event.currentTarget));
+      const location = Object.fromEntries(new FormData(form));
       const finalModel = sanitizeText(values.model === OTHER_MODEL ? customModel : values.model, 80);
       const finalVariant = sanitizeText(values.variant === customVariant ? customVersion : values.variant, 100);
       const vehicleForEquip = { ...values, model: finalModel, variant: finalVariant };
