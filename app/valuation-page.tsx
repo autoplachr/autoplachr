@@ -47,9 +47,9 @@ export function ValuationPage({
   const [km, setKm] = useState(0);
   const [kw, setKw] = useState(0);
   const [co2, setCo2] = useState<string>("");
-  const [fuel, setFuel] = useState<SpecFuel>("Dizel");
-  const [gear, setGear] = useState<(typeof gears)[number]>("Automatski");
-  const [drive, setDrive] = useState("4×4");
+  const [fuel, setFuel] = useState<SpecFuel | "">("");
+  const [gear, setGear] = useState<(typeof gears)[number] | "">("");
+  const [drive, setDrive] = useState("");
   const [askingPrice, setAskingPrice] = useState("");
   const [catalogEquipment, setCatalogEquipment] = useState<string[]>([]);
   const [linked, setLinked] = useState<ReturnType<typeof readListingValuationParams>>();
@@ -147,12 +147,12 @@ export function ValuationPage({
   const autoCo2 = useMemo(
     () =>
       calculateCo2({
-        fuel,
+        fuel: fuel || "Dizel",
         kw: Math.max(25, kw || 90),
         year: effectiveYear,
         date: `${effectiveYear}-06`,
-        gear,
-        drive,
+        gear: gear || "Automatski",
+        drive: drive || "Prednji",
         bodyType,
         variant: activeVariant,
       }),
@@ -209,9 +209,9 @@ export function ValuationPage({
       km: Math.max(0, km || 0),
       kw: Math.max(25, kw || 90),
       co2: co2 !== "" && Number.isFinite(Number(co2)) ? Math.min(600, Math.max(0, Number(co2))) : autoCo2,
-      fuel,
-      gear,
-      drive,
+      fuel: fuel || "Dizel",
+      gear: gear || "Automatski",
+      drive: drive || "Prednji",
       askingPrice: parsedAsking > 0 ? parsedAsking : undefined,
       catalogEquipment,
       flags,
@@ -225,7 +225,7 @@ export function ValuationPage({
     parsedAsking, catalogEquipment, cvh, pdv, firstOwner, serviceBook, dealer, warranty, linked, edited,
   ]);
   // No price, sample count or import comparison until the user supplies the core facts.
-  const hasInput = Boolean(make && effectiveModel && year > 0 && km > 0 && kw > 0);
+  const hasInput = Boolean(make && effectiveModel && bodyType && year > 0 && km > 0 && kw > 0 && fuel && gear && drive);
 
   const markerTarget = parsedAsking > 0 ? parsedAsking : result.medianMarketPrice;
   const priceScaleMin = Math.round(result.excellentMax * 0.88);
@@ -352,13 +352,14 @@ export function ValuationPage({
               </label>
             )}
             <Select label="Karoserija" value={bodyType} onChange={e => setBodyType(e.target.value)}>
+              <option value="">Odaberite karoseriju</option>
               {bodyTypes.map(bt => <option key={bt} value={bt}>{bt}</option>)}
             </Select>
             <div className="field-stack">
               <Select
                 label="Godište"
                 className="numeric-select"
-                value={String(effectiveYear)}
+                value={year ? String(effectiveYear) : "0"}
                 onChange={e => {
                   const nextYear = Number(e.target.value);
                   setYear(nextYear);
@@ -387,6 +388,7 @@ export function ValuationPage({
               if (nextFuel === "Električni") setCo2("0");
               else if (co2 === "0") setCo2("");
             }}>
+              <option value="">Odaberite gorivo</option>
               {valuationFuels.map(item => <option key={item}>{item}</option>)}
             </Select>
             <label className="field">
@@ -398,9 +400,11 @@ export function ValuationPage({
               <input className="tabular" type="number" min={27} max={2450} value={ksValue || ""} onChange={e => setKw(ksToKw(Number(e.target.value)))} />
             </label>
             <Select label="Mjenjač" value={gear} onChange={e => setGear(e.target.value as (typeof gears)[number])}>
+              <option value="">Odaberite mjenjač</option>
               {gears.map(item => <option key={item}>{item}</option>)}
             </Select>
             <Select label="Pogon" value={drive} onChange={e => setDrive(e.target.value)}>
+              <option value="">Odaberite pogon</option>
               <option>Prednji</option>
               <option>Stražnji</option>
               <option>4×4</option>
