@@ -71,18 +71,36 @@ function isStoredPhoto(src: string) {
     || /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/vehicle-images\//i.test(src);
 }
 
+/** A blob URL lives only in this tab; hand its bytes to the API as a data URL. */
+async function blobToDataUrl(src: string): Promise<string> {
+  if (!src.startsWith("blob:")) return src;
+  const blob = await fetch(src).then(response => {
+    if (!response.ok) throw new Error("Odabrana fotografija više nije dostupna.");
+    return response.blob();
+  });
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("Fotografija se ne može pročitati."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 /** Remote classifieds images cannot be fetched from the browser. Persist them server-side before publish. */
 async function persistImportedPhotos(photos: Photo[]): Promise<Photo[]> {
   if (!photos.length) return photos;
-  if (photos.every(photo => isStoredPhoto(photo.src) || photo.src.startsWith("data:image/"))) return photos;
+  const urls = await Promise.all(photos.map(photo => blobToDataUrl(photo.src)));
+  if (urls.every(url => isStoredPhoto(url) || url.startsWith("data:image/"))) {
+    return photos.map((photo, index) => ({ ...photo, src: urls[index] }));
+  }
   const response = await fetch("/api/listing-photos", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ urls: photos.map(photo => photo.src) }),
+    body: JSON.stringify({ urls }),
   });
   const body = await response.json().catch(() => ({})) as { urls?: string[]; error?: string };
   if (!response.ok || !Array.isArray(body.urls) || body.urls.length !== photos.length || body.urls.some(url => !isStoredPhoto(url))) {
-    throw new Error(body.error || "Spremanje uvezenih fotografija nije uspjelo. Oglas nije objavljen.");
+    throw new Error(body.error || `Spremanje uvezenih fotografija nije uspjelo (HTTP ${response.status}). Oglas nije objavljen.`);
   }
   return photos.map((photo, index) => ({ ...photo, src: body.urls![index] }));
 }
@@ -509,8 +527,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // React nulls event.currentTarget once dispatch ends; capture the form before any await.
-    const form = event.currentTarget;
+    // React nulls event.currentTarget once dispatch ends. Capture the dialog now and never
+    // build FormData from a live event target after an await (it throws a TypeError).
+    const dialog = event.currentTarget instanceof HTMLFormElement ? event.currentTarget.closest("dialog") : null;
     setError("");
     if (step < 2) {
       const gateIssues = validateStep(step);
@@ -519,7 +538,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         setError("Popunite označena polja prije nastavka.");
         return;
       }
-      form.closest("dialog")?.scrollTo(0, 0);
+      dialog?.scrollTo(0, 0);
       setStep(step + 1);
       return;
     }
@@ -540,7 +559,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         const firstBadStep = gateIssues.photos ? 0
           : gateIssues.make || gateIssues.model || gateIssues.date || gateIssues.km ? 1 : 2;
         setError("Za objavu su obvezni: fotografija, marka, model, godište, kilometraža i cijena veća od 100 €.");
-        if (firstBadStep < step) { setStep(firstBadStep); form.closest("dialog")?.scrollTo(0, 0); }
+        if (firstBadStep < step) { setStep(firstBadStep); dialog?.scrollTo(0, 0); }
         return;
       }
     } else {
@@ -550,7 +569,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       if (!values.demo) await api("profile", { phone: contactPhone });
       const storedPhotos = await persistImportedPhotos(values.photos);
       const title = sanitizeText(values.title, 100);
-      const location = Object.fromEntries(new FormData(form));
+      // LocationFields already mirrors its inputs into React state; never read the live
+      // form element here (React clears event.currentTarget after the first await).
+      const location = { city: values.city, postalCode: values.postalCode, county: values.county };
       const finalModel = sanitizeText(values.model === OTHER_MODEL ? customModel : values.model, 80);
       const finalVariant = sanitizeText(values.variant === customVariant ? customVersion : values.variant, 100);
       const vehicleForEquip = { ...values, model: finalModel, variant: finalVariant };
