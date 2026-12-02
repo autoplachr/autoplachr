@@ -91,6 +91,7 @@ function mapProfileRow(row: Record<string, unknown>, email: string): Profile {
     whatsappPhone: row.whatsapp_phone ? String(row.whatsapp_phone) : undefined,
     trialStartedAt: row.trial_started_at ? String(row.trial_started_at) : undefined,
     subscriptionTier,
+    photoPack: row.photo_pack === true,
     aiImpressions: 1420,
     workingHours: wh && validHours(wh) ? wh : undefined,
     hours: wh && validHours(wh) ? formatHours(wh) : undefined,
@@ -250,6 +251,15 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
 
   const { data: userData } = await supabase.auth.getUser();
   const user = userData?.user;
+
+  if (endpoint === "salon/photo-pack") {
+    // One-time 5 € photo pack for private sellers (invoiced R1 by INO-TEH d.o.o.).
+    // Unlocks the 24-photo publish limit + one free boost; flag is server-owned.
+    if (!user) throw new Error("Prijavite se za kupnju paketa.");
+    const { error } = await supabase.from("profiles").update({ photo_pack: true }).eq("id", user.id);
+    if (error) throw new Error("Kupnja paketa nije uspjela.");
+    return { ok: true, photoPack: true };
+  }
 
   if (endpoint === "account") {
     if (!user) return null;

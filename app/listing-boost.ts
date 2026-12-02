@@ -25,6 +25,31 @@ export const boostPlans = {
   bump: { name: "Skok na vrh", price: 2.5, description: "Kratki skok na vrh oglasnika (2 sata)." },
 } as const;
 
+/** Test account: OIB of eleven ones bypasses every photo limit for QA uploads. */
+export const TEST_OIB = "11111111111";
+export const PRIVATE_PHOTO_LIMIT = 6;
+
+/** One-time 5 € add-on for private sellers: more photos + one free highlight. */
+export const PHOTO_PACK = {
+  id: "photo_pack" as const,
+  name: "Paket fotografija",
+  price: 5,
+  photos: 24,
+  freeBoost: "Istakni 72h",
+  description: `Do ${24} fotografija po oglasu + 1 besplatni boost (Istakni 72h). Jednokratno, ${5} €.`,
+} as const;
+
+/**
+ * Photo ceiling for the publish form. Test OIB and dealers with a paid B2B
+ * package get no limit; private sellers get 6, or 24 with the 5 € photo pack.
+ */
+export function photoLimitFor(contact: { oib?: string; type?: string; subscriptionTier?: string }, photoPack?: boolean): number {
+  if (contact.oib === TEST_OIB) return Number.POSITIVE_INFINITY;
+  if (contact.type === "dealer" && contact.subscriptionTier && contact.subscriptionTier !== "starter") return Number.POSITIVE_INFINITY;
+  if (photoPack) return PHOTO_PACK.photos;
+  return contact.type === "dealer" ? 20 : PRIVATE_PHOTO_LIMIT;
+}
+
 export type PaidBoostTier = keyof typeof boostPlans;
 export type BoostTier = PaidBoostTier | "none";
 

@@ -290,9 +290,14 @@ export async function localApi(endpoint: string, input: object = {}): Promise<un
   if (endpoint === "lead/thread") {
     return state.leads?.find(item => item.id === data.id && item.session === data.session && item.event_type === "message")?.replies ?? null;
   }
-  if (endpoint === "lead/analytics" || endpoint === "lead/reply" || endpoint === "salon/plan") {
+  if (endpoint === "lead/analytics" || endpoint === "lead/reply" || endpoint === "salon/plan" || endpoint === "salon/photo-pack") {
     if (!account) throw new Error("Prijavite se kako biste nastavili.");
     if (endpoint === "lead/analytics") return demoSellerAnalytics(state.leads ?? [], account.id);
+    if (endpoint === "salon/photo-pack") {
+      account.profile.photoPack = true;
+      save();
+      return { ok: true, photoPack: true };
+    }
     if (endpoint === "salon/plan") {
       const tier = data.tier as NonNullable<Profile["subscriptionTier"]>;
       if (account.profile.type !== "dealer" || !["starter", "pro", "ai_partner"].includes(tier)) throw new Error("Paket nije dostupan.");

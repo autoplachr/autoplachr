@@ -26,6 +26,7 @@ export type Profile = {
   whatsappPhone?: string;
   trialStartedAt?: string;
   subscriptionTier?: "starter" | "pro" | "ai_partner";
+  photoPack?: boolean;
   aiImpressions?: number;
   alerts: boolean;
   analytics: boolean;

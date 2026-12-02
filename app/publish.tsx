@@ -1,7 +1,7 @@
 "use client";
 
 import { categories, normalizeVehicleCategory, vehicleCategory } from "./vehicle-category";
-import { boostPlans, hasActiveBoost } from "./listing-boost";
+import { boostPlans, hasActiveBoost, PHOTO_PACK, photoLimitFor } from "./listing-boost";
 import { MonthYearField } from "./month-year-field";
 import { ArrowLeft, ArrowRight, Camera, Check, ImagePlus, Import, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
@@ -106,9 +106,15 @@ async function persistImportedPhotos(photos: Photo[]): Promise<Photo[]> {
 
 const labelKey = (label: string) => normalizeLocation(label).replace(/[^a-z0-9]+/g, "");
 
-export default function PublishForm({ onClose, onPublish, existing, contact }: { onClose: () => void; onPublish: (v: Vehicle, status: ListingStatus, requestBoost: boolean) => Promise<void>; existing?: Vehicle & { status?: ListingStatus }; contact: { phone: string; email: string; city: string; postalCode?: string; county: string; name: string; type: string }; }) {
+export default function PublishForm({ onClose, onPublish, existing, contact }: { onClose: () => void; onPublish: (v: Vehicle, status: ListingStatus, requestBoost: boolean) => Promise<void>; existing?: Vehicle & { status?: ListingStatus }; contact: { phone: string; email: string; city: string; postalCode?: string; county: string; name: string; type: string; oib?: string; subscriptionTier?: string; photoPack?: boolean }; }) {
   const [step, setStep] = useState(0);
   const [requestBoost, setRequestBoost] = useState(false);
+  const [buyPhotoPack, setBuyPhotoPack] = useState(false);
+  /** Photo ceiling: test OIB and paid B2B packages are unlimited. */
+  const photoLimit = photoLimitFor(contact, contact.photoPack);
+  const photoLimitLabel = Number.isFinite(photoLimit)
+    ? `Maksimalno ${photoLimit} fotografija` + (contact.photoPack ? " (Paket fotografija)" : contact.type === "dealer" ? "" : " — Paket fotografija (5 €) omogućuje 24")
+    : contact.oib === "11111111111" ? "Neograničeno fotografija (testni OIB)" : "Neograničeno fotografija (aktivni paket)";
   const listingId = useRef(existing?.id);
   const [locationRevision, setLocationRevision] = useState(0);
   const existingFuel: SpecFuel = existing?.fuel === "Struja" ? "Električni" : (existing?.fuel ?? "Dizel");
@@ -423,7 +429,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       if (result.photos?.length) {
         photoRevision.current++;
         manualCover.current = true;
-        const photos = await orderImportedPhotos([...result.photos], {
+        const imported = Number.isFinite(photoLimit) ? result.photos.slice(0, photoLimit) : result.photos;
+        const photos = await orderImportedPhotos([...imported], {
           bannerOnFirst: result.bannerOnFirst,
           bestCoverIndex: result.bestCoverIndex,
         });
@@ -495,7 +502,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     setError("");
     setBusy(true);
     try {
-      const queued = Array.from(files).slice(0, 6 - values.photos.length);
+      const room = Number.isFinite(photoLimit) ? Math.max(0, photoLimit - values.photos.length) : Number.POSITIVE_INFINITY;
+      const queued = Array.from(files).slice(0, room);
       if (queued.some(file => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type) || file.size > 15_000_000)) throw new Error("Invalid image");
       const prepared = await Promise.all(queued.map(prepareListingPhoto));
       const ordered = values.photos.length ? prepared : [...prepared].sort((a, b) => b.score - a.score);
@@ -554,6 +562,10 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     setBusy(true);
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const action = submitter?.value === "draft" ? "draft" : existing?.status === "sold" ? "sold" : "active";
+    if (buyPhotoPack) {
+      try { await api("salon/photo-pack", {}); } catch { setError("Kupnja paketa trenutno nije dostupna."); setBusy(false); return; }
+      setRequestBoost(true); // 1 free boost included in the photo pack
+    }
     if (action !== "draft") {
       const gateIssues = validateStep(2);
       setStepIssues(gateIssues);
@@ -632,7 +644,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         id: listingId.current ??= crypto.randomUUID(),
         demo: false,
         catalogEquipment: equipmentFor(vehicleForEquip).filter(item => values.catalogEquipment?.includes(item.id)).map(item => item.id),
-      }, action, action === "active" && requestBoost);
+      }, action, action === "active" && (requestBoost || buyPhotoPack));
     } catch (problem) {
       setError(problem instanceof Error ? friendlyApiMessage(problem.message) : "Oglas nije spremljen.");
     }
@@ -752,8 +764,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       </section>
       <label className="file-field rounded-lg border border-dashed border-[var(--border-hover)] bg-[var(--hover)] px-3 py-2.5 tabular-nums">
         <ImagePlus size={19}/>
-        <span>Fotografije vozila ({values.photos.length}/{values.photos.length > 6 ? 20 : 6})</span>
-        <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy || values.photos.length >= 6} onChange={event => { void addPhotos(event.target.files); event.target.value = ""; }} />
+        <span>Fotografije vozila ({values.photos.length}/{Number.isFinite(photoLimit) ? photoLimit : "∞"}) · {photoLimitLabel}</span>
+        <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy || values.photos.length >= photoLimit} onChange={event => { void addPhotos(event.target.files); event.target.value = ""; }} />
       </label>
       {values.photos.length > 0 && <div className="publish-photos">
         {values.photos.map((photo, index) => {
@@ -1129,6 +1141,12 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
             <label className="publish-boost-option tabular">
               <input type="checkbox" checked={requestBoost} onChange={event => setRequestBoost(event.target.checked)} />
               <span>Istakni oglas u gornjem redu 7 dana ({euro(boostPlans.top_7d.price, true)} — {euro(0)} u promo periodu)</span>
+            </label>
+          )}
+          {contact.type !== "dealer" && !contact.photoPack && !existing && (
+            <label className="publish-boost-option tabular">
+              <input type="checkbox" checked={buyPhotoPack} onChange={event => setBuyPhotoPack(event.target.checked)} />
+              <span>Kupi {PHOTO_PACK.name} ({euro(PHOTO_PACK.price, true)}): do {PHOTO_PACK.photos} fotografija + 1 besplatni boost ({PHOTO_PACK.freeBoost})</span>
             </label>
           )}
           <label className="publish-boost-option">
