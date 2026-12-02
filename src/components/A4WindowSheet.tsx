@@ -10,8 +10,8 @@ import { Dialog } from "../../app/ui";
 import { vehicleSeoPath } from "../lib/seo";
 import { PRODUCTION_SITE_URL } from "../lib/site-origin";
 
-// Strict 1-page A4 budget: the footer (QR code) must always stay on page 1.
-const MAX_EQUIPMENT = 18;
+// Strict 1-page A4 budget: photo + six facts + two equipment columns + QR footer.
+const MAX_EQUIPMENT = 16;
 
 /** Offline vector QR: horizontal runs of dark modules merged into one path, 4-module quiet zone. */
 function qrVector(text: string) {
@@ -30,12 +30,20 @@ function qrVector(text: string) {
   return { path, size: n + quiet * 2 };
 }
 
+/** Never print a demo or placeholder 555 number as a dealer contact. */
 function usablePhone(vehicle: Vehicle, phone?: string) {
   const value = (phone || vehicle.phone || "").trim();
   if (!value || vehicle.demo && !phone || /555/.test(value)) return "";
   return value;
 }
 
+function equipmentLabel(count: number) {
+  if (count === 1) return "1 stavka";
+  if (count >= 2 && count <= 4) return count + " stavke";
+  return count + " stavki";
+}
+
+/** Single A4 showroom sheet: identity + price, photo, six facts, compact equipment, contact + QR. */
 export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }) {
   const path = vehicleSeoPath(vehicle);
   const href = PRODUCTION_SITE_URL + path;
@@ -48,21 +56,14 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
   const seller = (vehicle.seller || (vehicle.dealer ? "Autokuća" : "Privatni prodavač")).toUpperCase();
   const tax = vehicle.flags.includes("pdv") ? "Uključen PDV (R1)" : vehicle.flags.includes("kupac") ? "Na ime kupca" : taxStatus(vehicle);
   const ref = "REF " + vehicle.id.slice(0, 22).toUpperCase();
-  const strip: [string, string][] = [
+  const facts: [string, string][] = [
     ["Godište", registered(vehicle.date)],
     ["Kilometraža", number(vehicle.km) + " km"],
     ["Snaga motora", vehicle.kw ? vehicle.kw + " kW / " + Math.round(vehicle.kw * 1.35962) + " KS" : "—"],
-    ["Mjenjač / Gorivo", vehicle.gear + " · " + vehicle.fuel],
+    ["Mjenjač", vehicle.gear],
+    ["Gorivo", vehicle.fuel],
+    ["Pogon", vehicle.drive || "—"],
   ];
-  const specs = ([
-    ["Marka", vehicle.make], ["Model", vehicle.model], ["Generacija", vehicle.generation],
-    ["Obujam motora", vehicle.cc ? number(vehicle.cc) + " cm³" : undefined], ["Pogon", vehicle.drive],
-    ["Broj vrata", vehicle.doors], ["Broj sjedala", vehicle.seats], ["Boja", vehicle.color],
-    ["Emisija CO₂", vehicle.co2 ? vehicle.co2 + " g/km" : undefined],
-    ["Vlasništvo", vehicle.ownership ?? vehicle.history?.find(item => /vlasnik/i.test(item))],
-    ["Status poreza", taxStatus(vehicle)],
-    ["CVH potvrda km", vehicle.flags.includes("cvh") ? "Potvrđeno" : undefined],
-  ] as [string, string | number | undefined][]).filter(([, value]) => value !== undefined && value !== "");
   const seen = new Set<string>();
   const allEquipment = [...vehicleMakeOptions(vehicle).map(item => item.label), ...Object.values(vehicle.equipment).flat()]
     .map(item => item.trim()).filter(item => {
@@ -73,50 +74,44 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
     });
   const equipment = allEquipment.slice(0, MAX_EQUIPMENT);
   const extraEquipment = Math.max(0, allEquipment.length - MAX_EQUIPMENT);
+  const mainPhoto = vehicle.photos?.[0]?.src ?? "";
 
   return <article className="a4-sheet tabular" aria-label={"A4 cjenik: " + vehicle.title}>
-    <header className="a4-head">
+    <header className="a4-masthead">
       <div className="a4-brand">
         <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" shapeRendering="geometricPrecision">
           <rect x="1.5" y="1.5" width="21" height="21" fill="none" stroke="#000" strokeWidth="2" />
           <path d="M6.5 18 12 6l5.5 12M8.8 13.5h6.4" fill="none" stroke="#000" strokeWidth="2" strokeLinecap="square" />
         </svg>
-        <div><strong>AUTOPLAC.HR</strong><span>Specifikacija vozila</span></div>
+        <div><strong>AUTOPLAC.HR</strong><span>Cjenik vozila</span></div>
       </div>
-      <div className="a4-seller">
-        <strong>{seller}</strong>
-        <span>{[vehicle.city, contact || ref].filter(Boolean).join(" · ")}</span>
-      </div>
+      <span className="a4-ref">{ref}</span>
     </header>
-    <section className="a4-title">
-      <h1>{vehicle.title}</h1>
-      <p>{subline}</p>
-    </section>
-    <section className="a4-price">
-      <strong>{euro(vehicle.price)}</strong>
-      <div>
-        <b>{tax}</b>
-        {vehicle.registrationUntil && <span>Registriran do: {vehicle.registrationUntil}</span>}
+    <section className="a4-headline">
+      <div className="a4-headline-title">
+        <h1>{vehicle.title}</h1>
+        <p>{subline}</p>
+      </div>
+      <div className="a4-headline-price">
+        <strong>{euro(vehicle.price)}</strong>
+        <span>{tax}{vehicle.registrationUntil ? " · Reg. do " + vehicle.registrationUntil : ""}</span>
       </div>
     </section>
-    <dl className="a4-strip">{strip.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <section className="a4-specs">
-      <h2>Tehnički podaci</h2>
-      <dl>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    </section>
-    <section className="a4-equip">
-      <h2>Izdvojena oprema</h2>
+    {mainPhoto && <figure className="a4-photo"><img src={mainPhoto} alt={vehicle.title}/></figure>}
+    <dl className="a4-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <section className="a4-equipment">
+      <h2>Oprema vozila</h2>
       {equipment.length > 0
         ? <>
             <ul>{equipment.map(item => <li key={item}>{item}</li>)}</ul>
-            {extraEquipment > 0 && <p className="a4-equip-more">+ još {extraEquipment} stavki opreme</p>}
+            {extraEquipment > 0 && <p className="a4-equipment-more">+ još {equipmentLabel(extraEquipment)} opreme — potpuni popis na oglasu</p>}
           </>
         : <p>Popis opreme dostupan na oglasu.</p>}
     </section>
     <footer className="a4-foot">
-      <div>
-        <strong>Skenirajte QR kod za kompletnu galeriju i detalje</strong>
-        <p>Sve fotografije visoke rezolucije, kompletan popis opreme i kontakt prodavača na:</p>
+      <div className="a4-contact">
+        <strong>{seller}</strong>
+        {contact ? <b>{contact}</b> : <span>Kontakt prodavača na oglasu</span>}
         <code>{href.replace(/^https:\/\//, "")}</code>
       </div>
       <svg width="96" height="96" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" role="img" aria-label={"QR kod: " + href}>

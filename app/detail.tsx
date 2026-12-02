@@ -17,7 +17,6 @@ import { normalizePhone } from "../src/data/profile-validation";
 import { A4WindowSheet } from "../src/components/A4WindowSheet";
 import { appointmentLabel } from "../src/data/working-hours";
 import { TodayHours } from "../src/data/client-labels";
-import { useSavePulse } from "./saved-pulse";
 
 const equipmentHeadings = ["Sigurnost i asistencije", "Udobnost i interijer", "Multimedija i navigacija", "Eksterijer i ovjes"];
 const questions = ["Je li vozilo još dostupno?", "Je li moguća zamjena?", "Možete li poslati broj šasije?"];
@@ -38,6 +37,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
 }) {
   const [photo, setPhoto] = useState(0);
   const galleryRail = useRef<HTMLDivElement>(null);
+  const lightboxTouch = useRef<number | null>(null);
   // Programmatic scroll must not overwrite the photo chosen by a click/key.
   const suppressGalleryScroll = useRef(0);
   useEffect(() => () => window.clearTimeout(suppressGalleryScroll.current), []);
@@ -49,7 +49,6 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   // `?a4=1` opens the A4 sheet preview directly (used by scripts/visual-check.mjs print verification).
   useEffect(() => { if (new URLSearchParams(location.search).get("a4") === "1") setWindshield(true); }, []);
   const [sendingInquiry, setSendingInquiry] = useState(false);
-  const pulse = useSavePulse(vehicle.id);
   const [thread, setThread] = useState<{ id: string; session: string }>();
   const [replies, setReplies] = useState<LeadReply[]>([]);
   useEffect(() => {
@@ -282,13 +281,13 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
       </div>
       <div className="detail-actions">
         <button type="button" className="ap-heart" aria-pressed={saved} onClick={onSave}>
-          <Heart key={pulse} className={"ap-heart-fill" + (pulse ? " ap-heart-pop" : "")} size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true"/> {saved ? "Spremljeno" : "Spremi"}
+          <Heart className="ap-heart-fill" size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true"/> {saved ? "Spremljeno" : "Spremi"}
         </button>
         <button type="button" onClick={share}><Share2 size={14} aria-hidden="true"/> Podijeli</button>
-        {/* Sellers print the windshield price sheet; buyers print the listing dossier. */}
+        {/* Both print buttons open the dedicated one-page A4 sheet; raw window.print() would print the whole page. */}
         {sellerTools
           ? <button type="button" onClick={() => setWindshield(true)}><Printer size={14} aria-hidden="true" /> Ispiši A4 cjenik</button>
-          : <button type="button" className="detail-print" onClick={() => window.print()}><Printer size={14} aria-hidden="true"/> Ispiši A4</button>}
+          : <button type="button" className="detail-print" onClick={() => setWindshield(true)}><Printer size={14} aria-hidden="true"/> Ispiši A4</button>}
         <button type="button" onClick={onReport}><Flag size={14} aria-hidden="true"/> Prijavi</button>
       </div>
     </div>
@@ -423,10 +422,19 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         <MessageSquare size={16} aria-hidden="true" /> Pošalji upit
       </button>
     </nav>
-    {windshield && <A4WindowSheet autoPrint vehicle={vehicle} phone={sellerTools?.phone} onClose={() => setWindshield(false)} />}
+    {windshield && <A4WindowSheet autoPrint vehicle={vehicle} phone={sellerTools?.phone || phone} onClose={() => setWindshield(false)} />}
     {fullscreen && <Dialog title="Fotografije vozila" variant="photo-lightbox" onClose={() => setFullscreen(false)}>
       <div className="lightbox-body" onKeyDown={photoKeys}>
-        <div className="lightbox-image"><VehiclePhoto photo={active} alt={vehicle.title} eager/>{counter}{arrows()}</div>
+        <div className="lightbox-image"
+          onTouchStart={event => { lightboxTouch.current = event.touches[0]?.clientX ?? null; }}
+          onTouchEnd={event => {
+            const start = lightboxTouch.current;
+            lightboxTouch.current = null;
+            if (start === null || count < 2) return;
+            const delta = (event.changedTouches[0]?.clientX ?? start) - start;
+            if (Math.abs(delta) >= 48) move(delta < 0 ? 1 : -1);
+          }}>
+          <VehiclePhoto photo={active} alt={vehicle.title} eager/>{counter}{arrows()}</div>
         {active?.link && <details className="image-source"><summary>Izvor fotografije</summary><a href={active.link} target="_blank" rel="noreferrer">{active.credit || "Izvor"}</a>{active.licenseUrl && <> · <a href={active.licenseUrl} target="_blank" rel="noreferrer">{active.license}</a></>}</details>}
       </div>
     </Dialog>}

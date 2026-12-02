@@ -18,6 +18,9 @@ export type Profile = {
   oib?: string;
   address?: string;
   hours?: string;
+  logoUrl?: string;
+  bannerUrl?: string;
+  dealershipDescription?: string;
   subdomain?: string;
   importUrl?: string;
   whatsappPhone?: string;

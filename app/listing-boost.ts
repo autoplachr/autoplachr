@@ -13,7 +13,7 @@ export const B2B_PACKAGES = [
     name: "Founding Partner",
     priceEur: 490,
     priceLabel: "490 €/god.",
-    desc: "~40 €/mj. · zaključana cijena bez skrivenih naknada. Uključuje 30 dana probe za prvih 40 salona, migraciju lagera i neograničene A4 cjenike za staklo s QR kodom.",
+    desc: "~40 €/mj. · zaključana cijena bez skrivenih naknada. Uključuje 30 dana besplatne probe za prvih 40 salona, migraciju lagera i neograničene A4 cjenike za staklo s QR kodom.",
   },
 ] as const;
 

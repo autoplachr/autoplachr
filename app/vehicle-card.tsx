@@ -7,7 +7,6 @@ import { vehicleSeoPath } from "../src/lib/seo";
 import { euro, marketValuation, number, power, registered, type Vehicle } from "./catalog";
 import { hasActiveBoost } from "./listing-boost";
 import { vehicleMakeOptions } from "./make-equipment";
-import { useSavePulse } from "./saved-pulse";
 
 /** Real registration expiry as MM/YYYY, or "" when the listing has none. */
 function registrationLabel(vehicle: Vehicle) {
@@ -48,7 +47,6 @@ export function CatalogCard({ vehicle, saved, onOpen, onSave, eager }: {
   const fuel = vehicle.fuel === "Struja" ? "Električni" : vehicle.fuel;
   const title = (year ? year + " " : "") + vehicle.title;
   const subtitle = [vehicle.km ? number(vehicle.km) + " km" : "", vehicle.city].filter(Boolean).join(" · ");
-  const pulse = useSavePulse(vehicle.id);
 
   return <article className="ap-card group flex flex-col rounded-2xl border border-(--ap-line-strong) bg-(--ap-card)">
     <div className="relative aspect-[4/3] rounded-t-2xl bg-(--ap-photo)">
@@ -62,7 +60,7 @@ export function CatalogCard({ vehicle, saved, onOpen, onSave, eager }: {
         onClick={onSave}
         className={"ap-press ap-tap ap-heart absolute right-3 top-3 z-[2] flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-sm "
           + (saved ? "text-[#1D4ED8]" : "text-[#111318]")}>
-        <Heart key={pulse} className={"ap-heart-fill" + (pulse ? " ap-heart-pop" : "")} size={15} strokeWidth={2} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+        <Heart className="ap-heart-fill" size={15} strokeWidth={2} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
       </button>
       <span className="ap-medallion absolute -bottom-4 right-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-[#F1F3F5] bg-white text-[#111318]"
         title={vehicle.make}>
@@ -135,10 +133,9 @@ export function VehicleCard({ vehicle, saved, onOpen, onSave, eager, horizontal 
   const gear = vehicle.gear === "Automatski" ? "Automatik" : vehicle.gear;
   const specs = [registered(vehicle.date), vehicle.km ? number(vehicle.km) + " km" : "", vehicle.kw ? power(vehicle.kw) : "", gear, vehicle.fuel]
     .filter(Boolean).join(" · ");
-  const pulse = useSavePulse(vehicle.id);
 
   return <article className={horizontal ? "vehicle-card vehicle-list-row" : "vehicle-card"}>
-    <ListingPhoto className="vehicle-card-media" vehicle={vehicle} saved={saved} onSave={onSave} pulse={pulse}
+    <ListingPhoto className="vehicle-card-media" vehicle={vehicle} saved={saved} onSave={onSave}
       eager={eager} compact featured={vehicle.isFeatured || hasActiveBoost(vehicle, now)}
       allowPhotoSwipe={!inRail} href={href} onOpen={onOpen} />
     <div className="vehicle-card-body">

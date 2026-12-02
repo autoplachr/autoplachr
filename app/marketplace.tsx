@@ -32,7 +32,6 @@ import { getSiteOrigin } from "../src/lib/site-origin";
 import { AccountPage, AuthPage, type AccountTabKey } from "./account";
 import { api, type Account, type ListingStatus, type OwnedListing } from "./account-api";
 import { nextSavedIds, refreshSession, toggleSavedVehicle } from "./session-sync";
-import { SavePulseProvider } from "./saved-pulse";
 import { CookieConsent, LegalPage, ReportDialog, legalLinks, type LegalPath } from "./legal";
 import { TodayHours } from "../src/data/client-labels";
 import { croatianCounties } from "../src/data/croatia-locations";
@@ -507,14 +506,13 @@ export default function Marketplace({
   const router = useRouter();
   const [notice, setNotice] = useState("");
   const [noticeError, setNoticeError] = useState(false);
-  const [savePulse, setSavePulse] = useState(0);
-  const pulseId = useRef<string | null>(null);
   const saveSeq = useRef(new Map<string, number>());
   const sessionSeq = useRef(0);
   const optimisticIdsRef = useRef<string[]>([]);
   const optimisticReady = useRef(false);
   const accountRef = useRef<Account | null | undefined>(undefined);
   const lastSavedIds = useRef<string[]>([]);
+  const footerDirectoryRef = useRef<HTMLDetailsElement>(null);
 
   function notify(message: string, error = false) {
     setNoticeError(error);
@@ -606,6 +604,15 @@ export default function Marketplace({
     const timeout = window.setTimeout(() => { setNotice(""); setNoticeError(false); }, 3800);
     return () => window.clearTimeout(timeout);
   }, [notice]);
+  // The long SEO link lists collapse behind an accordion on phones and stay
+  // expanded from the md breakpoint up (details cannot be forced open via CSS).
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const sync = () => { if (footerDirectoryRef.current) footerDirectoryRef.current.open = mq.matches; };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const allVehicles = useMemo(() => {
     const unique = new Map<string, Vehicle>();
@@ -708,7 +715,21 @@ export default function Marketplace({
     else writeSearch(next);
   };
   const listed = useMemo(() => dedupeListings(results), [results]);
-  const scrollResults = () => requestAnimationFrame(() => document.getElementById("svi-oglasi")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+  // Instant by design: a smooth scroll that gets interrupted mid-flight is what
+  // left the page stranded at the footer after applying mobile filters.
+  const scrollResults = () => document.getElementById("svi-oglasi")?.scrollIntoView({ behavior: "instant", block: "start" });
+  /** Always land at the top of the results grid after the mobile filter sheet closes. */
+  const closeFilterSheet = () => {
+    setSheet(false);
+    const settle = () => {
+      scrollResults();
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (window.scrollY >= max - 4) scrollResults();
+    };
+    requestAnimationFrame(settle);
+    window.setTimeout(settle, 120);
+    window.setTimeout(settle, 320);
+  };
   const apply = () => {
     cancelResultScroll.current?.();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -747,8 +768,6 @@ export default function Marketplace({
     const wasSaved = base.includes(id);
     optimisticIdsRef.current = wasSaved ? base.filter(item => item !== id) : [...base, id];
     const originalFavorite = accountRef.current?.favorites.find(item => item.id === id);
-    pulseId.current = id;
-    setSavePulse(value => value + 1);
     await toggleSavedVehicle({
       api, account, savedIds: base, saved,
       priceOf: vehicleId => allVehicles.find(item => item.id === vehicleId)?.price ?? 0,
@@ -854,7 +873,7 @@ export default function Marketplace({
   const isDealershipPath = typeof path === "string" && path.startsWith("/autokuce/");
   const activeHeaderRoute = isDealershipPath ? "/autokuce"
     : path === "/" && (dealerOnly || savedOnly || detailId || dealerId) ? "" : path;
-  return <SavePulseProvider revision={savePulse} id={pulseId.current}>
+  return <>
   <div className="min-h-screen flex flex-col overflow-x-clip">
     <a className="skip-link" href="#glavni-sadrzaj">Preskoči na glavni sadržaj</a>
     <Navbar
@@ -943,14 +962,21 @@ export default function Marketplace({
             <FilterRail search={search} update={update} inventory={inventory} onAdvanced={() => setPanel("filters")} />
           </aside>
           <main className="min-w-0 flex-1" aria-labelledby="results-title">
-            {dealerProfile && <section className="mb-6 rounded-2xl border border-(--ap-line-strong) bg-(--ap-card) p-5" aria-label="Profil autokuće">
-              <h1 className="text-[20px] font-extrabold tracking-[-0.02em] text-(--ap-ink)">{dealerProfile.seller}</h1>
-              <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-[12.5px] text-(--ap-text-2)" aria-label="Marke u ponudi">
-                {dealerMakes.map(make => <li key={make} className="inline-flex items-center gap-1.5 text-(--ap-ink-2)"><BrandMark make={make} size={16} />{make}</li>)}
-              </ul>
-              <p className="mt-2 text-[13px] text-(--ap-text-2)">{dealerProfile.sellerAddress || dealerProfile.city}</p>
-              {dealerProfile.sellerWorkingHours && <p className="text-[13px] text-(--ap-text-2) tabular-nums"><TodayHours hours={dealerProfile.sellerWorkingHours} /></p>}
-              {dealerProfile.sellerHours && <p className="text-[13px] text-(--ap-text-2)">{dealerProfile.sellerHours}</p>}
+            {dealerProfile && <section className="dealer-showcase mb-6 overflow-hidden rounded-2xl border border-(--ap-line-strong) bg-(--ap-card)" aria-label="Profil autokuće">
+              {dealerProfile.sellerBanner && <img src={dealerProfile.sellerBanner} alt="" className="dealer-showcase-banner" loading="lazy" decoding="async" />}
+              <div className="p-5">
+                <div className="flex items-start gap-3">
+                  {dealerProfile.sellerLogo && <img src={dealerProfile.sellerLogo} alt="" className="dealer-showcase-logo" loading="lazy" decoding="async" />}
+                  <h1 className="text-[20px] font-extrabold tracking-[-0.02em] text-(--ap-ink)">{dealerProfile.seller}</h1>
+                </div>
+                <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 text-[12.5px] text-(--ap-text-2)" aria-label="Marke u ponudi">
+                  {dealerMakes.map(make => <li key={make} className="inline-flex items-center gap-1.5 text-(--ap-ink-2)"><BrandMark make={make} size={16} />{make}</li>)}
+                </ul>
+                <p className="mt-2 text-[13px] text-(--ap-text-2)">{dealerProfile.sellerAddress || dealerProfile.city}</p>
+                {dealerProfile.sellerWorkingHours && <p className="text-[13px] text-(--ap-text-2) tabular-nums"><TodayHours hours={dealerProfile.sellerWorkingHours} /></p>}
+                {dealerProfile.sellerHours && !dealerProfile.sellerWorkingHours && <p className="text-[13px] text-(--ap-text-2)">{dealerProfile.sellerHours}</p>}
+                {dealerProfile.sellerDescription && <p className="mt-2 max-w-[72ch] text-[13.5px] leading-relaxed text-(--ap-text-2)">{dealerProfile.sellerDescription}</p>}
+              </div>
             </section>}
             <div className="mb-5 flex flex-wrap items-end justify-between gap-4 lg:mb-6">
               <div className="min-w-0">
@@ -986,7 +1012,7 @@ export default function Marketplace({
           </main>
         </div>
       </div>
-      {sheet && <FilterSheet count={listed.length} onClose={() => setSheet(false)}>
+      {sheet && <FilterSheet count={listed.length} onClose={closeFilterSheet}>
         <FilterRail search={search} update={update} inventory={inventory} showTitle={false}
           onAdvanced={() => { setSheet(false); setPanel("filters"); }} />
       </FilterSheet>}
@@ -994,14 +1020,17 @@ export default function Marketplace({
     </div>
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <section className="footer-directory" aria-label="Popularne pretrage po markama i gradovima">
-          <h2 className="footer-heading">Popularne pretrage po markama i gradovima</h2>
+        <details className="footer-directory" ref={footerDirectoryRef} aria-label="Popularne pretrage po markama i gradovima">
+          <summary className="footer-directory-summary">
+            <h2 className="footer-heading">Popularne pretrage po markama i gradovima</h2>
+            <ChevronDown size={16} aria-hidden="true" className="footer-directory-chevron" />
+          </summary>
           <div className="footer-directory-cols">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <strong className="text-[var(--spec)] !m-0">Marke:</strong>
               {TOP_FOOTER_BRANDS.map(brand => (
                 <a key={brand} href={`/rabljena-vozila/${slugifyHr(brand)}`} className="footer-link">
-                  Rabljena {brand}
+                  Rabljeni {brand}
                 </a>
               ))}
             </div>
@@ -1014,7 +1043,7 @@ export default function Marketplace({
               ))}
             </div>
           </div>
-        </section>
+        </details>
 
         <div className="footer-cols">
           <section className="footer-col" aria-label="Kontakt">
@@ -1071,5 +1100,5 @@ export default function Marketplace({
       <button type="button" className="icon-btn ap-tap relative" aria-label="Zatvori obavijest" onClick={() => { setNotice(""); setNoticeError(false); }}><X size={15}/></button>
     </div>}
   </div>
-  </SavePulseProvider>;
+  </>;
 }

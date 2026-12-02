@@ -3,7 +3,7 @@
 import { categories, normalizeVehicleCategory, vehicleCategory } from "./vehicle-category";
 import { boostPlans, hasActiveBoost } from "./listing-boost";
 import { MonthYearField } from "./month-year-field";
-import { ArrowLeft, ArrowRight, Camera, Check, ImagePlus, Plus, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, Check, ImagePlus, Import, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { bodyTypes, emptyEquipment, euro, gears, type Photo, type Vehicle } from "./catalog";
 import { CatalogFields, customVariant, VariantField } from "./catalog-fields";
@@ -98,6 +98,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
   useEffect(() => () => pendingScan.current?.abort(), []);
   const [description, setDescription] = useState("");
   const [importUrl, setImportUrl] = useState("");
+  const [showImport, setShowImport] = useState(false);
+  const [stepIssues, setStepIssues] = useState<Record<string, string>>({});
   const [importFallback, setImportFallback] = useState(false);
   const [importStatus, setImportStatus] = useState("");
   const [sourceDetails, setSourceDetails] = useState("");
@@ -389,6 +391,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         set("photos", photos);
       }
       setImportFallback(Boolean(result.slugOnly));
+      setShowImport(false);
       setSourceDetails([data.seller, data.city, data.condition].filter(Boolean).join(" · "));
       const count = result.photos?.length ?? 0;
       const expected = result.requestedPhotos ?? 0;
@@ -468,10 +471,34 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
 
   const selectedCategory = vehicleCategory(values) ?? "automobili";
 
+  /** Publish gate: which required facts must exist by the end of each step. */
+  function validateStep(target: number): Record<string, string> {
+    const issues: Record<string, string> = {};
+    if (!values.photos.length) issues.photos = "Dodajte barem jednu fotografiju vozila.";
+    if (target >= 1) {
+      if (!values.make.trim()) issues.make = "Odaberite marku vozila.";
+      if (!effectiveModel.trim()) issues.model = "Odaberite model vozila.";
+      if (!/^\d{4}/.test(values.date)) issues.date = "Odaberite godište prve registracije.";
+      if (!(values.km > 0)) issues.km = "Unesite kilometražu vozila.";
+    }
+    if (target >= 2 && !(values.price > 100)) issues.price = "Unesite traženu cijenu veću od 100 €.";
+    return issues;
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (step < 2) { event.currentTarget.closest("dialog")?.scrollTo(0, 0); setStep(step + 1); return; }
+    if (step < 2) {
+      const gateIssues = validateStep(step);
+      setStepIssues(gateIssues);
+      if (Object.keys(gateIssues).length) {
+        setError("Popunite označena polja prije nastavka.");
+        return;
+      }
+      event.currentTarget.closest("dialog")?.scrollTo(0, 0);
+      setStep(step + 1);
+      return;
+    }
     if (!values.demo && !/^\+?[\d\s()\-]{8,24}$/.test(values.phone.trim()) || !values.demo && values.phone.replace(/\D/g, "").length < 8) {
       setError("Unesite ispravan telefonski broj."); return;
     }
@@ -479,6 +506,20 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     setBusy(true);
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
     const action = submitter?.value === "draft" ? "draft" : existing?.status === "sold" ? "sold" : "active";
+    if (action !== "draft") {
+      const gateIssues = validateStep(2);
+      setStepIssues(gateIssues);
+      if (Object.keys(gateIssues).length) {
+        setBusy(false);
+        const firstBadStep = gateIssues.photos ? 0
+          : gateIssues.make || gateIssues.model || gateIssues.date || gateIssues.km ? 1 : 2;
+        setError("Za objavu su obvezni: fotografija, marka, model, godište, kilometraža i cijena veća od 100 €.");
+        if (firstBadStep < step) { setStep(firstBadStep); event.currentTarget.closest("dialog")?.scrollTo(0, 0); }
+        return;
+      }
+    } else {
+      setStepIssues({});
+    }
     try {
       const title = sanitizeText(values.title, 100);
       const location = Object.fromEntries(new FormData(event.currentTarget));
@@ -542,12 +583,12 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     finally { setBusy(false); }
   }
 
-  function numeric(label: string, key: "price" | "km" | "kw" | "cc" | "co2", min = 0, max = 1000000) {
-    return <label className="field"><span>{label}</span><input required className="tabular" type="number" min={min} max={max} value={min ? values[key] || "" : values[key]} onChange={event => {
+  function numeric(label: string, key: "price" | "km" | "kw" | "cc" | "co2", min = 0, max = 1000000, placeholder?: string) {
+    return <label className="field"><span>{label}</span><input required className="tabular" type="number" inputMode="numeric" min={min} max={max} value={values[key] || ""} onChange={event => {
       const num = Number(event.target.value);
       if (key === "co2") setManualCo2(true);
       updateSpecField(key, num);
-    }} placeholder={min ? undefined : "0"} /></label>;
+    }} placeholder={placeholder} /></label>;
   }
 
   const { valuation, baseMedianPrice } = useMemo(() => {
@@ -613,17 +654,17 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
     </div>
   );
 
-  const photoAiSection = (
-    <div className="flex flex-col gap-3">
+  const classifiedsImport = (
+    <>
       <section className="publish-url-import form-stack" aria-label="Uvoz oglasa">
         <label className="field">
-          <span>Uvezi s Njuškalo linka</span>
+          <span>Poveznica oglasa na Njuškala</span>
           <input type="url" disabled={busy} value={importUrl} maxLength={2048}
             onChange={event => setImportUrl(event.target.value)}
-            placeholder="Zalijepi link oglasa s Njuškala (npr. https://www.njuskalo.hr/auti/...)" />
+            placeholder="https://www.njuskalo.hr/auti/..." />
         </label>
         <button type="button" className="btn primary self-start" disabled={busy || !importUrl.trim()} onClick={() => void importFromClassifieds()}>
-          Uvezi sve podatke i slike
+          Uvezi podatke i slike
         </button>
         {importStatus && <p className="tabular-nums text-[13px]" role="status">{importStatus}</p>}
         {sourceDetails && <p className="text-[13px] text-[var(--muted)]">{sourceDetails}</p>}
@@ -640,6 +681,19 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
           </button>
         </div>
       </details>
+    </>
+  );
+
+  const photoAiSection = (
+    <div className="flex flex-col gap-3">
+      <section className="publish-import-cta form-stack" aria-label="Brzi unos postojećeg oglasa">
+        <button type="button" className="btn secondary self-start" disabled={busy} onClick={() => { setError(""); setShowImport(true); }}>
+          <Import size={16} aria-hidden="true" /> Uvezi oglas s Njuškala (brzi unos)
+        </button>
+        <p className="fine-print">Imate oglas na Njuškalu? Zalijepite poveznicu i prenesite podatke, opremu i slike — ili unesite vozilo ručno u nastavku.</p>
+        {importStatus && <p className="tabular-nums text-[13px]" role="status">{importStatus}</p>}
+        {sourceDetails && <p className="text-[13px] text-[var(--muted)]">{sourceDetails}</p>}
+      </section>
       <label className="file-field rounded-lg border border-dashed border-[var(--border-hover)] bg-[var(--hover)] px-3 py-2.5 tabular-nums">
         <ImagePlus size={19}/>
         <span>Fotografije vozila ({values.photos.length}/{values.photos.length > 6 ? 20 : 6})</span>
@@ -680,10 +734,12 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         </section>
       )}
       {suggestionChips}
+      {stepIssues.photos && <p className="field-issue" role="alert">{stepIssues.photos}</p>}
     </div>
   );
 
-  return <Dialog title={existing ? "Uredi oglas" : "Predaj oglas"} onClose={onClose} variant="form-dialog publish-dialog" progress={
+  return <>
+  <Dialog title={existing ? "Uredi oglas" : "Predaj oglas"} onClose={onClose} variant="form-dialog publish-dialog" progress={
     <ol className="steps">{steps.map((label, index) => <li className={index === step ? "current" : index < step ? "complete" : ""} key={label} aria-current={index === step ? "step" : undefined}><span className="tabular">{index < step ? <Check size={13}/> : index + 1}</span>{label}</li>)}</ol>
   }>
     <div className="dialog-content">
@@ -729,6 +785,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
               }, !keepImported, !keepImported));
             }}
           />
+          {(stepIssues.make || stepIssues.model) && <p className="field-issue span-all !m-0" role="alert">
+            {[stepIssues.make, stepIssues.model].filter(Boolean).join(" ")}
+          </p>}
           <VariantField
             selection={values}
             value={values.variant}
@@ -778,10 +837,13 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
             {bodyTypes.map(bt => <option key={bt}>{bt}</option>)}
           </Select>
           </> : <>
-            <label className="field"><span>Marka</span><input required value={values.make} maxLength={70} onChange={event => setValues(old => ({ ...old, make: event.target.value, generation: "" }))} /></label>
-            <label className="field"><span>Model</span><input required value={values.model} maxLength={70} onChange={event => setValues(old => ({ ...old, model: event.target.value, generation: "" }))} /></label>
+            <label className="field"><span>Marka</span><input required aria-invalid={Boolean(stepIssues.make)} value={values.make} maxLength={70} onChange={event => setValues(old => ({ ...old, make: event.target.value, generation: "" }))} />
+              {stepIssues.make && <small className="field-issue" role="alert">{stepIssues.make}</small>}</label>
+            <label className="field"><span>Model</span><input required aria-invalid={Boolean(stepIssues.model)} value={values.model} maxLength={70} onChange={event => setValues(old => ({ ...old, model: event.target.value, generation: "" }))} />
+              {stepIssues.model && <small className="field-issue" role="alert">{stepIssues.model}</small>}</label>
             <label className="field"><span>Motorizacija / verzija (neobavezno)</span><input value={values.variant} maxLength={70} onChange={event => set("variant", event.target.value)} /></label>
           </>}
+          {stepIssues.date && <p className="field-issue span-all !m-0" role="alert">{stepIssues.date}</p>}
           <MonthYearField
             value={values.date}
             max={maxMonth}
@@ -816,8 +878,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
           />
           <label className="field"><span>Registriran do (MM/GGGG)</span><input className="tabular" placeholder="12/2026" maxLength={7} pattern="(0[1-9]|1[0-2])/[0-9]{4}" value={values.registrationUntil ?? ""} onChange={event => set("registrationUntil", event.target.value)} /></label>
           <label className="field span-all"><span>Naslov oglasa</span><input value={values.title} onChange={event => set("title", event.target.value)} maxLength={80} pattern=".*\S.*" required placeholder="npr. Audi A4 35 TDI S-Line" /></label>
-          {numeric("Kilometraža (km)", "km")}
-          {numeric("Obujam (cm³)", "cc", 0, 30000)}
+          {numeric("Kilometraža (km)", "km", 0, 1000000, "npr. 145000")}
+          {stepIssues.km && <p className="field-issue span-all !m-0" role="alert">{stepIssues.km}</p>}
+          {numeric("Obujam (cm³)", "cc", 0, 30000, "npr. 1968")}
           <label className="field">
             <span>Snaga (kW)</span>
             <input
@@ -843,7 +906,7 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
               placeholder="npr. 150"
             />
           </label>
-          {numeric("CO₂ (g/km)", "co2", 0, 999)}
+          {numeric("CO₂ (g/km)", "co2", 0, 999, "npr. 138")}
           <Select label="Gorivo" value={values.fuel} onChange={event => {
             setManualCo2(false);
             updateSpecField("fuel", event.target.value as SpecFuel);
@@ -985,7 +1048,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
             </div>}
           </section>}
           <div className="form-grid">
-            {numeric("Tražena cijena (€)", "price", 1, 100000000)}
+            {numeric("Tražena cijena (€)", "price", 1, 100000000, "npr. 12500")}
+            {stepIssues.price && <p className="field-issue span-all !m-0" role="alert">{stepIssues.price}</p>}
             <p className="fine-print">{contact.name} · {contact.phone}</p>
             <LocationFields key={locationRevision} initial={values} onChange={location => setValues(old => ({...old,...location}))}/>
           </div>
@@ -1009,6 +1073,10 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
         <div className="form-actions"><button type="button" className="btn quiet" onClick={event => { setError(""); if (step) { event.currentTarget.closest("dialog")?.scrollTo(0, 0); setStep(step - 1); } else onClose(); }}><ArrowLeft size={16}/>{step ? "Natrag" : "Odustani"}</button>{step === 2 && <button type="submit" className="btn secondary" value="draft" disabled={busy}>Spremi nacrt</button>}<button type="submit" className="btn primary" value="active" disabled={busy}>{step === 2 ? <><Plus size={16}/> {existing?.status === "sold" ? "Spremi izmjene" : "Objavi oglas (0 €)"}</> : <>Nastavi <ArrowRight size={16}/></>}</button></div>
       </form>
     </div>
-  </Dialog>;
+  </Dialog>
+  {showImport && <Dialog title="Uvezi oglas s Njuškala (brzi unos)" variant="form-dialog" onClose={() => setShowImport(false)}>
+    <div className="dialog-content form-stack">{classifiedsImport}</div>
+  </Dialog>}
+  </>;
 }
 

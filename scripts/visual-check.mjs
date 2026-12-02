@@ -29,7 +29,7 @@ const timeoutMs = Number(process.env.VISUAL_TIMEOUT_MS || 90_000);
 const watchdog = setTimeout(() => { console.error("visual-check: watchdog timeout"); process.exit(2); }, timeoutMs);
 const base = process.env.VISUAL_BASE ?? "http://localhost:4323";
 const executablePath = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const routes = (process.env.VISUAL_ROUTES ?? "home=/,detail=/oglas/skoda-octavia-rs-2-0-tsi-2022-varazdin-octavia,prijava=/prijava,autokuce=/autokuce,racun=/racun")
+const routes = (process.env.VISUAL_ROUTES ?? "home=/,detail=/oglas/skoda-octavia-rs-2-0-tsi-2022-octavia,prijava=/prijava,autokuce=/autokuce,racun=/racun")
   .split(",").map(entry => entry.split("="));
 const wantedDevices = process.env.VISUAL_DEVICES?.split(",").map(item => item.trim()).filter(Boolean);
 const viewports = [["desktop", 1440, 900], ["mobile", 390, 844]].filter(([device]) => !wantedDevices || wantedDevices.includes(device));
@@ -53,7 +53,8 @@ async function prepareContext(context) {
   }, theme === "dark");
 }
 
-// VISUAL_PRINT=1: render the A4 window sheet with print media, assert exactly one A4 page, no <img>, vector QR.
+// VISUAL_PRINT=1: render the A4 showroom sheet with print media and assert exactly one A4
+// page with a loaded cover photo, six facts, two equipment columns, real contact and vector QR.
 async function printCheck(browser) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.addInitScript(() => {
@@ -64,27 +65,56 @@ async function printCheck(browser) {
   const slug = (routes.find(([name]) => name === "detail") ?? routes[0])[1];
   await page.goto(base + slug + "?a4=1", { waitUntil: "load", timeout: 20_000 });
   await page.waitForSelector(".a4-sheet", { timeout: 10_000 });
+  await page.waitForFunction(() => {
+    const img = document.querySelector(".a4-photo img");
+    return !img || (img.complete && img.naturalWidth > 0);
+  }, null, { timeout: 15_000 }).catch(() => {});
   await page.emulateMedia({ media: "print" });
   await page.waitForTimeout(500);
   const stats = await page.evaluate(() => {
     const sheet = document.querySelector(".a4-sheet");
     const box = sheet.getBoundingClientRect();
+    const photo = sheet.querySelector(".a4-photo img");
+    const photoStyle = photo && getComputedStyle(photo);
+    const equipment = sheet.querySelector(".a4-equipment ul");
     const mm = 96 / 25.4;
     return {
       widthMm: +(box.width / mm).toFixed(1), heightMm: +(box.height / mm).toFixed(1),
       overflow: sheet.scrollHeight - sheet.clientHeight,
-      images: sheet.querySelectorAll("img, picture, canvas, video").length,
-      qrSvg: !!sheet.querySelector("footer svg path"), qrSize: sheet.querySelector("footer svg")?.getBoundingClientRect().width,
+      facts: sheet.querySelectorAll(".a4-facts > div").length,
+      equipmentItems: sheet.querySelectorAll(".a4-equipment li").length,
+      equipColumns: equipment ? getComputedStyle(equipment).gridTemplateColumns.trim().split(/\s+/).length : 0,
+      photo: photo ? 1 : 0,
+      photoLoaded: photo ? photo.complete && photo.naturalWidth > 0 : false,
+      photoFit: photoStyle?.objectFit ?? "", photoMaxHeight: photoStyle?.maxHeight ?? "",
+      contact: sheet.querySelector(".a4-contact")?.textContent.trim().slice(0, 90) ?? "",
+      realPhone: /^\+385/.test(sheet.querySelector(".a4-contact b")?.textContent.trim() ?? ""),
+      qrSvg: !!sheet.querySelector("footer svg path"),
+      qrTarget: sheet.querySelector("footer svg")?.getAttribute("aria-label") ?? "",
+      qrSize: sheet.querySelector("footer svg")?.getBoundingClientRect().width,
+      chromeVisible: [...document.querySelectorAll(".skip-link, header, .cookie-banner, .ap-heart, .thumbnails, .inquiry, .detail-utility")]
+        .filter(element => !element.closest(".a4-sheet") && element.getClientRects().length > 0)
+        .map(element => element.className || element.tagName),
     };
   });
   console.log("print stats", JSON.stringify(stats));
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-  console.log("pdf pages", pages);
+  const pdfText = pdf.toString("latin1");
+  const pages = (pdfText.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+  // A DOM box of 190×277 mm means nothing if Chrome emits US Letter. Assert the real MediaBox.
+  const media = /\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/.exec(pdfText);
+  const mediaBox = media ? media.slice(1).map(Number) : [];
+  const a4Page = mediaBox.length === 4 && Math.abs(mediaBox[2] - 595.28) < 2 && Math.abs(mediaBox[3] - 841.89) < 2;
+  console.log("pdf pages", pages, "mediaBox", JSON.stringify(mediaBox), "a4", a4Page);
   await writeFile(join(outDir, "a4-sheet.pdf"), pdf);
   await page.screenshot({ path: join(outDir, "a4-sheet-print.png"), fullPage: true });
   await context.close();
-  if (pages !== 1 || stats.images !== 0 || !stats.qrSvg || stats.overflow > 0 || Math.abs(stats.widthMm - 190) > 0.6 || Math.abs(stats.heightMm - 277) > 0.6) {
+  if (pages !== 1 || !a4Page || stats.facts !== 6 || stats.photo !== 1 ||
+      (stats.equipmentItems > 0 && stats.equipColumns !== 2) ||
+      !stats.photoLoaded || stats.photoFit !== "cover" || stats.photoMaxHeight !== "220px" ||
+      !stats.qrSvg || !/^QR kod: https:\/\//.test(stats.qrTarget) || /555/.test(stats.contact) ||
+      stats.overflow > 0 || stats.chromeVisible.length > 0 ||
+      Math.abs(stats.widthMm - 190) > 0.6 || Math.abs(stats.heightMm - 277) > 0.6) {
     console.error("visual-check: A4 sheet FAILED");
     process.exitCode = 1;
   }

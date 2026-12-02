@@ -2,11 +2,9 @@
  * Single source of truth for auth/build redirect URLs.
  *
  * Resolves from `NEXT_PUBLIC_SITE_URL` so every emitted URL (A4 QR codes, auth
- * callbacks) follows the deployment that is actually live. Until the custom
- * domain is registered the active deployment is the Vercel origin; flipping the
- * single `NEXT_PUBLIC_SITE_URL` env var later moves everything at once.
+ * callbacks) follows the deployment that is actually live: https://autoplac.hr.
  */
-export const PRODUCTION_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://autoplachr.vercel.app";
+export const PRODUCTION_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://autoplac.hr";
 
 /**
  * Single truthfulness gate for SEO and directory data. Kept here (a dependency-free

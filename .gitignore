@@ -15,3 +15,6 @@ dist/
 .opencode/backups/
 public/uploads/imported/
 supabase/.temp/
+# Local audit/visual artifacts must never be swept into a commit by `git add -A`.
+.tmp-*/
+.tmp-*.log

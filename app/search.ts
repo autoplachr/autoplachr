@@ -447,7 +447,7 @@ export function matchVehicles(vehicles: Vehicle[], s: Search, now = Date.now()) 
     if (!variantTerms.every(term => variantIndex.some(word => word.includes(term)))) return false;
     if (!queryTerms.length) return true;
     const index = [...variantIndex, ...searchTerms([
-      vehicle.city, vehicle.county, vehicle.bodyType, vehicle.fuel, vehicle.gear, vehicle.drive, vehicle.sellerNote,
+      vehicle.date, vehicle.city, vehicle.county, vehicle.bodyType, vehicle.fuel, vehicle.gear, vehicle.drive, vehicle.sellerNote,
     ].join(" "))];
     return queryTerms.every(term => index.some(word => word.includes(term)));
   };

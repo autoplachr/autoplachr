@@ -453,6 +453,11 @@ html.dark .precision-checkbox > input[type="checkbox"]:checked { border-color: #
 
 
 .form-actions { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; margin-top: 3px; border-top: 1px solid var(--border); }
+.form-actions .btn { white-space: nowrap; }
+@media (max-width: 599px) {
+  .form-actions { flex-wrap: wrap; gap: 8px; }
+  .form-actions .btn.primary { flex: 1 1 auto; justify-content: center; }
+}
 .form-error { border: 1px solid var(--border-hover); color: var(--error); background: var(--hover); border-radius: var(--radius); padding: 7px 9px; font-size: 13px; }
 .file-field { color: var(--muted); display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 .file-field input { width: min(100%, 300px); font-size: 13px; }
@@ -557,13 +562,13 @@ html.dark .precision-checkbox > input[type="checkbox"]:checked { border-color: #
 .gallery-expand { position: absolute; top: 10px; right: 10px; background: var(--surface); padding: 8px; border-radius: 4px; }
 .detail-gallery .thumbnails button { width: clamp(65px, 10vw, 106px); aspect-ratio: 4 / 3; }
 /* Key specs: one bordered strip, cells split by solid hairlines (gap over a hairline-coloured base) */
-.key-specs { --hairline-solid: #E2E8F0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; padding: 0; overflow: hidden; border: 1px solid var(--hairline-solid); border-radius: var(--radius); background: var(--hairline-solid); }
+/* Key specs: only filled fields render, so the grid auto-fits the real count —
+   5 fields lay out as 5 even cells with no asymmetric hole in a 6-track grid. */
+.key-specs { --hairline-solid: #E2E8F0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1px; padding: 0; overflow: hidden; border: 1px solid var(--hairline-solid); border-radius: var(--radius); background: var(--hairline-solid); }
 html.dark .key-specs { --hairline-solid: #1F232B; }
 .key-specs > div { min-width: 0; padding: 14px; background: var(--surface); overflow-wrap: break-word; }
 .key-specs dt { color: var(--muted); font-size: 12px; }
 .key-specs dd { margin-top: 3px; color: var(--text); font-size: 14px; font-weight: 700; }
-@media (min-width: 640px) { .key-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .key-specs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .vehicle-detail .spec-table { --row-line: #EEF2F6; gap: 0 32px; }
 html.dark .vehicle-detail .spec-table { --row-line: rgb(255 255 255 / .05); }
 .vehicle-detail .spec-table > div { padding: 10px 0; border-bottom: 1px solid var(--row-line); background: transparent; font-size: 13px; }
@@ -658,7 +663,7 @@ html.dark .detail-contact-secondary:hover:not(:disabled) { background: rgb(255 2
 .photo-lightbox { width: 100%; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: #0D0D0F; color: #FAFAFA; }
 .photo-lightbox .dialog-heading { background: #161618; border-color: #2A2A2F; }
 .lightbox-body { padding: 12px; }
-.lightbox-image { position: relative; height: calc(100dvh - 120px); }
+.lightbox-image { position: relative; height: calc(100dvh - 120px); touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .lightbox-image .vehicle-photo { background: #0D0D0F; }
 .lightbox-image img { object-fit: contain; }
 .image-source { margin-top: 8px; color: #D4D4D8; font-size: 13px; }
@@ -1437,6 +1442,12 @@ html.dark .brand-logo-emblem[data-contrast="color"] svg { filter:drop-shadow(0 0
 .footer-inner { display: flex; flex-direction: column; gap: 22px; padding-top: 24px; padding-bottom: 40px; }
 .footer-heading { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text); margin: 0 0 10px; }
 .footer-directory { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.footer-directory-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; }
+.footer-directory-summary::-webkit-details-marker { display: none; }
+.footer-directory-summary .footer-heading { margin: 0; }
+.footer-directory-chevron { flex: none; color: var(--muted); transition: transform 200ms var(--ease-ios); }
+.footer-directory[open] .footer-directory-chevron { transform: rotate(180deg); }
+@media (min-width: 768px) { .footer-directory-chevron { display: none; } }
 .footer-directory-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; font-size: 12.5px; }
 @media (min-width: 768px) { .footer-directory-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
 .footer-link { color: var(--muted); font-size: 12.5px; }
@@ -1713,7 +1724,7 @@ html.dark .seller-center { --seller-surface: #13161D; --seller-border: rgb(255 2
 .seller-table-vehicle { display: flex; align-items: center; gap: 8px; min-height: 44px; text-align: left; font-weight: 650; }
 .seller-table-vehicle > .vehicle-photo { flex: 0 0 56px; width: 56px; height: 36px; border-radius: 5px; }
 .seller-table-vehicle > span { max-width: 168px; white-space: normal; }
-.seller-table-actions { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; white-space: nowrap; }
+.seller-table-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
 .seller-center .seller-panel .seller-table-actions button { min-height: 44px; }
 .seller-action-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding-inline: 10px; border: 1px solid var(--control-border); border-radius: 4px; color: var(--text); font-size: 12px; font-weight: 600; }
 .seller-action-chip:hover { background: var(--hover); }
@@ -1731,7 +1742,7 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .account-primary:hover { background: #1D4ED8; }
 .account-text-button { min-height: 44px; padding-inline: 12px; color: var(--muted); font-size: 14px; font-weight: 600; }
 .account-text-button:hover { color: var(--text); }
-.account-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--hairline); scrollbar-width: none; }
+.account-tabs { display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid var(--hairline); scrollbar-width: none; }
 .account-tabs::-webkit-scrollbar { display: none; }
 .account-tabs button { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -1px; padding-inline: 12px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 14px; font-weight: 550; white-space: nowrap; }
 .account-tabs button:hover { color: var(--text); }
@@ -1781,64 +1792,72 @@ html.dark .seller-action-danger:hover { color: #F87171; }
 .a4-controls { padding: 10px 14px; }
 .a4-dialog .btn, .a4-dialog .icon-btn { min-height: 44px; min-width: 44px; }
 .a4-stage { overflow: auto; padding: 0 14px 14px; display: flex; justify-content: center; background: var(--ap-canvas, #F5F6F8); }
+/* One fixed A4 sheet: 190 × 277 mm is the printable area of A4 with 10 mm margins. */
 .a4-sheet { --k: #000; --k2: #333; --hair: #D4D4D4;
-  flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 190mm; height: 277mm; max-height: 277mm; overflow: hidden; box-sizing: border-box;
+  flex: none; display: flex; flex-direction: column; width: 190mm; height: 277mm; max-height: 277mm; overflow: hidden; box-sizing: border-box;
   background: #fff; color: #000; color-scheme: light; font-family: inherit; break-inside: avoid; break-after: avoid; page-break-after: avoid; page-break-inside: avoid;
   outline: 1px solid var(--hair); margin-block: 14px; }
 .a4-sheet * { box-sizing: border-box; }
-.a4-sheet :is(h1,h2,p,dl,dd,ul) { margin: 0; }
-.a4-head { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding-bottom: 3mm; border-bottom: 2pt solid var(--k); }
+.a4-sheet :is(h1,h2,p,dl,dd,ul,figure) { margin: 0; }
+.a4-masthead { display: flex; align-items: center; justify-content: space-between; gap: 6mm; padding-bottom: 2.5mm; border-bottom: 2pt solid var(--k); }
 .a4-brand { display: flex; align-items: center; gap: 2.5mm; }
-.a4-brand strong { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
+.a4-brand strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; }
 .a4-brand span { display: block; font-size: 6.5pt; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--k2); margin-top: 1px; }
-.a4-seller { text-align: right; min-width: 0; }
-.a4-seller strong { display: block; font-size: 10.5pt; font-weight: 800; letter-spacing: .02em; overflow-wrap: anywhere; }
-.a4-seller span { display: block; font-size: 9pt; color: var(--k2); margin-top: 1px; }
-.a4-title { padding: 4mm 0 3mm; border-bottom: 1pt solid var(--k); }
-.a4-title h1 { font-size: 18pt; font-weight: 900; line-height: 1.15; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.a4-title p { font-size: 11pt; font-weight: 600; color: var(--k2); margin-top: 1.5mm; }
-.a4-price { display: flex; align-items: baseline; justify-content: space-between; gap: 6mm; padding: 4mm 0; border-bottom: 2pt solid var(--k); }
-.a4-price strong { font-size: 42pt; font-weight: 900; line-height: 1; letter-spacing: -.03em; white-space: nowrap; }
-.a4-price div { text-align: right; }
-.a4-price b { display: block; font-size: 11pt; font-weight: 700; }
-.a4-price span { display: block; font-size: 10pt; color: var(--k2); margin-top: 1mm; }
-.a4-strip { display: grid; grid-template-columns: 1fr 1.1fr 1.35fr 1.45fr; padding: 3mm 0; border-bottom: 1.5pt solid var(--k); }
-.a4-strip > div { padding-inline: 3mm; border-left: 1pt solid var(--k); min-width: 0; }
-.a4-strip > div:first-child { padding-left: 0; border-left: 0; }
-.a4-strip dt { font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--k2); }
-.a4-strip dd { font-size: 12.5pt; font-weight: 800; margin-top: 1mm; line-height: 1.15; white-space: nowrap; }
-.a4-specs { padding: 3.5mm 0; border-bottom: 1pt solid var(--k); }
+.a4-ref { font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; color: var(--k2); }
+/* Vehicle identity and price share one baseline: the two facts a showroom window needs first. */
+.a4-headline { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6mm; padding: 4mm 0; border-bottom: 1pt solid var(--k); }
+.a4-headline-title { min-width: 0; }
+.a4-headline h1 { font-size: 20pt; font-weight: 900; line-height: 1.12; letter-spacing: -.02em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.a4-headline-title p { font-size: 9pt; font-weight: 600; color: var(--k2); margin-top: 1.5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a4-headline-price { text-align: right; white-space: nowrap; }
+.a4-headline-price strong { display: block; font-size: 34pt; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+.a4-headline-price span { display: block; font-size: 8pt; color: var(--k2); margin-top: 1.5mm; }
+.a4-photo { padding-top: 3mm; }
+.a4-photo img { display: block; width: 100%; max-height: 220px; object-fit: cover; object-position: center; background: #F3F4F6; }
+.a4-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5mm 6mm; padding: 3.5mm 0; border-bottom: 1pt solid var(--k); }
+.a4-facts > div { min-width: 0; }
+.a4-facts dt { font-size: 7pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--k2); }
+.a4-facts dd { margin-top: 1mm; font-size: 11pt; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .a4-sheet h2 { font-size: 8pt; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 2mm; }
-.a4-specs dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5mm 8mm; font-size: 9.5pt; }
-.a4-specs dl > div { display: flex; justify-content: space-between; gap: 4mm; padding-bottom: 1.2mm; border-bottom: .5pt solid var(--hair); min-width: 0; }
-.a4-specs dt { color: var(--k2); }
-.a4-specs dd { font-weight: 700; text-align: right; }
-.a4-equip { padding: 3.5mm 0; flex: 1 1 0; min-height: 0; overflow: hidden; }
-.a4-equip ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1mm 5mm; font-size: 8.5pt; line-height: 1.25; }
-.a4-equip li { position: relative; padding-left: 3.5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.a4-equip li::before { content: "▪"; position: absolute; left: 0; }
-.a4-equip-more { font-size: 8.5pt; line-height: 1.25; font-weight: 700; color: var(--k2); margin-top: 1.5mm; }
-.a4-equip p { font-size: 9pt; color: var(--k2); }
-.a4-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 4mm; padding-top: 3mm; border-top: 2pt solid var(--k); }
-.a4-foot strong { display: block; font-size: 10.5pt; font-weight: 700; }
-.a4-foot p { font-size: 8.5pt; color: var(--k2); margin-top: 1mm; }
-.a4-foot code { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; font-weight: 600; margin-top: .5mm; }
+.a4-equipment { padding: 3.5mm 0; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.a4-equipment ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1mm 6mm; font-size: 8.5pt; line-height: 1.3; }
+.a4-equipment li { position: relative; padding-left: 3.5mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a4-equipment li::before { content: "▪"; position: absolute; left: 0; }
+.a4-equipment p { font-size: 8.5pt; color: var(--k2); }
+.a4-equipment-more { margin-top: 1.5mm; font-weight: 700; }
+.a4-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 5mm; padding-top: 3mm; border-top: 2pt solid var(--k); }
+.a4-contact { min-width: 0; }
+.a4-contact strong { display: block; font-size: 10.5pt; font-weight: 800; overflow-wrap: anywhere; }
+.a4-contact b { display: block; font-size: 12pt; font-weight: 800; margin-top: 1mm; }
+.a4-contact span { display: block; font-size: 8.5pt; color: var(--k2); margin-top: 1mm; }
+.a4-contact code { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; font-weight: 600; margin-top: 1.5mm; overflow-wrap: anywhere; }
 .a4-foot svg { flex: none; display: block; width: 96px; height: 96px; }
 @media (max-width: 860px) { .a4-sheet { zoom: .8; } }
 @media (max-width: 640px) { .a4-sheet { zoom: .52; } }
-@page a4sheet { size: A4 portrait; margin: 10mm; }
+/* Chrome ignores a named @page on a <dialog>; the global rule is what sets physical A4. */
+@page { size: A4 portrait; margin: 10mm; }
 @media print {
   html:has(.a4-dialog[open]), body:has(.a4-dialog[open]) { overflow: visible !important; height: auto !important; background: #fff !important; }
   body:has(.a4-dialog[open]) { position: static !important; }
+  /* Nothing from the site chrome may reach paper: skip link, navbar, heart, cookie consent,
+     gallery thumbs, inquiry forms and valuation links included. */
   body:has(.a4-dialog[open]) > :not(.a4-dialog),
-  .a4-dialog :is(.dialog-heading, .a4-controls) { display: none !important; }
+  .a4-dialog :is(.dialog-heading, .a4-controls),
+  .skip-link, .sr-only, .topbar, .navbar, .cookie-banner,
+  .detail-utility, .ap-heart, .thumbnails, .inquiry,
+  .contact-actions, .valuation-link, .valuation-links { display: none !important; }
   .a4-dialog::backdrop { display: none; }
-  .a4-dialog[open] { page: a4sheet; position: static !important; display: block; overflow: visible !important; max-height: none; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #000; }
+  .a4-dialog[open] { position: static !important; display: block; overflow: visible !important; max-height: none; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: #fff; color: #000; }
   .a4-stage { display: block; padding: 0; overflow: visible; background: #fff; }
   .a4-sheet { zoom: 1 !important; margin: 0; outline: 0; }
 }
 .publish-dialog { width: min(96vw, 760px); box-shadow: none; }
 .dark .publish-dialog { --surface: #181B22; --raised-border: #272B36; --border: #272B36; }
+/* On phones the on-screen keyboard shrinks the dialog: keep generous bottom room
+   so the last fields and the actions stay reachable above the keyboard. */
+@media (max-width: 767px) {
+  .publish-dialog .dialog-content { padding-bottom: max(160px, calc(env(safe-area-inset-bottom) + 128px)); }
+}
 .publish-dialog .dialog-progress { position: sticky; top: 0; z-index: 4; background: var(--surface); }
 .publish-dialog .dialog-heading { position: static; border: 0; }
 .publish-dialog .dialog-heading button { width: 44px; height: 44px; }
@@ -2004,34 +2023,12 @@ html.dark :is(.ap-medallion, .ap-brand-badge) .brand-logo-emblem[data-contrast="
 /* Apple iOS motion primitives (DESIGN.md §6) */
 .ap-press { transition: transform 200ms var(--ease-ios); }
 .ap-press:active:not(:disabled) { transform: scale(.97); }
-.ap-heart svg { transition: transform 260ms var(--ease-spring); }
-.ap-heart[aria-pressed="true"] svg:not(.ap-heart-pop) { transform: scale(1.08); }
-
-/* Save confirmation: one crisp spring pop on the heart, one pulse on the navbar badge. */
-@keyframes ap-heart-pop {
-  0% { transform: scale(1); }
-  32% { transform: scale(1.28); }
-  64% { transform: scale(.92); }
-  100% { transform: scale(1); }
-}
-@keyframes ap-heart-ring {
-  0% { opacity: .55; transform: scale(.82); }
-  100% { opacity: 0; transform: scale(1.34); }
-}
-@keyframes ap-badge-pop {
-  0% { transform: scale(1.22); }
-  100% { transform: scale(1); }
-}
+/* Save toggle: instant state change with a subtle 150ms scale micro-transition,
+   exactly where the button lives — no fly-to-cart travel, no stuck transforms. */
+.ap-heart svg { transition: transform 150ms var(--ease-ios); }
+.ap-heart[aria-pressed="true"] svg { transform: scale(1.1); }
 .ap-heart-fill { transition: color 180ms ease-out, fill 180ms ease-out; }
-.ap-heart-pop { animation: ap-heart-pop 280ms var(--ease-ios); }
-/* Circular ring pulse uses only opacity + transform, so no coloured/glowing shadow is introduced. */
-.ap-heart:has(.ap-heart-pop)::before, .heart-button:has(.ap-heart-pop)::before {
-  content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 1px solid var(--ap-accent);
-  opacity: 0; pointer-events: none; animation: ap-heart-ring 280ms var(--ease-spring);
-}
-.ap-heart:has(.ap-heart-pop) { position: relative; }
 .ap-heart:active:not(:disabled), .heart-button:active:not(:disabled) { transform: scale(.9); }
-.ap-badge-pop { animation: ap-badge-pop 280ms var(--ease-spring); transform-origin: center; }
 
 .ap-switch { transition: background-color 200ms var(--ease-ios); }
 .ap-switch-knob { transition: transform 260ms var(--ease-spring); }
@@ -2149,7 +2146,7 @@ body { background: var(--ap-canvas); }
 .seller-performance thead { background: var(--ap-fill); color: var(--ap-text-2); }
 .seller-performance th, .seller-performance td { padding: 10px; border-top-color: var(--ap-divider); vertical-align: middle; }
 .seller-table-vehicle > span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.seller-table-actions { flex-wrap: nowrap; white-space: nowrap; }
+.seller-table-actions { flex-wrap: wrap; }
 .seller-center .seller-panel .seller-table-actions button, .seller-table-actions button { min-height: 32px; }
 .seller-action-chip, .seller-action-link { min-height: 32px; padding-inline: 12px; border: 1px solid var(--ap-line); border-radius: 9999px; background: var(--ap-card); color: var(--ap-ink); font-size: 12px; font-weight: 600; text-decoration: none; transition: transform 200ms var(--ease-ios), background-color 200ms var(--ease-ios); }
 .seller-action-chip:hover, .seller-action-link:hover { background: var(--ap-fill); text-decoration: none; }
@@ -2164,41 +2161,44 @@ body { background: var(--ap-canvas); }
 .account-tabs button[aria-pressed="true"] { color: var(--ap-ink); }
 .account-tabs button[aria-pressed="true"]::after { transform: scaleX(1); }
 .ap-verified { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 9999px; background: var(--ap-accent-soft); color: var(--ap-accent); font-size: 11.5px; font-weight: 650; }
+/* Pending trial / verification uses the warm neutral tint, never the verified cobalt. */
+.ap-verified-pending { background: var(--ap-tag-bg); color: var(--ap-warm-ink); }
+/* Public salon identity (banner + logo + description) on the showroom. */
+.dealer-showcase-banner { display: block; width: 100%; height: clamp(140px, 26vw, 230px); object-fit: cover; }
+.dealer-showcase-logo { flex: none; width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--ap-line); background: #fff; object-fit: cover; }
+/* Settings: salon logo/banner upload rows. */
+.dealer-image-field { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.dealer-image-preview { border: 1px solid var(--ap-line); border-radius: 10px; background: #fff; object-fit: cover; }
+.dealer-image-preview-logo { width: 56px; height: 56px; border-radius: 14px; }
+.dealer-image-preview-banner { width: 96px; height: 40px; }
+.dealer-image-empty { color: var(--ap-faint); font-size: 12.5px; }
+.dealer-image-field input[type="file"] { font-size: 13px; }
 .ap-listing-row + .ap-listing-row { border-top: 1px solid var(--ap-divider); }
 
-/* Auth — unified dark editorial surface on /prijava and /registracija.
-   Explicit user override of DESIGN.md §4c: the auth routes ship a fixed dark-slate
-   theme in both light and dark modes, scoped entirely under .ap-auth. */
+/* Auth — Light-First split screen (DESIGN.md §4c): obsidian #111318 panel on the
+   left (desktop), light canvas with a white rounded card on the right. No gradients,
+   no grid overlays, no glow. */
 .ap-auth {
-  position: relative;
   min-height: calc(100dvh - 64px);
-  background-color: #0B0D11;
-  color: #F8FAFC;
-  background-image:
-    radial-gradient(1100px 480px at 16% -12%, rgb(29 78 216 / 0.16), transparent 62%),
-    linear-gradient(rgb(255 255 255 / 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.03) 1px, transparent 1px);
-  background-size: auto, 44px 44px, 44px 44px;
+  background-color: var(--ap-canvas);
+  color: var(--ap-ink);
 }
-.ap-auth-aside, .ap-auth-card {
-  background: #12151C;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
-}
-.ap-auth .field > span, .ap-auth .field > div > span { color: #AAB3C0; font-size: 12.5px; font-weight: 600; }
-.ap-auth .field :is(input, select, textarea) { min-height: 44px; border: 1px solid #2A303D; border-radius: 10px; background: #181C25; color: #F8FAFC; font-size: 14px; transition: border-color 160ms var(--ease-ios), box-shadow 160ms var(--ease-ios); }
+.ap-auth-aside { background: #111318; color: #F8FAFC; }
+.ap-auth-card { background: var(--ap-card); border: 1px solid var(--ap-line); box-shadow: 0 8px 30px rgb(15 23 42 / 0.05); }
+.ap-auth .field > span, .ap-auth .field > div > span { color: var(--ap-mute); font-size: 12.5px; font-weight: 600; }
+.ap-auth .field :is(input, select, textarea) { min-height: 44px; border: 1px solid #D1D5DB; border-radius: 10px; background: var(--ap-card); color: var(--ap-ink); font-size: 14px; transition: border-color 160ms var(--ease-ios), box-shadow 160ms var(--ease-ios); }
 .ap-auth .field input { height: 44px; }
-.ap-auth .field :is(input, select, textarea)::placeholder { color: #5A6373; }
-.ap-auth .field :is(input, select, textarea):hover { border-color: #39414F; }
-.ap-auth .field :is(input, select, textarea):focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgb(59 130 246 / 0.22); outline: none; }
-.ap-auth .field [aria-invalid="true"] { border-color: #F87171; }
-.ap-auth .select-shell > svg { color: #8B94A4; }
-.ap-auth .location-suggestions { background: #181C25; border-color: #2A303D; color: #F8FAFC; }
-.ap-auth .location-suggestions button:hover, .ap-auth .location-suggestions button:focus-visible { background: #232936; color: #F8FAFC; }
-.ap-auth .field-issue, .ap-auth .form-error { color: #F87171; }
-.ap-auth .form-error { border: 1px solid rgb(248 113 113 / 0.35); background: rgb(248 113 113 / 0.08); }
-.ap-auth .calculation { border-color: rgb(59 130 246 / 0.25); background: rgb(59 130 246 / 0.08); color: #DCE4F2; }
-.ap-auth .calculation strong { color: #F8FAFC; }
+.ap-auth .field :is(input, select, textarea)::placeholder { color: var(--ap-faint); }
+.ap-auth .field :is(input, select, textarea):hover { border-color: var(--ap-faint); }
+.ap-auth .field :is(input, select, textarea):focus { border-color: var(--ap-accent); box-shadow: 0 0 0 3px rgb(37 99 235 / 0.15); outline: none; }
+.ap-auth .field [aria-invalid="true"] { border-color: #DC2626; }
+.ap-auth .select-shell > svg { color: var(--ap-faint); }
+.ap-auth .location-suggestions { background: var(--ap-card); border-color: var(--ap-line); color: var(--ap-ink); }
+.ap-auth .location-suggestions button:hover, .ap-auth .location-suggestions button:focus-visible { background: var(--ap-fill); color: var(--ap-ink); }
+.ap-auth .field-issue, .ap-auth .form-error { color: #DC2626; }
+.ap-auth .form-error { border: 1px solid rgb(220 38 38 / 0.30); background: rgb(220 38 38 / 0.06); }
+.ap-auth .calculation { border-color: rgb(37 99 235 / 0.20); background: var(--ap-accent-soft); color: var(--ap-text-2); }
+.ap-auth .calculation strong { color: var(--ap-ink); }
 .ap-auth .form-stack { gap: 12px; }
 .ap-auth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 768px) {
@@ -2210,19 +2210,19 @@ body { background: var(--ap-canvas); }
 @media (min-width: 768px) {
   .ap-auth .location-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr); gap: 11px; }
 }
-.subdomain-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 1px 0 0; padding: 4px 10px; border-radius: 9999px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.28); color: #CDD6E4; font-size: 11.5px; font-weight: 550; }
-.subdomain-pill strong { color: #F8FAFC; font-weight: 680; }
-.auth-session-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 10px; background: rgb(59 130 246 / 0.10); border: 1px solid rgb(59 130 246 / 0.30); font-size: 13px; color: #DCE4F2; }
-.auth-session-note strong { color: #F8FAFC; }
-.ap-auth .account-checks { font-size: 12px; gap: 5px; color: #AAB3C0; }
+.subdomain-pill { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 1px 0 0; padding: 4px 10px; border-radius: 9999px; background: var(--ap-accent-soft); border: 1px solid rgb(37 99 235 / 0.25); color: var(--ap-text-2); font-size: 11.5px; font-weight: 550; }
+.subdomain-pill strong { color: var(--ap-ink); font-weight: 680; }
+.auth-session-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-radius: 10px; background: var(--ap-accent-soft); border: 1px solid rgb(37 99 235 / 0.25); font-size: 13px; color: var(--ap-text-2); }
+.auth-session-note strong { color: var(--ap-ink); }
+.ap-auth .account-checks { font-size: 12px; gap: 5px; color: var(--ap-text-2); }
 .ap-auth .account-checks label { line-height: 1.4; }
-.ap-auth .account-checks legend { color: #C7CDD8; }
-.ap-auth .account-checks a { color: #60A5FA; text-decoration: underline; text-underline-offset: 2px; }
-.ap-auth .precision-checkbox > input[type="checkbox"] { border-color: #3A4252; background: #181C25; }
-.ap-auth .btn.secondary { background: #181C25; border-color: #2A303D; color: #E6EAF1; }
-.ap-auth .btn.secondary:hover { background: #20252F; }
-.ap-auth .btn.quiet { color: #AAB3C0; }
-.ap-auth .btn.quiet:hover { background: rgb(255 255 255 / 0.06); color: #F8FAFC; }
+.ap-auth .account-checks legend { color: var(--ap-ink-2); }
+.ap-auth .account-checks a { color: var(--ap-focus); text-decoration: underline; text-underline-offset: 2px; }
+.ap-auth .precision-checkbox > input[type="checkbox"] { border-color: #D1D5DB; background: var(--ap-card); }
+.ap-auth .btn.secondary { background: var(--ap-card); border-color: var(--ap-line); color: var(--ap-ink); }
+.ap-auth .btn.secondary:hover { background: var(--ap-fill); }
+.ap-auth .btn.quiet { color: var(--ap-text-2); }
+.ap-auth .btn.quiet:hover { background: var(--ap-fill); color: var(--ap-ink); }
 .ap-segment-thumb { transition: transform 260ms var(--ease-ios); }
 @media (prefers-reduced-motion: reduce) { .ap-segment-thumb { transition: none; } }
 
@@ -2235,10 +2235,8 @@ body { background: var(--ap-canvas); }
   .vehicle-detail :is(.detail-actions button, .thumbnails button, .detail-contact-primary, .detail-contact-secondary) { transition: none !important; }
   .ap-card:hover .vehicle-photo img { transform: translateZ(0) !important; }
   .ap-press:active, .btn:active, .icon-btn:active, .ap-heart:active, .heart-button:active { transform: none !important; }
-  /* Explicit coverage for dialog entry, loading shimmer, save feedback and FAQ/tab chevrons. */
+  /* Explicit coverage for dialog entry, loading shimmer and FAQ/tab chevrons. */
   .dialog[open], .dialog[open]::backdrop, .ap-sheet[open], .ap-menu:not([hidden]),
-  .ap-heart-pop, .ap-badge-pop,
-  .ap-heart:has(.ap-heart-pop)::before, .heart-button:has(.ap-heart-pop)::before,
   .car-image-shimmer, .animate-pulse, [class~="animate-pulse"] { animation: none !important; }
   [aria-expanded] svg, [aria-pressed] svg, [aria-selected] svg, .ap-chevron { transition: none !important; }
 }

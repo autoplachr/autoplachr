@@ -88,6 +88,9 @@ function mapProfileRow(row: Record<string, unknown>, email: string): Profile {
     phone: String(row.phone || "+385 "),
     oib: row.oib ? String(row.oib) : undefined,
     address: row.address ? String(row.address) : undefined,
+    logoUrl: row.logo_url ? String(row.logo_url) : undefined,
+    bannerUrl: row.banner_url ? String(row.banner_url) : undefined,
+    dealershipDescription: row.dealership_description ? String(row.dealership_description) : undefined,
     subdomain: row.subdomain ? String(row.subdomain) : slugifySubdomain(name),
     importUrl: row.xml_feed_url ? String(row.xml_feed_url) : undefined,
     whatsappPhone: row.whatsapp_phone ? String(row.whatsapp_phone) : undefined,
@@ -120,6 +123,9 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
         case "lead/reply": return supabase!.rpc("respond_to_listing_lead", { lead: data.id, reply: data.reply ?? null });
         case "lead/thread": return supabase!.rpc("buyer_listing_replies", { lead: data.id, session: data.session });
         case "salon/plan": return supabase!.rpc("select_salon_plan", { tier: data.tier });
+        case "salon/offer-request": return supabase!.rpc("request_salon_offer", {
+          tier: data.tier, note: typeof data.note === "string" ? data.note.slice(0, 500) : null,
+        });
         default: throw new Error("Usluga nije dostupna.");
       }
     }
@@ -302,12 +308,12 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       id: user.id,
       email: user.email ?? "",
       profile,
-      verified: Boolean(profileRow?.is_verified || user.email_confirmed_at),
+      verified: Boolean(profileRow?.is_verified),
       listings,
       favorites,
       conversations,
       unreadCount,
-      moderator: false,
+      moderator: Boolean((profileRow as Record<string, unknown> | null)?.staff),
     };
     return account;
   }
@@ -351,8 +357,12 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
 
   if (endpoint === "profile") {
     const type = data.type === "dealer" ? "dealer" : undefined;
+    // Staff importing a salon may leave OIB blank; the owner completes it later.
+    // The flag is read from the database, never from the request payload.
+    const { data: staffRow } = await supabase.from("profiles").select("staff").eq("id", user.id).maybeSingle();
+    const oibOptional = Boolean((staffRow as { staff?: boolean } | null)?.staff);
     if (data.name !== undefined || data.city !== undefined) {
-      const errors = profileErrors(data, type === "dealer");
+      const errors = profileErrors(data, type === "dealer", oibOptional);
       if (!data.postalCode) delete errors.postalCode;
       if (Object.keys(errors).length) throw Object.assign(new Error("Provjerite označena polja."), { fields: errors });
     }
@@ -375,6 +385,11 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     if (typeof data.county === "string") patch.county = data.county.trim();
     if (typeof data.oib === "string") patch.oib = data.oib.trim();
     if (typeof data.address === "string") patch.address = data.address.trim();
+    if (typeof data.logoUrl === "string") patch.logo_url = data.logoUrl.trim() || null;
+    if (typeof data.bannerUrl === "string") patch.banner_url = data.bannerUrl.trim() || null;
+    if (typeof data.dealershipDescription === "string") {
+      patch.dealership_description = data.dealershipDescription.trim().slice(0, 600) || null;
+    }
     if (typeof data.importUrl === "string") patch.xml_feed_url = data.importUrl.trim();
     if (typeof data.whatsappPhone === "string") {
       const phone = normalizePhone(data.whatsappPhone);
@@ -393,6 +408,26 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     const { error } = await supabase.from("profiles").update(patch).eq("id", user.id);
     if (error) throw new Error("Spremanje profila nije uspjelo.");
     return { ok: true };
+  }
+
+  if (endpoint === "profile/image") {
+    const kind = data.kind === "banner" ? "banner" : "logo";
+    const dataUrl = typeof data.dataUrl === "string" ? data.dataUrl : "";
+    if (!dataUrl.startsWith("data:image/webp;base64,")) throw new Error("Slika nije ispravno pripremljena.");
+    const image = await (await fetch(dataUrl)).blob();
+    if (image.size > 4_000_000) throw new Error("Slika je prevelika (max 4 MB).");
+    const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await image.arrayBuffer()));
+    const hash = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    const filename = user.id + "/dealership/" + kind + "-" + hash + ".webp";
+    const bucket = supabase.storage.from("vehicle-images");
+    const { error } = await bucket.upload(filename, image, { contentType: "image/webp", upsert: true });
+    if (error) throw new Error("Spremanje slike nije uspjelo.");
+    const url = bucket.getPublicUrl(filename).data.publicUrl;
+    const { error: patchError } = await supabase.from("profiles")
+      .update(kind === "logo" ? { logo_url: url } : { banner_url: url })
+      .eq("id", user.id);
+    if (patchError) throw new Error("Spremanje slike nije uspjelo.");
+    return { url };
   }
 
   if (endpoint === "password") {

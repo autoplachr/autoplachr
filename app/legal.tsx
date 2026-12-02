@@ -23,19 +23,52 @@ const canonicalLegalPath: Record<string, string> = {
 const sources = { gdpr:"https://eur-lex.europa.eu/eli/reg/2016/679/oj", dsa:"https://eur-lex.europa.eu/eli/reg/2022/2065/oj", zek:"https://narodne-novine.nn.hr/clanci/sluzbeni/full/2022_07_76_1116.html" };
 
 /**
+ * Statutory provider facts (Impresum) for INO-TEH d.o.o.
+ * Empty strings are intentional: fill each value from the Sudski registar before
+ * the 12.12.2026 launch. Until a value exists the truthful registry fallback is
+ * rendered — a number is never invented (DESIGN.md, brand and statutory identity).
+ */
+const COMPANY = {
+  name: "INO-TEH d.o.o.",
+  seat: "Orahovica, Hrvatska",
+  /** Ulica i kućni broj s poštanskim brojem, npr. "Ulica b.b., 33520 Orahovica" — upisati prije lansiranja. */
+  street: "",
+  /** 11-znamenkasti OIB — upisati prije lansiranja. */
+  oib: "",
+  /** Registarski broj trgovačkog društva (MBS) — upisati prije lansiranja. */
+  mbs: "",
+  court: "Trgovački sud u Osijeku",
+  /** Temeljni kapital uplaćen pri osnivanju — upisati prije lansiranja. */
+  capital: "",
+  /** Član uprave / osoba ovlaštena za zastupanje — upisati prije lansiranja. */
+  director: "",
+  email: "info@autoplac.hr",
+};
+
+/**
  * Statutory provider information. OIB/MBS are deliberately not invented: until the
  * registry fields are supplied they point to the official register instead.
  */
 function Impressum() {
+  const fallback = "dostupno u Sudskom registru (Trgovački sud u Osijeku)";
+  const row = (label: string, value: string) => (
+    <div><dt>{label}</dt><dd>{value.trim() || fallback}</dd></div>
+  );
   return <section aria-label="Podaci o pružatelju usluge">
     <h2>Podaci o pružatelju usluge (Impressum)</h2>
     <dl className="legal-impressum">
-      <div><dt>Pružatelj usluge i operater portala</dt><dd>INO-TEH d.o.o.</dd></div>
-      <div><dt>Sjedište</dt><dd>Orahovica, Hrvatska</dd></div>
-      <div><dt>Kontakt</dt><dd><a href="mailto:info@autoplac.hr">info@autoplac.hr</a></dd></div>
-      <div><dt>OIB i MBS</dt><dd>OIB i MBS: dostupni u Sudskom registru (Trgovački sud u Osijeku)</dd></div>
+      <div><dt>Pružatelj usluge i operater portala</dt><dd>{COMPANY.name}</dd></div>
+      <div><dt>Sjedište</dt><dd>{COMPANY.street ? COMPANY.street : COMPANY.seat}</dd></div>
+      {(COMPANY.oib || COMPANY.mbs) && <>
+        {row("OIB", COMPANY.oib)}
+        {row("MBS (registarski broj)", COMPANY.mbs)}
+      </>}
+      {row("Temeljni kapital", COMPANY.capital)}
+      {row("Član uprave / direktor", COMPANY.director)}
+      <div><dt>Kontakt</dt><dd><a href={"mailto:" + COMPANY.email}>{COMPANY.email}</a></dd></div>
       <div><dt>Računi i usluge</dt><dd>Račune (R1) i usluge za autokuće izdaje INO-TEH d.o.o. AUTOPLAC.HR je potrošački i B2B brand portala.</dd></div>
     </dl>
+    {!COMPANY.oib && !COMPANY.mbs && <p className="fine-print">OIB i MBS: dostupni u Sudskom registru (Trgovački sud u Osijeku)</p>}
   </section>;
 }
 
@@ -47,7 +80,7 @@ export function LegalPage({ path, cookieSettings, report }: { path:LegalPath; co
   const contact = <p>{operator?.operator || "INO-TEH d.o.o."} · {operator?.address || "Orahovica, Hrvatska"} · <a href={"mailto:" + (operator?.email || "info@autoplac.hr")}>{operator?.email || "info@autoplac.hr"}</a></p>;
   const activePath = canonicalLegalPath[path] ?? path;
   return <main className="shell account-shell legal-shell">
-    <article className="detail-panel legal-document"><header className="account-heading"><div><h1>{legalLinks[path as LegalPath] ?? "Pravni dokument"}</h1><p>Verzija od 28. studenoga 2026.</p></div><button className="btn secondary legal-print" type="button" onClick={() => window.print()}>Ispiši</button></header>
+    <article className="detail-panel legal-document"><header className="account-heading"><div><h1>{legalLinks[path as LegalPath] ?? "Pravni dokument"}</h1><p>Verzija od 1. prosinca 2026.</p></div><button className="btn secondary legal-print" type="button" onClick={() => window.print()}>Ispiši</button></header>
     {(activePath === "/opci-uvjeti" || activePath === "/politika-privatnosti") && <Impressum />}
     {activePath === "/opci-uvjeti" && <>
       <section><h2>Operator i usluga</h2>{contact}<p>AUTOPLAC.HR objavljuje oglase i omogućava kontakt kupaca i prodavača. Prodavač određuje cijenu i uvjete prodaje. Kupoprodaja, uplata, pregled vozila i prijenos vlasništva ugovaraju se izravno s prodavačem. Za oznaku trgovca u oglasu odgovara osoba koja oglas objavi.</p></section>

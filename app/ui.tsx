@@ -115,7 +115,30 @@ export function Dialog({ title, children, onClose, variant = "", eyebrow, progre
       unlock();
     };
   }, []);
-  return <dialog ref={ref} className={"dialog " + variant} aria-label={title} onCancel={event => {
+  /** On phones the on-screen keyboard covers half the viewport: centre the
+   * focused field inside the dialog scroller so the user always sees what they
+   * type. Runs after the keyboard animation settles (~250ms). */
+  function centerFocusedField(target: EventTarget | null) {
+    if (!ref.current || !(target instanceof HTMLElement)) return;
+    if (!target.matches("input, textarea, select")) return;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    window.setTimeout(() => {
+      const dialog = ref.current;
+      if (!dialog || document.activeElement !== target) return;
+      const scroller = target.closest<HTMLElement>(".filter-body") ?? dialog;
+      const box = scroller.getBoundingClientRect();
+      const field = target.getBoundingClientRect();
+      const visible = Math.min(box.height, window.innerHeight);
+      const delta = field.top + field.height / 2 - (box.top + visible / 2);
+      if (Math.abs(delta) < 12) return;
+      scroller.scrollBy({
+        top: delta,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      });
+    }, 260);
+  }
+
+  return <dialog ref={ref} className={"dialog " + variant} aria-label={title} onFocusCapture={event => centerFocusedField(event.target)} onCancel={event => {
     event.preventDefault();
     onClose();
   }} onClick={event => {

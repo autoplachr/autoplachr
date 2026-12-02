@@ -124,12 +124,12 @@ function readHours(input) {
   return { appointmentOnly:hours.appointmentOnly, afterHours:hours.afterHours, days:hours.days.map(({open,from,to}) => ({open,from,to})) };
 }
 
-function profileFrom(body, type) {
+function profileFrom(body, type, oibOptional = false) {
   const profile = {
     type, name: value(body, "name", 100), ...locationFrom(body),
     phone: normalizePhone(value(body, "phone", 40)), alerts: body.alerts === true, analytics: body.analytics === true,
   };
-  const errors = profileErrors({...body,...profile},type === "dealer");
+  const errors = profileErrors({...body,...profile}, type === "dealer", oibOptional);
   if (!body.postalCode && !profile.postalCode && body.accepted) delete errors.postalCode;
   if (Object.keys(errors).length) throw Object.assign(new ApiError(400,"Provjerite označena polja."),{fields:errors});
   if (type === "dealer") {
@@ -497,7 +497,8 @@ export async function api(request, env) {
       const email = value(body, "email", 254).toLowerCase();
       const password = typeof body.password === "string" ? body.password : "";
       requireValue(emailPattern.test(email) && password.length >= 8 && password.length <= 128, "Unesite valjanu e-poštu i lozinku od 8 do 128 znakova.");
-      const profile = { ...profileFrom(body, body.type), accepted: { version: LEGAL_VERSION, date: now(), declaration: body.type } };
+      // Salon creation allows a deferred OIB; the owner completes it in /racun settings.
+      const profile = { ...profileFrom(body, body.type, body.type === "dealer"), accepted: { version: LEGAL_VERSION, date: now(), declaration: body.type } };
       requireValue(!await stmt(env, "SELECT id FROM account WHERE email=?", email).first(), "Račun s tom e-poštom već postoji.", 409);
       const id = crypto.randomUUID();
       const inserted = await stmt(env, "INSERT INTO account(id,email,password,profile,created) VALUES (?,?,?,?,?) ON CONFLICT(email) DO NOTHING", id, email, await passwordHash(password), JSON.stringify(profile), now()).run();
@@ -616,7 +617,7 @@ export async function api(request, env) {
         // profileFrom() only maps editable fields; keep the plan/trial and
         // contact metadata written by salon/plan and earlier profile saves.
         const next = {
-          ...profileFrom({ ...profile, ...body }, profile.type),
+          ...profileFrom({ ...profile, ...body }, profile.type, account.id === env.MODERATOR_ACCOUNT_ID),
           accepted: profile.accepted,
           ...(profile.subscriptionTier ? { subscriptionTier: profile.subscriptionTier } : {}),
           ...(profile.trialStartedAt ? { trialStartedAt: profile.trialStartedAt } : {}),

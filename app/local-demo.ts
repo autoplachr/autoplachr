@@ -17,6 +17,7 @@ type LocalStore = {
   active?: string;
   reports?: string[];
   leads?: DemoLead[];
+  planRequests?: { id: string; dealerId: string; dealerName: string; dealerEmail: string; tier: string; created_at: string }[];
 };
 
 type DemoLead = ListingLead & { sellerId: string; session: string; device?: string; source?: string };
@@ -113,8 +114,8 @@ async function derive(password: string, salt: string) {
   return Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");
 }
 
-function makeProfile(data: Record<string, unknown>, type: Profile["type"]): Profile {
-  const errors = profileErrors(data, type === "dealer");
+function makeProfile(data: Record<string, unknown>, type: Profile["type"], oibOptional = false): Profile {
+  const errors = profileErrors(data, type === "dealer", oibOptional);
   if (!data.postalCode && data.city) delete errors.postalCode;
   if (Object.keys(errors).length) throw Object.assign(new Error("Provjerite označena polja."), { fields: errors });
   const workingHours = typeof data.workingHours === "string" ? JSON.parse(data.workingHours) : data.workingHours;
@@ -317,6 +318,32 @@ export async function localApi(endpoint: string, input: object = {}): Promise<un
     return { ok: true };
   }
 
+  if (endpoint === "salon/offer-request" || endpoint === "profile/image") {
+    if (!account) throw new Error("Prijavite se kako biste nastavili.");
+    if (endpoint === "salon/offer-request") {
+      const tier = data.tier as NonNullable<Profile["subscriptionTier"]>;
+      if (account.profile.type !== "dealer" || !["starter", "pro", "ai_partner"].includes(tier)) throw new Error("Paket nije dostupan.");
+      (state.planRequests ??= []).push({
+        id: crypto.randomUUID(),
+        dealerId: account.id,
+        dealerName: account.profile.name,
+        dealerEmail: account.email,
+        tier,
+        created_at: new Date().toISOString(),
+      });
+      save();
+      return { ok: true };
+    }
+    const kind = data.kind === "banner" ? "banner" : "logo";
+    const dataUrl = typeof data.dataUrl === "string" ? data.dataUrl : "";
+    if (!dataUrl.startsWith("data:image/webp;base64,")) throw new Error("Slika nije ispravno pripremljena.");
+    const url = "demo://" + account.id + "/" + kind;
+    if (kind === "logo") account.profile.logoUrl = url;
+    else account.profile.bannerUrl = url;
+    save();
+    return { url };
+  }
+
   if (endpoint === "config") return {};
   if (endpoint === "account") {
     if (!account) return null;
@@ -394,7 +421,9 @@ export async function localApi(endpoint: string, input: object = {}): Promise<un
       if (!supplied.terms || !supplied.declaration || password.length < 8 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         throw new Error("Provjerite podatke za registraciju (lozinka najmanje 8 znakova).");
       }
-      const profile = makeProfile(supplied, type);
+      // OIB is deferred at salon creation; it is completed in /racun profile settings.
+      const profile = makeProfile(supplied, type, type === "dealer");
+      if (type === "dealer") profile.trialStartedAt = new Date().toISOString();
       const salt = crypto.randomUUID();
       const id = crypto.randomUUID();
       user = {
@@ -403,7 +432,7 @@ export async function localApi(endpoint: string, input: object = {}): Promise<un
         profile,
         salt,
         password: await derive(password, salt),
-        verified: demo || type === "dealer",
+        verified: demo,
         moderator: false,
         listings: [],
         favorites: [],
@@ -446,9 +475,13 @@ export async function localApi(endpoint: string, input: object = {}): Promise<un
         if (phone && !/^\+385[1-9]\d{6,8}$/.test(phone)) throw new Error("Unesite valjan hrvatski WhatsApp broj.");
         account.profile.whatsappPhone = phone;
       }
-      const next = makeProfile({ ...account.profile, ...data }, account.profile.type);
+      const next = makeProfile({ ...account.profile, ...data }, account.profile.type, Boolean(account.moderator));
       next.whatsappPhone = account.profile.whatsappPhone;
       next.trialStartedAt = account.profile.trialStartedAt;
+      next.logoUrl = typeof data.logoUrl === "string" ? data.logoUrl : account.profile.logoUrl;
+      next.bannerUrl = typeof data.bannerUrl === "string" ? data.bannerUrl : account.profile.bannerUrl;
+      next.dealershipDescription = typeof data.dealershipDescription === "string"
+        ? data.dealershipDescription.slice(0, 600) : account.profile.dealershipDescription;
       account.profile = next;
       for (const item of account.listings) {
         Object.assign(item, {

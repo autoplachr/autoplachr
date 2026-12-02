@@ -1,8 +1,8 @@
 "use client";
 
 import { Check, Heart, MapPin, Menu, Moon, Sun, UserRound, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { useSavePulse } from "../../app/saved-pulse";
 
 const links = [
   { href: "/", label: "Rabljena vozila" },
@@ -88,7 +88,6 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
   const toggle = useRef<HTMLButtonElement>(null);
   const accountHref = account ? "/racun" : "/prijava";
   const initials = account?.name.trim().split(/\s+/).slice(0, 2).map(name => name[0]?.toUpperCase()).join("") || "AP";
-  const pulse = useSavePulse();
 
   useEffect(() => setOpen(false), [routeKey]);
   useEffect(() => {
@@ -130,11 +129,11 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
     aria-label={"Spremljeni oglasi: " + savedCount}
     className={"ap-press ap-tap relative inline-flex h-11 items-center gap-1.5 rounded-full text-[13px] font-medium text-(--ap-ink-2) hover:bg-(--ap-fill) hover:text-(--ap-ink) "
       + (compact ? "px-2" : "px-3")}>
-    <span key={pulse} className={pulse ? "ap-badge-pop" : ""} aria-hidden="true">
+    <span aria-hidden="true">
       <Heart size={15} strokeWidth={2} fill={savedOnly || savedCount > 0 ? "currentColor" : "none"} aria-hidden="true" />
     </span>
     {!compact && <span>Spremljeno</span>}
-    {savedCount > 0 && <span key={pulse} className={"ap-saved-badge inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--ap-accent) px-1 text-[10.5px] font-bold text-(--ap-on-accent) tabular-nums" + (pulse ? " ap-badge-pop" : "")}>{savedCount}</span>}
+    {savedCount > 0 && <span className="ap-saved-badge inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-(--ap-accent) px-1 text-[10.5px] font-bold text-(--ap-on-accent) tabular-nums">{savedCount}</span>}
   </button>;
   const themeButton = <button type="button" onClick={toggleTheme} className={iconButton}
     aria-label={dark ? "Uključi svijetlu temu" : "Uključi tamnu temu"} aria-pressed={dark}>
@@ -143,10 +142,10 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
 
   return <header ref={header} className="ap-blur sticky top-0 z-40 h-16 border-b border-(--ap-line-strong) bg-(--ap-card)/85">
     <div className="mx-auto flex h-full w-full max-w-[1440px] items-center gap-3 px-4 sm:px-5 lg:px-6">
-      <a href="/" aria-label="AUTOPLAC.HR, početna" onClick={event => follow(event, "/")} className="flex flex-none items-center gap-2.5">
+      <Link href="/" prefetch aria-label="AUTOPLAC.HR, početna" onClick={event => { if (window.location.pathname === "/") { event.preventDefault(); onNavigate("/"); } }} className="flex flex-none items-center gap-2.5">
         <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#111318] text-sm font-extrabold leading-none text-white dark:bg-white dark:text-[#111318]">A</span>
         <span className="text-[15px] font-extrabold tracking-[0.04em] text-(--ap-ink)">AUTOPLAC</span>
-      </a>
+      </Link>
       <nav aria-label="Glavna navigacija" className="ml-8 hidden h-full items-center gap-7 lg:flex">
         {links.map(({ href, label }) => {
           const active = activeRoute === href;
@@ -198,7 +197,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
         <li>
           <button type="button" aria-pressed={savedOnly} onClick={() => showSaved(true)}
             className="ap-press flex min-h-[52px] w-full items-center justify-between border-b border-(--ap-divider) text-left text-[17px] font-medium tracking-[-0.01em] text-(--ap-ink-2)">
-            Spremljeni oglasi {savedCount > 0 && <span key={pulse} className={"ap-saved-badge inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--ap-accent) px-1.5 text-[11px] font-bold text-(--ap-on-accent) tabular-nums" + (pulse ? " ap-badge-pop" : "")}>{savedCount}</span>}
+            Spremljeni oglasi {savedCount > 0 && <span className="ap-saved-badge inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--ap-accent) px-1.5 text-[11px] font-bold text-(--ap-on-accent) tabular-nums">{savedCount}</span>}
           </button>
         </li>
       </ul>

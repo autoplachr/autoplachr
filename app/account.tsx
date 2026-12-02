@@ -104,16 +104,74 @@ function GoogleIcon() {
   );
 }
 
+/** Re-encode an uploaded image from pixels to WebP: strips EXIF (incl. GPS) per
+ * the privacy policy and keeps the payload small before it reaches Supabase Storage. */
+async function encodeImageForUpload(file: File, maxEdge: number): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Priprema slike nije uspjela.");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/webp", 0.85);
+  } finally {
+    bitmap.close();
+  }
+}
+
+function DealerImageField({ label, hint, kind, current, onSaved }: {
+  label: string; hint: string; kind: "logo" | "banner"; current?: string; onSaved: (url: string) => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [issue, setIssue] = useState("");
+  async function pick(event: { target: EventTarget & { files: FileList | null; value: string } }) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setIssue("");
+    if (!/^image\/(jpeg|png|webp|avif)$/.test(file.type) || file.size > 4_000_000) {
+      setIssue("Odaberite JPG, PNG, WebP ili AVIF do 4 MB.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const dataUrl = await encodeImageForUpload(file, kind === "logo" ? 512 : 1600);
+      const result = await api<{ url: string }>("profile/image", { kind, dataUrl });
+      onSaved(result.url);
+    } catch (problem) {
+      setIssue(problem instanceof Error ? problem.message : "Spremanje slike nije uspjelo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <label className="field">
+    <span>{label}</span>
+    <span className="dealer-image-field">
+      {current
+        ? <img src={current} alt="" className={kind === "logo" ? "dealer-image-preview dealer-image-preview-logo" : "dealer-image-preview dealer-image-preview-banner"} />
+        : <span className="dealer-image-empty">Još nije postavljeno</span>}
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy} onChange={pick} />
+    </span>
+    <small className="field-hint">{hint}{issue && <span className="field-issue" role="alert"> {issue}</span>}</small>
+  </label>;
+}
+
 function ProfileFields({
   type,
   profile,
   registration = false,
   errors = {},
+  oibOptional = false,
 }: {
   type: Profile["type"];
   profile?: Partial<Profile>;
   registration?: boolean;
   errors?: FieldErrors;
+  /** Staff/moderator import: a salon profile can be saved before the owner adds an OIB. */
+  oibOptional?: boolean;
 }) {
   const [name, setName] = useState(profile?.name ?? "");
   const subdomain = name
@@ -155,17 +213,18 @@ function ProfileFields({
       {type === "dealer" && (
         <>
           <label className="field">
-            <span>OIB (11 znamenki)</span>
+            <span>{oibOptional ? "OIB (11 znamenki, opcionalno pri uvozu)" : "OIB (11 znamenki)"}</span>
             <input
               name="oib"
               inputMode="numeric"
               pattern="[0-9]{11}"
               maxLength={11}
-              required
+              required={!oibOptional}
               defaultValue={profile?.oib}
               aria-invalid={!!errors.oib}
             />
             <FieldIssue message={errors.oib} />
+            {oibOptional && <small className="fine-print">Moderatorski uvoz: OIB može naknadno upisati vlasnik salona u postavkama profila.</small>}
           </label>
           <label className="field span-all">
             <span>Adresa salona</span>
@@ -181,7 +240,7 @@ function ProfileFields({
           </label>
           {!registration && <HoursFields initial={profile?.workingHours} legacy={profile?.hours} />}
           <p className="fine-print span-all">
-            Javna adresa salona: <strong>{subdomain || "vasasalon"}.autoplac.hr</strong>
+            Javna stranica salona: <strong>autoplac.hr/autokuce/{subdomain || "vasasalon"}</strong>
           </p>
         </>
       )}
@@ -225,17 +284,17 @@ function RegistrationFields({
         <>
           <LocationFields initial={profile} errors={errors} />
           <div className="field">
-            <span>OIB (11 znamenki)</span>
+            <span>OIB (11 znamenki, opcionalno pri osnivanju)</span>
             <input
               name="oib"
               inputMode="numeric"
               pattern="[0-9]{11}"
               maxLength={11}
-              required
               defaultValue={profile?.oib}
               aria-invalid={!!errors.oib}
             />
             <FieldIssue message={errors.oib} />
+            <small className="fine-print">OIB se može upisati naknadno u postavkama profila salona.</small>
           </div>
           <label className="field">
             <span>Telefon (+385)</span>
@@ -263,8 +322,8 @@ function RegistrationFields({
             <FieldIssue message={errors.address} />
           </label>
           <p className="subdomain-pill span-all" aria-live="polite">
-            <Globe size={13} aria-hidden="true" className="text-[#60A5FA]" />
-            Javna adresa salona: <strong>{subdomain || "vasasalon"}.autoplac.hr</strong>
+            <Globe size={13} aria-hidden="true" className="text-(--ap-accent)" />
+            Javna stranica salona: <strong>autoplac.hr/autokuce/{subdomain || "vasasalon"}</strong>
           </p>
         </>
       ) : null}
@@ -363,7 +422,8 @@ export function AuthPage({
     event.preventDefault();
     const data = formData(event);
     const isReg = mode === "register";
-    const fields = isReg ? profileErrors(data, type === "dealer") : {};
+    // A new salon may be created without OIB; the owner completes it in /racun profile settings.
+    const fields = isReg ? profileErrors(data, type === "dealer", type === "dealer") : {};
     // The private tab is intentionally minimal (ime, e-mail, lozinka): location and
     // phone are completed later on the account profile, exactly like Google OAuth.
     if (isReg && type === "private") {
@@ -449,7 +509,7 @@ export function AuthPage({
           </section>
           <section aria-label="Autokuće">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#AEB7C6]">
-              <Building2 size={13} aria-hidden="true" className="text-[#60A5FA]" /> Autokuće · verificirani partneri
+              <Building2 size={13} aria-hidden="true" className="text-[#60A5FA]" /> Autokuće · partnerski saloni
             </p>
             <ul className="mt-2.5 grid gap-2">
               {dealerBenefits.map(text => <li key={text} className="flex items-start gap-2 text-[13px] leading-relaxed text-[#C7CDD8]">
@@ -464,14 +524,14 @@ export function AuthPage({
       <section className="ap-auth-card flex w-full flex-col gap-3 rounded-2xl p-6 lg:w-[58%] lg:self-center">
         {account && !switching && (
           <div className="auth-session-note" role="status">
-            <ShieldCheck size={15} aria-hidden="true" className="flex-none text-[#60A5FA]" />
+            <ShieldCheck size={15} aria-hidden="true" className="flex-none text-(--ap-accent)" />
             <span className="min-w-0 flex-1">
               Prijavljeni ste kao <strong>{sessionLabel}</strong> — odjavite se za prijavu ili registraciju drugog računa.
             </span>
-            <a className="text-[12.5px] font-semibold text-[#60A5FA] hover:underline" href="/racun">Moj račun</a>
+            <a className="text-[12.5px] font-semibold text-(--ap-focus) hover:underline" href="/racun">Moj račun</a>
             <button
               type="button"
-              className="ap-press rounded-full border border-[#2A303D] bg-[#181C25] px-3 py-1.5 text-[12.5px] font-semibold text-[#E6EAF1] hover:bg-[#20252F] disabled:opacity-60"
+              className="ap-press rounded-full border border-(--ap-line) bg-(--ap-card) px-3 py-1.5 text-[12.5px] font-semibold text-(--ap-ink) hover:bg-(--ap-fill) disabled:opacity-60"
               disabled={busy}
               onClick={() => {
                 setBusy(true);
@@ -484,18 +544,18 @@ export function AuthPage({
         )}
 
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8B94A4]">AUTOPLAC.HR račun</p>
-          <h1 className="!m-0 mt-1.5 text-[21px] font-bold tracking-[-0.02em] text-[#F8FAFC]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-(--ap-mute)">AUTOPLAC.HR račun</p>
+          <h1 className="!m-0 mt-1.5 text-[21px] font-bold tracking-[-0.02em] text-(--ap-ink)">
             {resetMode ? "Nova lozinka" : mode === "register" ? "Otvorite račun" : "Dobro došli natrag"}
           </h1>
         </div>
 
-        <div className="ap-segment relative grid grid-cols-2 rounded-[12px] border border-white/5 bg-[#0E1116] p-1" role="tablist" aria-label="Prijava ili registracija">
-          <span aria-hidden="true" className={"ap-segment-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-[9px] bg-[#262B36] shadow-[0_2px_6px_rgba(0,0,0,0.35)] "
+        <div className="ap-segment relative grid grid-cols-2 rounded-[12px] border border-(--ap-line) bg-(--ap-fill) p-1" role="tablist" aria-label="Prijava ili registracija">
+          <span aria-hidden="true" className={"ap-segment-thumb absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-[9px] bg-(--ap-card) shadow-[0_1px_3px_rgba(16,24,40,0.12)] "
             + (mode === "register" ? "translate-x-full" : "translate-x-0")} />
           {(["login", "register"] as const).map(item => <button key={item} type="button" role="tab" aria-selected={mode === item}
             onClick={() => switchMode(item)}
-            className={"relative z-[1] h-9 rounded-[9px] text-[13.5px] font-semibold " + (mode === item ? "text-[#F8FAFC]" : "text-[#8B94A4] hover:text-[#C7CDD8]")}>
+            className={"ap-press relative z-[1] h-9 rounded-[9px] text-[13.5px] font-semibold " + (mode === item ? "text-(--ap-ink)" : "text-(--ap-text-2) hover:text-(--ap-ink)")}>
             {item === "login" ? "Prijava" : "Registracija"}
           </button>)}
         </div>
@@ -504,7 +564,7 @@ export function AuthPage({
           type="button"
           disabled={busy}
           onClick={() => void googleSignIn()}
-          className="ap-press inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-[#2A303D] bg-[#181C25] px-4 text-[14px] font-semibold text-[#F8FAFC] hover:bg-[#20252F]"
+          className="ap-press inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-[10px] border border-(--ap-line) bg-(--ap-card) px-4 text-[14px] font-semibold text-(--ap-ink) hover:bg-(--ap-fill)"
         >
           <GoogleIcon />
           <span>Nastavi putem Googlea</span>
@@ -539,7 +599,7 @@ export function AuthPage({
 
         {resetMode ? (
           <form className="form-stack" onSubmit={handleReset} noValidate>
-            <p className="text-[13px] text-[#AAB3C0] !m-0">
+            <p className="text-[13px] text-(--ap-text-2) !m-0">
               Unesite e-mail adresu povezanu s vašim računom. Poslat ćemo vam poveznicu za postavljanje nove lozinke.
             </p>
             <label className="field">
@@ -589,11 +649,11 @@ export function AuthPage({
                     }}
                     className={`ap-press flex items-center justify-center gap-2 rounded-[10px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                       type === "private"
-                        ? "border-[#3B82F6] bg-[#2563EB]/10 text-[#F8FAFC]"
-                        : "border-white/10 bg-transparent text-[#AAB3C0] hover:bg-white/5 hover:text-[#F8FAFC]"
+                        ? "border-(--ap-accent) bg-(--ap-accent-soft) text-(--ap-ink)"
+                        : "border-(--ap-line) bg-transparent text-(--ap-text-2) hover:bg-(--ap-fill) hover:text-(--ap-ink)"
                     }`}
                   >
-                    <UserRound size={15} aria-hidden="true" className="flex-none text-[#60A5FA]" />
+                    <UserRound size={15} aria-hidden="true" className="flex-none text-(--ap-accent)" />
                     <span>Privatni kupac / prodavač</span>
                   </button>
                   <button
@@ -607,11 +667,11 @@ export function AuthPage({
                     }}
                     className={`ap-press flex items-center justify-center gap-2 rounded-[10px] border px-3 py-2.5 text-[13px] font-semibold transition-colors ${
                       type === "dealer"
-                        ? "border-[#3B82F6] bg-[#2563EB]/10 text-[#F8FAFC]"
-                        : "border-white/10 bg-transparent text-[#AAB3C0] hover:bg-white/5 hover:text-[#F8FAFC]"
+                        ? "border-(--ap-accent) bg-(--ap-accent-soft) text-(--ap-ink)"
+                        : "border-(--ap-line) bg-transparent text-(--ap-text-2) hover:bg-(--ap-fill) hover:text-(--ap-ink)"
                     }`}
                   >
-                    <Building2 size={15} aria-hidden="true" className="flex-none text-[#60A5FA]" />
+                    <Building2 size={15} aria-hidden="true" className="flex-none text-(--ap-accent)" />
                     <span>Autokuća / Salon</span>
                   </button>
                 </div>
@@ -641,7 +701,7 @@ export function AuthPage({
                   {mode === "login" && (
                     <button
                       type="button"
-                      className="text-[12px] font-semibold text-[#60A5FA] hover:underline"
+                      className="text-[12px] font-semibold text-(--ap-focus) hover:underline"
                       onClick={() => {
                         setResetMode(true);
                         setError("");
@@ -667,7 +727,7 @@ export function AuthPage({
                     type="button"
                     aria-label={showPassword ? "Sakrij lozinku" : "Prikaži lozinku"}
                     onClick={() => setShowPassword(v => !v)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8B94A4] hover:text-[#E6EAF1]"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-(--ap-faint) hover:text-(--ap-ink)"
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -713,12 +773,12 @@ export function AuthPage({
               </p>
             )}
 
-            <button className="ap-press h-11 w-full rounded-[10px] bg-[#F8FAFC] text-[14.5px] font-semibold text-[#0B0D11] hover:bg-[#E8ECF3] disabled:opacity-60" disabled={busy}>
+            <button className="ap-press h-11 w-full rounded-[10px] bg-(--ap-ink) text-[14.5px] font-semibold text-(--ap-on-ink) hover:bg-(--ap-ink-hover) disabled:opacity-60" disabled={busy}>
               {busy ? "Pričekajte…" : mode === "register" ? "Otvori račun" : "Prijavi se"}
             </button>
-            <p className="text-center text-[12.5px] text-[#AAB3C0]">
+            <p className="text-center text-[12.5px] text-(--ap-text-2)">
               {mode === "register" ? "Već imate račun? " : "Nemate račun? "}
-              <button type="button" className="font-semibold text-[#60A5FA] hover:underline" onClick={() => switchMode(mode === "register" ? "login" : "register")}>
+              <button type="button" className="font-semibold text-(--ap-focus) hover:underline" onClick={() => switchMode(mode === "register" ? "login" : "register")}>
                 {mode === "register" ? "Prijavite se" : "Registrirajte se besplatno"}
               </button>
             </p>
@@ -792,14 +852,15 @@ export function AccountPage({
   const [sendingMsg, setSendingMsg] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompare, setShowCompare] = useState(false);
-  const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
+  const [priceDialog, setPriceDialog] = useState<OwnedListing>();
   const [draftPriceEur, setDraftPriceEur] = useState<string>("");
   const [xmlFeedDraft, setXmlFeedDraft] = useState<string>(account.profile.importUrl ?? "");
   const [classifiedLinks, setClassifiedLinks] = useState("");
   const [feedProgress, setFeedProgress] = useState("");
   const [feedFile, setFeedFile] = useState<File>();
   const [feedPreview, setFeedPreview] = useState<{ vehicles: FeedVehicle[]; skipped: number; issues: string[]; sample: boolean }>();
-  const selectedTier = account.profile.subscriptionTier ?? "starter";
+  const trialEndsAt = account.profile.trialStartedAt ? Date.parse(account.profile.trialStartedAt) + 30 * 86400000 : null;
+  const trialActive = trialEndsAt !== null && trialEndsAt > Date.now();
 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -1050,7 +1111,7 @@ export function AccountPage({
     { key: "pregled", label: "Analitika i oglasi", icon: <LayoutDashboard size={15} /> },
     { key: "poruke", label: "Poruke i upiti", icon: <MessageSquare size={15} />, badge: (unreadMessagesCount + analytics.unread) || undefined },
     ...(account.profile.type === "dealer"
-      ? [{ key: "b2b" as const, label: "B2B Paket (6 mj. 0 €)", icon: <Building2 size={15} /> }]
+      ? [{ key: "b2b" as const, label: "B2B Paket (30 dana 0 €)", icon: <Building2 size={15} /> }]
       : []),
     { key: "postavke", label: "Postavke profila / Salona", icon: <Settings size={15} /> },
   ];
@@ -1076,10 +1137,16 @@ export function AccountPage({
             <h1 className="!m-0 truncate text-[20px] font-bold leading-tight text-[var(--text)]">{account.profile.name}</h1>
             <p className="!m-0 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[var(--muted)]">
               <span>{account.profile.type === "dealer" ? "Autokuća B2B" : "Privatni račun"}</span>
-              {account.verified && <span className="ap-verified"><Check size={12} strokeWidth={2.5} aria-hidden="true" />Verificiran</span>}
+              {account.verified
+                ? <span className="ap-verified"><Check size={12} strokeWidth={2.5} aria-hidden="true" />Verificiran</span>
+                : account.profile.type === "dealer" && trialActive
+                  ? <span className="ap-verified ap-verified-pending">Aktivni probni period — 30 dana</span>
+                  : account.profile.type === "dealer"
+                    ? <span className="ap-verified ap-verified-pending">Čeka provjeru</span>
+                    : null}
               <span aria-hidden="true">·</span><span className="truncate">{account.email}</span>
               {account.profile.city && <><span aria-hidden="true">·</span><span>{account.profile.city}</span></>}
-              {account.profile.type === "dealer" && account.profile.subdomain && <><span aria-hidden="true">·</span><span>{account.profile.subdomain}.autoplac.hr</span></>}
+              {account.profile.type === "dealer" && account.profile.subdomain && <><span aria-hidden="true">·</span><a href={"/autokuce/" + account.profile.subdomain} className="truncate hover:underline">autoplac.hr/autokuce/{account.profile.subdomain}</a></>}
             </p>
           </div>
         </div>
@@ -1246,57 +1313,6 @@ export function AccountPage({
                         </span>
                       </div>
 
-                      {editingPriceId === listing.id && (
-                        <form
-                          className="flex flex-wrap items-center gap-2 pt-1"
-                          onSubmit={e => {
-                            e.preventDefault();
-                            const nextPrice = Math.round(Number(draftPriceEur));
-                            if (!Number.isFinite(nextPrice) || nextPrice <= 0) return;
-                            const prevPrice =
-                              listing.price > nextPrice
-                                ? listing.price
-                                : listing.previousPriceEur;
-                            setEditingPriceId(null);
-                            void mutate(
-                              "listing/save",
-                              {
-                                vehicle: {
-                                  ...listing,
-                                  price: nextPrice,
-                                  previousPriceEur: prevPrice,
-                                },
-                                status: listing.status,
-                              },
-                              nextPrice < listing.price
-                                ? `Cijena snižena na ${euro(nextPrice)} (oznaka Pad cijene aktivirana).`
-                                : `Cijena ažurirana na ${euro(nextPrice)}.`,
-                            );
-                          }}
-                        >
-                          <input
-                            type="number"
-                            min={100}
-                            max={10000000}
-                            required
-                            value={draftPriceEur}
-                            onChange={e => setDraftPriceEur(e.target.value)}
-                            aria-label="Nova cijena u EUR"
-                            className="w-[130px] min-h-[34px] rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13px] tabular-nums"
-                          />
-                          <button type="submit" className="btn primary text-[12px]" disabled={busy}>
-                            Spremi cijenu
-                          </button>
-                          <button
-                            type="button"
-                            className="btn quiet text-[12px]"
-                            onClick={() => setEditingPriceId(null)}
-                          >
-                            Odustani
-                          </button>
-                        </form>
-                      )}
-
                       <div className="flex flex-wrap items-center gap-3 text-[12px] text-[var(--muted)] tabular-nums">
                         <span className="inline-flex items-center gap-1"><Eye size={13} aria-hidden="true" className="text-(--ap-accent)" /> {number(listing.views)} pregleda</span>
                         <span className="inline-flex items-center gap-1"><MessageSquare size={13} aria-hidden="true" className="text-(--ap-accent)" /> {number(listing.inquiriesCount ?? 0)} upita</span>
@@ -1310,7 +1326,7 @@ export function AccountPage({
                       <PrivateListingValuation vehicle={listing} />
                     </div>
 
-                    <div className="seller-table-actions w-full overflow-x-auto border-t border-[var(--hairline)] pt-2 [scrollbar-width:none]">
+                    <div className="seller-table-actions w-full border-t border-[var(--hairline)] pt-2">
                       {listing.status === "active" && (
                         <button className="seller-action-chip listing-boost-action" type="button" disabled={busy} onClick={() => openBoost(listing)}>
                           <Zap size={13} aria-hidden="true" /> Istakni
@@ -1319,13 +1335,13 @@ export function AccountPage({
                       <button type="button" className="seller-action-chip" onClick={() => setSheet(listing)}>A4 cjenik</button>
                       <button
                         type="button"
-                        className="seller-action-link"
+                        className="seller-action-chip"
                         onClick={() => {
-                          setEditingPriceId(editingPriceId === listing.id ? null : listing.id);
                           setDraftPriceEur(String(listing.price));
+                          setPriceDialog(listing);
                         }}
                       >
-                        Uredi cijenu
+                        <TrendingDown size={13} aria-hidden="true" /> Smanji cijenu
                       </button>
                       <button type="button" className="seller-action-link" onClick={() => onPublish(listing)}>
                         Uredi oglas
@@ -1681,16 +1697,10 @@ export function AccountPage({
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {B2B_PACKAGES.map(plan => {
-                const active = selectedTier === plan.id && Boolean(account.profile.trialStartedAt);
-                return (
+              {B2B_PACKAGES.map(plan => (
                   <div
                     key={plan.id}
-                    className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
-                      active
-                        ? "border-[#2563EB] bg-blue-500/10"
-                        : "border-[var(--border)] bg-[var(--hover)]"
-                    }`}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--hover)] p-4 flex flex-col justify-between gap-3"
                   >
                     <div className="flex flex-col gap-1.5">
                       <div className="flex items-center justify-between gap-2">
@@ -1702,15 +1712,15 @@ export function AccountPage({
                     </div>
                     <button
                       type="button"
-                      disabled={busy || active}
-                      onClick={() => void mutate("salon/plan", { tier: plan.id }, `B2B paket "${plan.name}" je odabran.`)}
-                      className={`btn w-full text-[12.5px] ${active ? "secondary" : "primary"}`}
+                      disabled={busy}
+                      onClick={() => void mutate("salon/offer-request", { tier: plan.id },
+                        "Zahtjev za ponudu je zaprimljen. INO-TEH d.o.o. šalje ponudu i R1 račun na vaš e-mail.")}
+                      className="btn primary w-full text-[12.5px]"
                     >
-                      {active ? "Trenutačni paket" : `Aktiviraj ${plan.name}`}
+                      Zatraži ponudu za godišnji paket (R1 račun)
                     </button>
                   </div>
-                );
-              })}
+                ))}
             </div>
           </section>
 
@@ -1783,10 +1793,10 @@ export function AccountPage({
               <h2 className="!m-0 text-[17px] font-bold">Podaci profila i salona</h2>
               {account.profile.type === "dealer" && (
                 <a
-                  href={"/?salon=" + encodeURIComponent(account.id)}
+                  href={account.profile.subdomain ? "/autokuce/" + account.profile.subdomain : "/?salon=" + encodeURIComponent(account.id)}
                   className="btn secondary text-[12.5px]"
                 >
-                  Pregledaj javni profil ({account.profile.subdomain || "salon"}.autoplac.hr)
+                  Pregledaj javni profil (autoplac.hr/autokuce/{account.profile.subdomain || account.id.slice(0, 8)})
                 </a>
               )}
             </div>
@@ -1796,7 +1806,7 @@ export function AccountPage({
               onSubmit={event => {
                 event.preventDefault();
                 const data = formData(event);
-                const fields = profileErrors(data, account.profile.type === "dealer");
+                const fields = profileErrors(data, account.profile.type === "dealer", Boolean(account.moderator));
                 if (typeof data.importUrl === "string" && data.importUrl.trim()) {
                   try {
                     const url = new URL(data.importUrl.trim());
@@ -1810,11 +1820,26 @@ export function AccountPage({
                 }
               }}
             >
-              <ProfileFields type={account.profile.type} profile={account.profile} errors={profileIssues} />
-              {account.profile.type === "dealer" && <div className="search-fields">
+              <ProfileFields type={account.profile.type} profile={account.profile} errors={profileIssues} oibOptional={Boolean(account.moderator)} />
+              {account.profile.type === "dealer" && <>
+              <div className="search-fields">
                 <label className="field"><span>WhatsApp broj</span><input name="whatsappPhone" type="tel" defaultValue={account.profile.whatsappPhone} maxLength={40} /></label>
                 <label className="field"><span>XML / web feed URL</span><input name="importUrl" type="url" defaultValue={account.profile.importUrl} maxLength={500} aria-invalid={Boolean(profileIssues.importUrl)} />{profileIssues.importUrl && <small className="field-error">{profileIssues.importUrl}</small>}</label>
-              </div>}
+              </div>
+              <label className="field span-all">
+                <span>Opis autokuće (vidljiv na javnoj stranici salona)</span>
+                <textarea name="dealershipDescription" rows={4} maxLength={600} defaultValue={account.profile.dealershipDescription}
+                  placeholder="Predstavite salon: koliko dugo poslujete, koje marke i jamstva nudite…" />
+              </label>
+              <div className="form-grid">
+                <DealerImageField label="Logotip salona" hint="JPG, PNG, WebP ili AVIF do 4 MB · prikazuje se na javnoj stranici salona." kind="logo"
+                  current={account.profile.logoUrl}
+                  onSaved={url => void mutate("profile", { logoUrl: url }, "Logotip salona je spremljen.")} />
+                <DealerImageField label="Naslovni banner salona" hint="Široka slika (preporučeno 1600×400 px) do 4 MB." kind="banner"
+                  current={account.profile.bannerUrl}
+                  onSaved={url => void mutate("profile", { bannerUrl: url }, "Naslovni banner salona je spremljen.")} />
+              </div>
+              </>}
               <button className="btn primary justify-self-start" disabled={busy}>
                 Spremi profil
               </button>
@@ -1971,6 +1996,57 @@ export function AccountPage({
             else window.location.href = vehicleListingPath(id);
           }}
         />
+      )}
+
+      {priceDialog && (
+        <Dialog title="Smanji cijenu oglasa" variant="form-dialog" onClose={() => { setPriceDialog(undefined); setDraftPriceEur(""); }}>
+          <form
+            className="dialog-content form-stack"
+            onSubmit={event => {
+              event.preventDefault();
+              const nextPrice = Math.round(Number(draftPriceEur.replace(",", ".")));
+              if (!Number.isFinite(nextPrice) || nextPrice < 100) return;
+              const prevPrice = priceDialog.price > nextPrice ? priceDialog.price : priceDialog.previousPriceEur;
+              void mutate(
+                "listing/save",
+                { vehicle: { ...priceDialog, price: nextPrice, previousPriceEur: prevPrice }, status: priceDialog.status },
+                nextPrice < priceDialog.price
+                  ? `Cijena snižena na ${euro(nextPrice)} — oznaka „Pad cijene“ je aktivirana.`
+                  : `Cijena ažurirana na ${euro(nextPrice)}.`,
+              ).then(() => { setPriceDialog(undefined); setDraftPriceEur(""); });
+            }}
+          >
+            <p className="!m-0 text-[13.5px] text-[var(--muted)]">
+              {priceDialog.title} · trenutačna cijena{" "}
+              <strong className="tabular-nums text-[var(--text)]">{euro(priceDialog.price)}</strong>
+            </p>
+            <label className="field">
+              <span>Nova cijena (€)</span>
+              <input
+                type="number"
+                min={100}
+                max={10000000}
+                required
+                inputMode="numeric"
+                autoFocus
+                className="tabular"
+                value={draftPriceEur}
+                onChange={e => setDraftPriceEur(e.target.value)}
+                placeholder="npr. 11990"
+              />
+            </label>
+            <p className="fine-print">Niža cijena automatski prikazuje oznaku „Pad cijene“ na oglasu i karticama.</p>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <div className="account-actions">
+              <button className="btn secondary" type="button" onClick={() => { setPriceDialog(undefined); setDraftPriceEur(""); }}>
+                Odustani
+              </button>
+              <button className="btn primary" disabled={busy}>
+                Spremi novu cijenu
+              </button>
+            </div>
+          </form>
+        </Dialog>
       )}
 
       {confirm?.kind === "boost" && (

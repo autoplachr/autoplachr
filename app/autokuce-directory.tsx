@@ -95,10 +95,17 @@ export function DealershipDirectoryView({
       const [dealer] = stock;
       if (dealer) return <main className="shell py-6">
         <a className="btn quiet min-h-11" href="/autokuce"><ArrowLeft size={15} aria-hidden="true" /> Sve autokuće</a>
-        <section className="detail-panel form-stack mb-4">
-          <h1 className="font-bold text-xl">{dealer.seller}</h1>
-          <p>{dealer.city}{dealer.sellerAddress ? " · " + dealer.sellerAddress : ""}</p>
-          {(dealer.phone || dealer.contactAvailable) && <DealerPhone key={dealer.id} vehicle={dealer} />}
+        <section className="detail-panel form-stack mb-4 overflow-hidden !p-0" aria-label="Profil autokuće">
+          {dealer.sellerBanner && <img src={dealer.sellerBanner} alt="" className="dealer-showcase-banner" loading="lazy" decoding="async" />}
+          <div className="form-stack p-4">
+            <div className="flex items-start gap-3">
+              {dealer.sellerLogo && <img src={dealer.sellerLogo} alt="" className="dealer-showcase-logo" loading="lazy" decoding="async" />}
+              <h1 className="font-bold text-xl">{dealer.seller}</h1>
+            </div>
+            <p>{dealer.city}{dealer.sellerAddress ? " · " + dealer.sellerAddress : ""}</p>
+            {dealer.sellerDescription && <p className="text-[13.5px] leading-relaxed text-[var(--spec)]">{dealer.sellerDescription}</p>}
+            {(dealer.phone || dealer.contactAvailable) && <DealerPhone key={dealer.id} vehicle={dealer} />}
+          </div>
         </section>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {stock.map(vehicle => <CatalogCard key={vehicle.id} vehicle={vehicle} saved={savedIds.includes(vehicle.id)}

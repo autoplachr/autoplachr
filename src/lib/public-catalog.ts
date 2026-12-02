@@ -87,10 +87,24 @@ export const getPublicCatalog = cache(async () => {
 
 export const getPublicDealer = cache(async (id: string) => {
   const db = publicDb();
-  if (!db || !isListingUuid(id)) return [];
+  if (!db) return [];
+  // The public showroom URL is autoplac.hr/autokuce/<slug>: dealer profiles are
+  // public (RLS), so a clean salon slug resolves to the owning account; a raw
+  // user id keeps working as a fallback.
+  let userId = id;
+  if (!isListingUuid(id)) {
+    try {
+      const { data: profile, error: profileError } = await db.from("profiles")
+        .select("id").eq("subdomain", id).eq("account_type", "dealer").maybeSingle();
+      if (profileError || !profile) return [];
+      userId = String(profile.id);
+    } catch {
+      return [];
+    }
+  }
   try {
     const { data, error } = await db.from("listings").select("*").eq("status", "active")
-      .eq("user_id", id).order("created_at", { ascending: false });
+      .eq("user_id", userId).order("created_at", { ascending: false });
     if (error) {
       console.error("public dealer listings", id, error.code);
       return [];
