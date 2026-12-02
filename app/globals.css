@@ -2218,6 +2218,10 @@ body { background: var(--ap-canvas); }
 .ap-auth .account-checks legend { color: var(--ap-ink-2); }
 .ap-auth .account-checks a { color: var(--ap-focus); text-decoration: underline; text-underline-offset: 2px; }
 .ap-auth .precision-checkbox > input[type="checkbox"] { border-color: #D1D5DB; background: var(--ap-card); }
+/* The auth override above is more specific than the generic :checked rule — without
+   this, the white check mark is drawn on a white background and looks unchecked. */
+.ap-auth .precision-checkbox > input[type="checkbox"]:checked,
+html.dark .ap-auth .precision-checkbox > input[type="checkbox"]:checked { border-color: #2563EB; background: #2563EB; }
 .ap-auth .btn.secondary { background: var(--ap-card); border-color: var(--ap-line); color: var(--ap-ink); }
 .ap-auth .btn.secondary:hover { background: var(--ap-fill); }
 .ap-auth .btn.quiet { color: var(--ap-text-2); }
