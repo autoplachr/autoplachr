@@ -27,11 +27,13 @@ function formattedPhone(value: string) {
   return match ? match.slice(1).join(" ") : clean;
 }
 
-export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [], onSaveVehicle, onBack, onOpen, onNotice, onReport, onStartChat, onOpenValuation, sellerTools }: {
+export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [], onSaveVehicle, onBack, onOpen, onNotice, onReport, onStartChat, onOpenValuation, sellerTools, canPrint = false }: {
   vehicle: Vehicle; inventory: Vehicle[]; saved: boolean; onSave: () => void; onBack: () => void;
   savedIds?: string[]; onSaveVehicle?: (id: string) => void;
   onOpen: (event: MouseEvent<HTMLAnchorElement>, id: string) => void; onNotice: (message: string) => void; onReport: () => void;
   sellerTools?: { phone?: string };
+  /** Windshield sheet is owner/staff only. Visitors and buyers never see the print action. */
+  canPrint?: boolean;
   onStartChat?: (vehicle: Vehicle, initialMessage?: string) => Promise<void>;
   onOpenValuation?: (event: MouseEvent<HTMLAnchorElement>, targetUrl: string) => void;
 }) {
@@ -46,8 +48,10 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
   const [phone, setPhone] = useState("");
   const [revealing,setRevealing] = useState(false);
   const [windshield, setWindshield] = useState(false);
-  // `?a4=1` opens the A4 sheet preview directly (used by scripts/visual-check.mjs print verification).
-  useEffect(() => { if (new URLSearchParams(location.search).get("a4") === "1") setWindshield(true); }, []);
+  // `?a4=1` opens the sheet only for the listing owner or staff. Anonymous visitors stay on the page.
+  useEffect(() => {
+    if (canPrint && new URLSearchParams(location.search).get("a4") === "1") setWindshield(true);
+  }, [canPrint]);
   const [sendingInquiry, setSendingInquiry] = useState(false);
   const [thread, setThread] = useState<{ id: string; session: string }>();
   const [replies, setReplies] = useState<LeadReply[]>([]);
@@ -284,10 +288,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
           <Heart className="ap-heart-fill" size={14} fill={saved ? "currentColor" : "none"} aria-hidden="true"/> {saved ? "Spremljeno" : "Spremi"}
         </button>
         <button type="button" onClick={share}><Share2 size={14} aria-hidden="true"/> Podijeli</button>
-        {/* Both print buttons open the dedicated one-page A4 sheet; raw window.print() would print the whole page. */}
-        {sellerTools
-          ? <button type="button" onClick={() => setWindshield(true)}><Printer size={14} aria-hidden="true" /> Ispiši A4 cjenik</button>
-          : <button type="button" className="detail-print" onClick={() => setWindshield(true)}><Printer size={14} aria-hidden="true"/> Ispiši A4</button>}
+        {canPrint && <button type="button" className="detail-print" onClick={() => setWindshield(true)}><Printer size={14} aria-hidden="true"/> {sellerTools ? "Ispiši A4 cjenik" : "Ispiši A4"}</button>}
         <button type="button" onClick={onReport}><Flag size={14} aria-hidden="true"/> Prijavi</button>
       </div>
     </div>
@@ -422,7 +423,7 @@ export default function Detail({ vehicle, inventory, saved, onSave, savedIds = [
         <MessageSquare size={16} aria-hidden="true" /> Pošalji upit
       </button>
     </nav>
-    {windshield && <A4WindowSheet autoPrint vehicle={vehicle} phone={sellerTools?.phone || phone} onClose={() => setWindshield(false)} />}
+    {canPrint && windshield && <A4WindowSheet autoPrint vehicle={vehicle} phone={sellerTools?.phone || phone} onClose={() => setWindshield(false)} />}
     {fullscreen && <Dialog title="Fotografije vozila" variant="photo-lightbox" onClose={() => setFullscreen(false)}>
       <div className="lightbox-body" onKeyDown={photoKeys}>
         <div className="lightbox-image"

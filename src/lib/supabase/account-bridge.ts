@@ -379,7 +379,11 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       patch.dealership_name = patch.company_name = data.companyName.trim();
       patch.subdomain = slugifySubdomain(data.companyName.trim());
     }
-    if (typeof data.phone === "string") patch.phone = normalizePhone(data.phone);
+    if (typeof data.phone === "string") {
+      const phone = normalizePhone(data.phone);
+      if (!/^\+385[1-9]\d{6,8}$/.test(phone)) throw new Error("Unesite ispravan telefonski broj.");
+      patch.phone = phone;
+    }
     if (typeof data.city === "string") patch.city = data.city.trim();
     if (typeof data.postalCode === "string") patch.postal_code = data.postalCode.trim() || null;
     if (typeof data.county === "string") patch.county = data.county.trim();
@@ -507,21 +511,25 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
     const UPLOAD_BATCH = 3;
     for (let offset = 0; offset < photoSources.length; offset += UPLOAD_BATCH) {
       await Promise.all(photoSources.slice(offset, offset + UPLOAD_BATCH).map(async (src, index) => {
-        if (!src.startsWith("data:image/webp;base64,")) {
+        if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/vehicle-images\//i.test(src) || /^\/uploads\/imported\//.test(src)) {
           images[offset + index] = src;
           return;
+        }
+        if (!src.startsWith("data:image/webp;base64,")) {
+          throw new Error("Uvezene fotografije nisu spremljene u Storage. Oglas nije objavljen.");
         }
         try {
           images[offset + index] = await uploadPhotoSrc(src);
         } catch (error) {
-          // A single failed photo must never kill the publish: log it and
-          // continue without that image.
           console.error("[publish:storage] photo upload failed", src.slice(0, 48) + "…", error);
-          images[offset + index] = "";
+          throw new Error("Spremanje fotografija nije uspjelo. Oglas nije objavljen.");
         }
       }));
     }
     const uploadedImages = images.filter(Boolean);
+    if (photoSources.length && uploadedImages.length !== photoSources.length) {
+      throw new Error("Spremanje fotografija nije uspjelo. Oglas nije objavljen.");
+    }
     const payload = {
       id: vehicle.id,
       user_id: user.id,

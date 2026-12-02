@@ -54,6 +54,8 @@ begin
 end $$;
 
 -- 4) Public showroom identity flows through the existing seller RPC.
+-- The return type gains three columns; CREATE OR REPLACE is rejected with 42P13.
+drop function if exists public.public_listing_sellers(uuid[]);
 create or replace function public.public_listing_sellers(listing_ids uuid[]) returns table (
   listing_id uuid, full_name text, company_name text, account_type text, address text,
   working_hours jsonb, is_verified boolean, contact_available boolean,

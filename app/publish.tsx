@@ -33,7 +33,8 @@ import { canonicalEquipmentLabels, equipmentCategoryFor, inferStandardEquipment,
 import { importClassifieds, type ImportedFacts } from "./classifieds-import";
 import { croatianLocations, normalizeLocation } from "../src/data/croatia-locations";
 import { sanitizeStringArray, sanitizeText } from "../src/lib/sanitize";
-import { friendlyApiMessage, type ListingStatus } from "./account-api";
+import { api, friendlyApiMessage, type ListingStatus } from "./account-api";
+import { normalizePhone } from "../src/data/profile-validation";
 
 type Publish = Omit<Vehicle, "id" | "generation" | "variant" | "fuel"> & {
   generation: string;
@@ -64,6 +65,27 @@ const initial: Publish = {
   phone: "+385 ", email: "", flags: [], photos: [], equipment: emptyEquipment(), makeEquipment: [],
 };
 const steps = ["Fotografije i AI prepoznavanje", "Tehnički podaci i oprema", "Cijena i objava"];
+
+function isStoredPhoto(src: string) {
+  return /^\/uploads\/imported\//.test(src)
+    || /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/vehicle-images\//i.test(src);
+}
+
+/** Remote classifieds images cannot be fetched from the browser. Persist them server-side before publish. */
+async function persistImportedPhotos(photos: Photo[]): Promise<Photo[]> {
+  if (!photos.length) return photos;
+  if (photos.every(photo => isStoredPhoto(photo.src) || photo.src.startsWith("data:image/"))) return photos;
+  const response = await fetch("/api/listing-photos", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ urls: photos.map(photo => photo.src) }),
+  });
+  const body = await response.json().catch(() => ({})) as { urls?: string[]; error?: string };
+  if (!response.ok || !Array.isArray(body.urls) || body.urls.length !== photos.length || body.urls.some(url => !isStoredPhoto(url))) {
+    throw new Error(body.error || "Spremanje uvezenih fotografija nije uspjelo. Oglas nije objavljen.");
+  }
+  return photos.map((photo, index) => ({ ...photo, src: body.urls![index] }));
+}
 
 const labelKey = (label: string) => normalizeLocation(label).replace(/[^a-z0-9]+/g, "");
 
@@ -499,7 +521,9 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       setStep(step + 1);
       return;
     }
-    if (!values.demo && !/^\+?[\d\s()\-]{8,24}$/.test(values.phone.trim()) || !values.demo && values.phone.replace(/\D/g, "").length < 8) {
+    const contactPhone = normalizePhone(values.phone);
+    if (!values.demo && !/^\+385[1-9]\d{6,8}$/.test(contactPhone)) {
+      setStepIssues(old => ({ ...old, phone: "Unesite hrvatski broj, npr. 099 123 4567." }));
       setError("Unesite ispravan telefonski broj."); return;
     }
     if (!values.demo && values.dealer && !values.seller.trim()) { setError("Unesite naziv autokuće."); return; }
@@ -521,6 +545,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
       setStepIssues({});
     }
     try {
+      if (!values.demo) await api("profile", { phone: contactPhone });
+      const storedPhotos = await persistImportedPhotos(values.photos);
       const title = sanitizeText(values.title, 100);
       const location = Object.fromEntries(new FormData(event.currentTarget));
       const finalModel = sanitizeText(values.model === OTHER_MODEL ? customModel : values.model, 80);
@@ -571,7 +597,8 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
           ? { name: sanitizeText(values.importedSeller.name, 100), phone: values.importedSeller.phone ? sanitizeText(values.importedSeller.phone, 40) : undefined, city: values.importedSeller.city ? sanitizeText(values.importedSeller.city, 100) : undefined }
           : undefined,
         email: sanitizeText(values.email, 254),
-        phone: sanitizeText(values.phone, 40),
+        phone: sanitizeText(contactPhone || values.phone, 40),
+        photos: storedPhotos,
         equipment: sanitizedEquipment,
         id: listingId.current ??= crypto.randomUUID(),
         demo: false,
@@ -1049,8 +1076,24 @@ export default function PublishForm({ onClose, onPublish, existing, contact }: {
           </section>}
           <div className="form-grid">
             {numeric("Tražena cijena (€)", "price", 1, 100000000, "npr. 12500")}
+            <label className="field">
+              <span>Kontakt telefon</span>
+              <input
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                required
+                maxLength={24}
+                autoComplete="tel"
+                placeholder="+385 99 123 4567"
+                value={values.phone}
+                aria-invalid={Boolean(stepIssues.phone)}
+                onChange={event => set("phone", event.target.value)}
+              />
+              {stepIssues.phone && <small className="field-error">{stepIssues.phone}</small>}
+            </label>
             {stepIssues.price && <p className="field-issue span-all !m-0" role="alert">{stepIssues.price}</p>}
-            <p className="fine-print">{contact.name} · {contact.phone}</p>
+            <p className="fine-print">{contact.name}{contact.phone.trim() && contact.phone.trim() !== "+385" ? " · " + contact.phone : ""}</p>
             <LocationFields key={locationRevision} initial={values} onChange={location => setValues(old => ({...old,...location}))}/>
           </div>
           {existing?.status !== "sold" && (!existing || !hasActiveBoost(existing)) && (

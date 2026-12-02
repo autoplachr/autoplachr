@@ -74,7 +74,6 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
     });
   const equipment = allEquipment.slice(0, MAX_EQUIPMENT);
   const extraEquipment = Math.max(0, allEquipment.length - MAX_EQUIPMENT);
-  const mainPhoto = vehicle.photos?.[0]?.src ?? "";
 
   return <article className="a4-sheet tabular" aria-label={"A4 cjenik: " + vehicle.title}>
     <header className="a4-masthead">
@@ -97,7 +96,6 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
         <span>{tax}{vehicle.registrationUntil ? " · Reg. do " + vehicle.registrationUntil : ""}</span>
       </div>
     </section>
-    {mainPhoto && <figure className="a4-photo"><img src={mainPhoto} alt={vehicle.title}/></figure>}
     <dl className="a4-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <section className="a4-equipment">
       <h2>Oprema vozila</h2>

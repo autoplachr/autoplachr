@@ -937,6 +937,7 @@ export default function Marketplace({
       path === "/prijava" || path === "/registracija" ? <AuthPage key={path + (path === "/registracija" ? ":" + (dealerRegistration ? "dealer" : "private") : "")} registration={path === "/registracija"} defaultType={dealerRegistration ? "dealer" : "private"} account={account ?? null} signOut={() => void signOut()} onDone={signedIn}/> :
       detailId ? detail ? <Detail key={detail.id} vehicle={detail} inventory={allVehicles}
       sellerTools={account?.listings.some(item => item.id === detail.id) ? { phone: account.profile.phone } : undefined}
+      canPrint={Boolean(account && (account.moderator || account.listings.some(item => item.id === detail.id) || account.id === detail.dealershipId))}
       saved={savedIds.includes(detail.id)} onSave={() => toggleSaved(detail.id)} savedIds={savedIds} onSaveVehicle={id => void toggleSaved(id)} onBack={backToResults}
       onOpen={openListing} onNotice={notify} onReport={() => setReport({id:detail.id})} onStartChat={startChat}
       onOpenValuation={(e, url) => {
