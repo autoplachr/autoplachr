@@ -6,6 +6,7 @@ import { Navbar } from "../src/components/Navbar";
 import { CatalogCard } from "./vehicle-card";
 import { CatalogSearch, FilterRail, FilterSheet } from "./filter-rail";
 import { BrandMark } from "../src/components/BrandMark";
+import { Wordmark } from "../src/components/Wordmark";
 import { AlertCircle, ArrowRight, Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -1090,7 +1091,7 @@ export default function Marketplace({
         </div>
 
         <div className="footer-bottom">
-          <span className="font-extrabold tracking-tight text-[var(--text)]">AUTOPLAC<span className="text-[#2563EB]">.HR</span></span>
+          <Wordmark height={18} />
           <span>Upravitelj portala: INO-TEH d.o.o., Orahovica · © 2026 AUTOPLAC.HR · <a className="footer-link" href="mailto:info@autoplac.hr">info@autoplac.hr</a></span>
         </div>
       </div>

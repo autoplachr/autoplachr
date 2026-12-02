@@ -78,10 +78,7 @@ export function A4Sheet({ vehicle, phone }: { vehicle: Vehicle; phone?: string }
   return <article className="a4-sheet tabular" aria-label={"A4 cjenik: " + vehicle.title}>
     <header className="a4-masthead">
       <div className="a4-brand">
-        <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" shapeRendering="geometricPrecision">
-          <rect x="1.5" y="1.5" width="21" height="21" fill="none" stroke="#000" strokeWidth="2" />
-          <path d="M6.5 18 12 6l5.5 12M8.8 13.5h6.4" fill="none" stroke="#000" strokeWidth="2" strokeLinecap="square" />
-        </svg>
+        <img src="/brand/logo-print-mono.svg" alt="AUTOPLAC.HR" width={126} height={24} style={{ height: 24 }} className="a4-logo w-auto" />
         <div><strong>AUTOPLAC.HR</strong><span>Cjenik vozila</span></div>
       </div>
       <span className="a4-ref">{ref}</span>

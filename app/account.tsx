@@ -488,8 +488,7 @@ export function AuthPage({
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:min-h-[calc(100dvh-64px)] lg:flex-row lg:items-stretch lg:gap-7 lg:px-8 lg:py-8">
       <aside className="ap-auth-aside hidden rounded-2xl p-7 lg:flex lg:w-[42%] lg:flex-col" aria-label="O AUTOPLAC.HR">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-white text-[15px] font-extrabold leading-none text-[#0B0D11]">A</span>
-          <span className="text-[15px] font-extrabold tracking-[0.04em]">AUTOPLAC<span className="text-white/45">.HR</span></span>
+          <img src="/brand/logo-dark.svg" alt="AUTOPLAC.HR" width={126} height={24} style={{ height: 24 }} className="w-auto" />
         </div>
         <div className="mt-9">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8B94A4]">Rabljena vozila · Hrvatska</p>

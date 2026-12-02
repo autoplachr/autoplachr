@@ -3,6 +3,7 @@
 import { Check, Heart, MapPin, Menu, Moon, Sun, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Wordmark } from "./Wordmark";
 
 const links = [
   { href: "/", label: "Rabljena vozila" },
@@ -143,8 +144,7 @@ export function Navbar({ activeRoute, routeKey, savedCount, savedOnly, account, 
   return <header ref={header} className="ap-blur sticky top-0 z-40 h-16 border-b border-(--ap-line-strong) bg-(--ap-card)/85">
     <div className="mx-auto flex h-full w-full max-w-[1440px] items-center gap-3 px-4 sm:px-5 lg:px-6">
       <Link href="/" prefetch aria-label="AUTOPLAC.HR, početna" onClick={event => { if (window.location.pathname === "/") { event.preventDefault(); onNavigate("/"); } }} className="flex flex-none items-center gap-2.5">
-        <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#111318] text-sm font-extrabold leading-none text-white dark:bg-white dark:text-[#111318]">A</span>
-        <span className="text-[15px] font-extrabold tracking-[0.04em] text-(--ap-ink)">AUTOPLAC</span>
+        <Wordmark height={26} />
       </Link>
       <nav aria-label="Glavna navigacija" className="ml-8 hidden h-full items-center gap-7 lg:flex">
         {links.map(({ href, label }) => {
