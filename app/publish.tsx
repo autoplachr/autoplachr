@@ -86,13 +86,12 @@ async function blobToDataUrl(src: string): Promise<string> {
   });
 }
 
-/** Remote classifieds images cannot be fetched from the browser. Persist them server-side before publish. */
+/** All non-stored images (remote Njuškalo URLs and data URLs) go through the server route:
+ *  it refreshes the auth session and uses service-role Storage when configured. */
 async function persistImportedPhotos(photos: Photo[]): Promise<Photo[]> {
   if (!photos.length) return photos;
   const urls = await Promise.all(photos.map(photo => blobToDataUrl(photo.src)));
-  if (urls.every(url => isStoredPhoto(url) || url.startsWith("data:image/"))) {
-    return photos.map((photo, index) => ({ ...photo, src: urls[index] }));
-  }
+  if (urls.every(isStoredPhoto)) return photos.map((photo, index) => ({ ...photo, src: urls[index] }));
   const response = await fetch("/api/listing-photos", {
     method: "POST",
     headers: { "content-type": "application/json" },

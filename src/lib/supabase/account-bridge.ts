@@ -502,7 +502,8 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
       const filename = ownerId + "/manual/" + hash + ".webp";
       // One retry: storage occasionally rejects a burst request outright.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const { error } = await bucket.upload(filename, image, { contentType: "image/webp", upsert: true });
+        const type = image.type || "image/webp";
+        const { error } = await bucket.upload(filename, image, { contentType: type, upsert: true });
         if (!error) return bucket.getPublicUrl(filename).data.publicUrl;
         if (attempt === 1) throw listingSaveError("Spremanje fotografije nije uspjelo", error);
       }
@@ -515,14 +516,15 @@ export async function supabaseApi(endpoint: string, input: object = {}): Promise
           images[offset + index] = src;
           return;
         }
-        if (!src.startsWith("data:image/webp;base64,")) {
-          throw new Error("Uvezene fotografije nisu spremljene u Storage. Oglas nije objavljen.");
+        if (!/^data:image\/[a-z0-9.+-]+;base64,/i.test(src)) {
+          throw new Error(`Fotografija ${offset + index + 1}/${photoSources.length} nije na Supabase Storageu. Oglas nije objavljen.`);
         }
         try {
           images[offset + index] = await uploadPhotoSrc(src);
         } catch (error) {
           console.error("[publish:storage] photo upload failed", src.slice(0, 48) + "…", error);
-          throw new Error("Spremanje fotografija nije uspjelo. Oglas nije objavljen.");
+          const detail = error instanceof Error ? error.message : String(error);
+          throw new Error(`Spremanje fotografije ${offset + index + 1}/${photoSources.length} nije uspjelo (${detail}). Oglas nije objavljen.`);
         }
       }));
     }
