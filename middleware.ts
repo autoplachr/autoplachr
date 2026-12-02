@@ -49,6 +49,11 @@ export async function middleware(request: NextRequest) {
     target.searchParams.set("id", legacy);
     return secure(NextResponse.rewrite(target));
   }
+  // Legacy showroom paths kept the legal form in the slug (/autokuce/axial-grupa-d-o-o).
+  const legacyShowroom = /^\/autokuce\/([a-z0-9-]{2,48})-(?:d-o-o|j-d-o-o|obrt|vl)\/?$/i.exec(pathname);
+  if (legacyShowroom) {
+    return secure(NextResponse.redirect(new URL(`/autokuce/${legacyShowroom[1]}${search}`, request.url), 301));
+  }
   // Permanent redirects for legal and outreach/navigation slugs that never had
   // their own page. Mirrored in worker/index.mjs for the static-export deployment.
   const permanent: Record<string, string> = {

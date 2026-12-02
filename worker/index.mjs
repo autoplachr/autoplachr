@@ -171,6 +171,14 @@ export default {
         headers: { Location: permanentRedirects[url.pathname] + url.search },
       }));
     }
+    // Legacy showroom paths kept the legal form in the slug (/autokuce/axial-grupa-d-o-o).
+    const legacyShowroom = /^\/autokuce\/([a-z0-9-]{2,48})-(?:d-o-o|j-d-o-o|obrt|vl)\/?$/i.exec(url.pathname);
+    if (legacyShowroom) {
+      return withSecurityHeaders(new Response(null, {
+        status: 301,
+        headers: { Location: `/autokuce/${legacyShowroom[1]}` + url.search },
+      }));
+    }
     const importedImage = /^\/uploads\/imported\/[a-z0-9-]+\/[a-f0-9]{24}\.webp$/.test(url.pathname);
     if (url.pathname === "/api/import-url" || (env.CLASSIFIEDS_IMPORT_ORIGIN && importedImage && ["GET", "HEAD"].includes(request.method))) {
       return withSecurityHeaders(await proxyClassifieds(request, env, url.pathname));

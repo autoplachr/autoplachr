@@ -16,14 +16,14 @@ export const SITE_NAME = "AUTOPLAC.HR";
 
 /** Canonical public showroom URL: each verified salon gets its own subdomain. */
 export function dealerShowroomUrl(slug: string): string {
-  const clean = slugifyHr(slug);
+  const clean = slugifyDealerName(slug);
   const host = new URL(SITE_URL).hostname.replace(/^www\./, "");
   return `https://${clean}.${host}`;
 }
 
 /** Path form stays available for redirects and local preview. */
 export function dealerShowroomPath(slug: string): string {
-  return `/autokuce/${slugifyHr(slug)}`;
+  return `/autokuce/${slugifyDealerName(slug)}`;
 }
 
 /**

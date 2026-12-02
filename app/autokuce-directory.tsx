@@ -16,7 +16,7 @@ import { contactMetadata } from "./lead-session";
 import { api, leadTrackingAvailable } from "./account-api";
 import { euro, number, type Vehicle } from "./catalog";
 import { B2B_FOUNDING_PRICE, B2B_SYNC_PRICE, B2B_TRIAL_OFFER } from "./listing-boost";
-import { dealerShowroomPath, slugifyHr } from "../src/lib/seo";
+import { dealerShowroomPath } from "../src/lib/seo";
 import type { PublicDealerProfile } from "../src/lib/public-catalog";
 
 function DealerPhone({ vehicle }: { vehicle: Vehicle }) {
@@ -409,7 +409,7 @@ export function DealershipDirectoryView({
             );
           })}
           {filteredOtherDealers.map(({ vehicle, stock }) => {
-            const href = dealerShowroomPath(slugifyHr(vehicle.seller || vehicle.dealershipId || "salon"));
+            const href = dealerShowroomPath(vehicle.seller || vehicle.dealershipId || "salon");
             const makes = [...new Set(stock.map(item => item.make))].slice(0, 5);
             return <article key={vehicle.dealershipId} className="dealer-card">
               <div className="dealer-card-body">
